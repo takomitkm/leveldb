@@ -1,0 +1,60 @@
+{
+ "trials_total": 90,
+ "per_arm": {
+  "A/create": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "R0": 0,
+    "R1": 30,
+    "R2": 0,
+    "R3": 0,
+    "R4": 0,
+    "RX": 0
+   },
+   "confirmed_lost": 30,
+   "confirmed_recovered": 0,
+   "failure_probability_upper_bound_95": null,
+   "preimage_states": {
+    "overwritten": 30
+   }
+  },
+  "B/create": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "R0": 0,
+    "R1": 0,
+    "R2": 0,
+    "R3": 0,
+    "R4": 30,
+    "RX": 0
+   },
+   "confirmed_lost": 0,
+   "confirmed_recovered": 30,
+   "failure_probability_upper_bound_95": 0.095,
+   "preimage_states": {
+    "positively identified": 30
+   }
+  },
+  "C/create": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "R0": 0,
+    "R1": 0,
+    "R2": 0,
+    "R3": 0,
+    "R4": 30,
+    "RX": 0
+   },
+   "confirmed_lost": 0,
+   "confirmed_recovered": 30,
+   "failure_probability_upper_bound_95": 0.095,
+   "preimage_states": {
+    "positively identified": 30
+   }
+  }
+ },
+ "note": "the 95% upper bound applies only to arms with zero failures and only to the tested conditions"
+}

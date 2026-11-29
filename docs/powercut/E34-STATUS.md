@@ -1,4 +1,4 @@
-# E34 / E34.1 — Status: create/large matrix done (4 x 30); immediate-trigger chain proved on one trial
+# E34 / E34.2 — Status: immediate-trigger matrix complete (3 x 30 = 90 trials)
 
 **Date:** 2026-11-24
 **Branch:** `e34-ntfs-index-crash-replay`
@@ -21,35 +21,29 @@ matrix cell (`create`, large topology):
 
 ## Result so far (see E34-RESULTS.md for the tables)
 
-Four cells of 30 trials each (`create` / large topology), 120 trials total:
+Three cells of 30 trials each (`create` / large topology) under the immediate
+trigger, 90 trials total:
 
 | Arm | Candidate flush | Trials (valid) | Classes |
 |---|---|---|---|
-| A | none (control) | 30 (30) | **9 R1 lost**, 21 R4 |
-| B | `FlushFileBuffers(target file)` | 30 (29) | 29 R4, 1 RX (recovery boot died) |
+| A | none (control) | 30 (30) | **30 R1 lost** |
+| B | `FlushFileBuffers(target file)` | 30 (30) | **30 R4** |
 | C | `FlushFileBuffers(parent directory)` | 30 (30) | **30 R4** |
-| F | `FlushFileBuffers($I30:$INDEX_ALLOCATION stream)` | 30 (30) | **30 R4** |
 
-Zero-failure bound: `p <= 9.5%` for C and F, `p <= 9.8%` for B.
+Measured power-cut latency: detection -> `TerminateProcess` call **3 µs**
+(p95 5 µs); call -> QEMU exit **9 ms** p50 / **17 ms** p95 (one 301 ms
+outlier). The earlier 0–6 s E34LOG polling window is closed.
 
-* The three flush shapes are **indistinguishable** (B 29/29, C 30/30, F 30/30;
-  the B-vs-F replay/durable split gives Fisher p = 0.796). What they commit is
-  the volume's shared `$LogFile`, not the index page: in roughly half the
-  flush trials the raw namespace was still empty and Windows' replay produced
-  the name.
-* The no-flush arm loses entries, but its measured rate is **not stable**:
-  7/12 in the first batch vs 2/18 in the second (Fisher p = 0.0125). The most
-  plausible driver is the crash-point window below.
-
-### Crash-point precision caveat
-
-The host polls the E34LOG volume with a 5 s sleep plus a liveness check, so
-the power cut lands roughly **0-6 s after the guest's `trial_end`**, not
-immediately after the candidate API returned. Flush-arm results are therefore
-"durable through a cut up to ~6 s later", which is weaker than "durable
-immediately"; and the no-flush arm's loss rate is sensitive to that window
-because the lazy writer can run inside it. Tightening the crash point is the
-next harness change, not a reinterpretation of the data.
+* The no-flush control loses **every time** under the immediate trigger — the
+  earlier 9/30 was writeback luck inside the 0–6 s window, not a property of
+  the no-flush shape.
+* Both flush shapes preserve the confirmed create every time, and the
+  pre-recovery `$LogFile` independently carries the matching
+  `AddIndexEntryRoot` in **all 60** flush-arm trials.
+* The mechanism is the shared `$LogFile`, not the index page: the
+  parent-directory flush does not write the `$I30` home page (consistent with
+  E17/E21 and E33.1's "L3 but no L4"); what it commits is the log record that
+  NTFS's own replay uses to rebuild the entry.
 
 ## Harness defects found and fixed (trials quarantined)
 
@@ -86,6 +80,11 @@ the fixed harness (`pe-e34N.iso`).
   interleaved rather than batched, 30 per arm before deciding on 100;
 * **not run**: arm I, the arm K control, `rename`/`delete`, the small topology,
   and the secondary crash points of E34-PLAN §7;
+* **next (E35)**: the real LevelDB commit order — SST create + sync,
+  MANIFEST append + sync, CURRENT rename — instead of a bare file create;
+* **raw-namespace dump for the 90 immediate trials is pending** (the
+  classification above uses the manifest + `$LogFile` decode + recovery
+  listing only);
 * **after E34**: E35 runs the real LevelDB commit order (SST create + sync,
   MANIFEST append + sync, CURRENT rename) instead of a bare file create.
 
