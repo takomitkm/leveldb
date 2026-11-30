@@ -245,4 +245,39 @@ TEST_F(EnvTest, ReopenAppendableFile) {
   env_->RemoveFile(test_file_name);
 }
 
+
+TEST_F(EnvTest, RenameFile) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  std::string src = test_dir + "/rename_src.txt";
+  std::string dst = test_dir + "/rename_dst.txt";
+  env_->RemoveFile(dst);
+  {
+    WritableFile* f = nullptr;
+    ASSERT_LEVELDB_OK(env_->NewWritableFile(src, &f));
+    ASSERT_LEVELDB_OK(f->Append("hello"));
+    ASSERT_LEVELDB_OK(f->Close());
+    delete f;
+  }
+  ASSERT_LEVELDB_OK(env_->RenameFile(src, dst));
+  std::string data;
+  ASSERT_LEVELDB_OK(ReadFileToString(env_, dst, &data));
+  ASSERT_EQ("hello", data);
+
+  // Renaming over an existing target must replace it (CURRENT is republished
+  // this way on every version change).
+  {
+    WritableFile* f = nullptr;
+    ASSERT_LEVELDB_OK(env_->NewWritableFile(src, &f));
+    ASSERT_LEVELDB_OK(f->Append("other"));
+    ASSERT_LEVELDB_OK(f->Close());
+    delete f;
+  }
+  ASSERT_LEVELDB_OK(env_->RenameFile(src, dst));
+  data.clear();
+  ASSERT_LEVELDB_OK(ReadFileToString(env_, dst, &data));
+  ASSERT_EQ("other", data);
+  env_->RemoveFile(dst);
+}
+
 }  // namespace leveldb

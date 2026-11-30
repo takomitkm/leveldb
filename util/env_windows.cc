@@ -796,6 +796,26 @@ class WindowsEnv : public Env {
                        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
       return WindowsError(from, ::GetLastError());
     }
+    // E35 (the power-cut rig: QEMU + blklogwrites, immediate trigger, 30
+    // trials per shape) measured that MOVEFILE_WRITE_THROUGH alone does not
+    // make this rename durable: 20/30 cuts rolled CURRENT back to the old
+    // manifest and 8/30 left no CURRENT at all (the replace removed the old
+    // name and the new one never landed), which leaves the database
+    // unopenable.  Flushing the renamed target published 30/30.  The
+    // write-through flag is kept because it orders the rename against the
+    // deletion of obsolete files (google/leveldb#195); the flush is what
+    // makes it durable.
+    ScopedHandle target(::CreateFileW(
+        wto.c_str(), GENERIC_READ | GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS,
+        nullptr));
+    if (!target.is_valid()) {
+      return WindowsError(to, ::GetLastError());
+    }
+    if (!::FlushFileBuffers(target.get())) {
+      return WindowsError(to, ::GetLastError());
+    }
     return Status::OK();
   }
 
