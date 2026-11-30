@@ -647,13 +647,16 @@ int main() {
     /* The target directory is pre-baked in the baseline disk and is NOT
      * created here: creating it would add an index entry to the very
      * directory tree under measurement.  If it is missing, the trial is
-     * invalid. */
-    HANDLE probe = OpenDirectory(Utf8ToWide(dir));
-    if (probe == INVALID_HANDLE_VALUE) {
-      Emit("fatal", "\"reason\":\"target directory missing; trial invalid\"");
-      return 3;
+     * invalid.  MODE=prep is the exception: its job is to create the
+     * directory that later trials copy, so the check does not apply. */
+    if (sb_mode != "prep") {
+      HANDLE probe = OpenDirectory(Utf8ToWide(dir));
+      if (probe == INVALID_HANDLE_VALUE) {
+        Emit("fatal", "\"reason\":\"target directory missing; trial invalid\"");
+        return 3;
+      }
+      CloseHandle(probe);
     }
-    CloseHandle(probe);
   }
   if (name.empty()) {
     std::string trial = sb_trial.empty() ? std::string("1") : sb_trial;
