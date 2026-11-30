@@ -1,11 +1,21 @@
 # E35 — LevelDB's real commit order under the power cut (pre-registered)
 
 **Date:** 2026-11-30
-**Status:** designed, not run
+**Status:** harness implemented, no trials yet
 **Depends on:** E34.2 (immediate trigger, journal last-FLUSH cut, R0–RX
 classification), E17/E21 (`FlushFileBuffers(parent dir)` flushes an empty set;
 the volume-root flush is what moves namespace metadata), E29/E30
 (`MOVEFILE_WRITE_THROUGH` issues no flush).
+
+## Implementation status
+
+| Piece | State |
+|---|---|
+| `e35-probe.cpp` (sst/append/publish, arms S0/S1/M0/M1/C1/C2/C3, content signature, `MODE=prep`) | in tree; MSVC build green (run 46377499103), mingw build clean |
+| `e35-prep.sh` / `e35-run.sh` | in tree, syntax-checked; not yet run on the rig |
+| `e35-classify.py` (P0/P1/P2/PX, aggregate + per-trial CSV) | in tree; verified on five synthetic fixtures |
+| WinPE ISO with the E35 probe (`pe-e35.iso`) | **not built** — next step on the rig |
+| E35 baseline (`e35-base.img`) and per-arm pilot | not started |
 
 ## Question
 

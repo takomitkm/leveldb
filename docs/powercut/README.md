@@ -120,8 +120,14 @@ The same rigs in their original long-form entries:
 
 - E33.1 additions: `e33_etw_analyze.py` parses the typed DiskIo payload columns from the tracerpt CSV (no XML conversion); `e33_integrate.py` writes `decoded-index-records.{json,csv}`, `target-page-writes.csv` and `l3-attribution.json`; `e33_audit.py` re-checks the acceptance criteria against an artifact (`python e33_audit.py --artifacts <dir>`); `E33Marker.cs` + `e33-profile.wprp` are the rig's own ETW marker provider and trace profile.
 
-### E21 (real hardware / CI, `run-tier1.ps1` + `.github/workflows/e21-tier1.yml`)
-- `run-tier1.ps1` — four cumulative arms with a flush-only measurement window; prefers wpr (its DiskIO profile emits `DiskIo/FlushBuffers`), logman as fallback; reports flush IRPs, writes, reads and per-call durations; verdict keys on writes (a dir flush that carries metadata would show writes)
+### E35 (LevelDB commit order, `docs/powercut/e35/`) — implemented, no trials yet
+- `E35-PLAN.md` - the pre-registered design (S0/S1 SST, M0/M1 MANIFEST, C1/C2/C3 CURRENT, content-based P0/P1/P2 classes);
+- `e35-probe.cpp` - the E34 probe plus `OP=sst|append|publish`, arms S0/S1/M0/M1/C1/C2/C3, a content signature in recovery mode and `MODE=prep` (builds the durable `/e35/db` baseline from inside the guest);
+- `.github/workflows/e35-probe.yml` - MSVC build of the probe (run 46377499103 green);
+- `e35-prep.sh` / `e35-run.sh` - baseline preparation and the single-trial runner (same launch -> trigger-kill -> replay -> recover path as E34.2);
+- `e35-classify.py` - content-based P0/P1/P2/PX classification, aggregate JSON and per-trial CSV.
+
+### E21 (real hardware / CI, `run-tier1.ps1` + `.github/workflows/e21-tier1.yml`)- `run-tier1.ps1` — four cumulative arms with a flush-only measurement window; prefers wpr (its DiskIO profile emits `DiskIo/FlushBuffers`), logman as fallback; reports flush IRPs, writes, reads and per-call durations; verdict keys on writes (a dir flush that carries metadata would show writes)
 - `E21-RESULTS.md` — the measurements, the four-run consistency table, and the two logman gotchas (multiple `-p` is rejected; the StorPort provider carries no SRB detail)
 
 ### E23 (per-commit cost, `bench-sqlite-commit.ps1` + `.github/workflows/e23-sqlite-commit-cost.yml`)
