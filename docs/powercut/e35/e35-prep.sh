@@ -26,8 +26,15 @@ OUT=$(powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$T/e34-launch2.ps
 PID=$(printf '%s' "$OUT" | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2)
 [ -z "$PID" ] && { echo NO-PID; exit 4; }
 python e34-trigger-watch.py "$LOGVOL" 3114496 600 token \
-  --kill-pid "$PID" --out "$D/kill-receipt.json" > "$D/detect.txt" 2>&1 || {
-  echo PREP-TRIGGER-TIMEOUT; exit 5; }
+  --kill-pid "$PID" --out "$D/kill-receipt.json" > "$D/detect.txt" 2>&1
+RC=$?
+if [ "$RC" != 0 ]; then
+  # A timed-out guest must not be left running: it keeps the ISO and the
+  # disk images open, so the next upload/rename fails with a sharing error.
+  echo PREP-TRIGGER-TIMEOUT
+  powershell.exe -NoProfile -Command "Stop-Process -Id $PID -Force -ErrorAction SilentlyContinue"
+  exit 5
+fi
 sleep 2
 strings -n 20 "$LOGVOL" | grep '^{"ev"' > "$D/manifest-prep.jsonl"
 grep -q '"ev":"prep_result"' "$D/manifest-prep.jsonl" || { echo PREP-FAIL; exit 6; }
