@@ -144,6 +144,9 @@ def main() -> int:
                     content="MANIFEST-000003",
                     recovery={"present": True, "size": 9, "sig": fnv1a(b"MANIFEST-"),
                               "tail": b"MANIFEST-".hex()})
+        write_trial(root, "C1-imm-005", "C1", "publish", 0,
+                    content="MANIFEST-000003",
+                    recovery={"present": False, "size": 0, "sig": "", "tail": ""})
         write_trial(root, "C3-imm-004", "C3", "publish", 0,
                     content="MANIFEST-000003", recovery=None)
 
@@ -152,7 +155,7 @@ def main() -> int:
             "S1-imm-001": "P1", "S0-imm-002": "P0", "S1-imm-003": "P2",
             "M1-imm-001": "P1", "M0-imm-002": "P0", "M1-imm-003": "P2",
             "C3-imm-001": "P1", "C1-imm-002": "P0", "C2-imm-003": "P2",
-            "C3-imm-004": "PX",
+            "C1-imm-005": "P3", "C3-imm-004": "PX",
         }
         for tag, want in expect.items():
             check("%s -> %s" % (tag, want), got.get(tag) == want)

@@ -125,6 +125,11 @@ def classify(info: dict, rec: dict) -> dict:
     if op == "publish":
         old = (info.get("content_old") or "MANIFEST-000002") + "\n"
         new = (info.get("content") or "MANIFEST-000003") + "\n"
+        # A missing CURRENT is its own failure mode: LevelDB cannot open the
+        # database at all, which is worse than a rollback to the old name.
+        if not rec["present"] or size == 0:
+            return {"class": "P3",
+                    "reasons": ["CURRENT is absent after replay"]}
         if tail == hex_tail(new.encode()):
             return {"class": "P1", "reasons": ["CURRENT holds the new name"]}
         if tail == hex_tail(old.encode()):
@@ -177,11 +182,11 @@ def main() -> int:
 
     per_arm = {}
     for key, group in sorted(groups.items()):
-        counts = {c: 0 for c in ("P0", "P1", "P2", "PX")}
+        counts = {c: 0 for c in ("P0", "P1", "P2", "P3", "PX")}
         for r in group:
             counts[r["verdict"]["class"]] += 1
         valid = len(group) - counts["PX"]
-        failures = counts["P0"] + counts["P2"]
+        failures = counts["P0"] + counts["P2"] + counts["P3"]
         per_arm[key] = {
             "trials": len(group),
             "valid_trials": valid,
@@ -211,9 +216,10 @@ def main() -> int:
 
     print("e35-classify: %d trials, %d groups" % (len(rows), len(per_arm)))
     for key, e in sorted(per_arm.items()):
-        print("  %-10s trials=%-3d P0=%-3d P1=%-3d P2=%-3d PX=%-3d ub95=%s"
+        print("  %-10s trials=%-3d P0=%-3d P1=%-3d P2=%-3d P3=%-3d PX=%-3d ub95=%s"
               % (key, e["trials"], e["classes"]["P0"], e["classes"]["P1"],
-                 e["classes"]["P2"], e["classes"]["PX"],
+                 e["classes"]["P2"], e["classes"]["P3"],
+                 e["classes"]["PX"],
                  e["failure_probability_upper_bound_95"]))
     return 0
 

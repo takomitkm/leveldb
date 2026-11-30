@@ -17,7 +17,7 @@ the volume-root flush is what moves namespace metadata), E29/E30
 | WinPE ISO with the E35 probe (`pe-e35.iso`) | **built** (MSVC probe in both WIM indexes; the boot traps are in [E35-STATUS.md](E35-STATUS.md)) |
 | E35 baseline (`e35-base.img`) | **built** with `MODE=prep` and the MSVC probe |
 | Pilot, one trial per arm | **7/7 done**: S1/M1/C2 = P1, S0/M0/C1/C3 = P0 |
-| Matrix | C1/C2/C3 x 30 running; S0/S1/M0/M1 x 30 not started |
+| Matrix | **C1/C2/C3 x 30 done** ([E35-RESULTS.md](E35-RESULTS.md)); S0/S1/M0/M1 x 30 not started |
 
 ## Question
 

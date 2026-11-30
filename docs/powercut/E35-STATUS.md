@@ -1,7 +1,7 @@
 # E35 — Status
 
 **Date:** 2026-11-30
-**Plan:** [E35-PLAN.md](E35-PLAN.md)
+**Plan:** [E35-PLAN.md](E35-PLAN.md) | **Results:** [E35-RESULTS.md](E35-RESULTS.md)
 **Branch:** `e34-ntfs-index-crash-replay`
 
 ## Where it stands
@@ -12,8 +12,19 @@
 | `pe-e35.iso` (probe in both WIM indexes, `/e13pe.exe`) | built; sha256 `4342b98d…` for the MSVC probe |
 | Baseline `e35-base.img` (`MODE=prep`, MSVC probe) | built; `/e35/db` = `MANIFEST-000002` (25 B, sig `cddc0f5798a7a2b5`) + `CURRENT` = `MANIFEST-000002\n` (16 B, sig `58b51b0d0e9a8a89`) |
 | Pilot, one trial per arm | **7/7 done**, table below |
-| Matrix, C1/C2/C3 x 30 (90 trials) | running (roughly 3.5 min/trial) |
+| Matrix, C1/C2/C3 x 30 (90 trials) | **done, 90/90 valid**; see [E35-RESULTS.md](E35-RESULTS.md) |
 | S0/S1/M0/M1 x 30 | not run |
+
+## Matrix result (C1/C2/C3 x 30)
+
+| Arm | P1 | P0 | P3 (CURRENT absent) | Bound |
+|---|---|---|---|---|
+| C1 plain rename, no flush | 0 | 30 | 0 | n/a |
+| C2 rename + flush CURRENT | 30 | 0 | 0 | p <= 9.5% |
+| C3 `MOVEFILE_WRITE_THROUGH` (shipped) | 2 | 20 | **8** | n/a (Wilson 14.2%-44.5% for P3) |
+
+The shipped shape loses `CURRENT` entirely in 8/30 cuts - `CURRENT.tmp`
+survives, `CURRENT` does not - which leaves the database unopenable.
 
 ## Pilot result (one trial per arm; link validation only, not evidence)
 
