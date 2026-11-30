@@ -1,91 +1,91 @@
 tag,arm,op,dir,class,recovery_source,flush_status,flush_ok,present_after_replay,preimage_state
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,B,create,C:\e34\large,R4,unknown,win32-file,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
-manifest-trial.jsonl,C,create,C:\e34\large,R4,unknown,win32-dir,True,True,positively identified
+A-imm-002,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-006,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-010,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-014,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-017,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-018,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-025,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-026,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-029,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-030,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-033,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-035,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-036,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-048,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-050,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-051,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-052,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-053,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-054,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-056,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-058,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-061,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-063,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-066,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-068,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-074,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-079,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-081,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-085,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+A-imm-088,A,create,C:\e34\large,R1,,no-flush,True,False,overwritten
+B-imm-001,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-004,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-005,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-007,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-009,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-012,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-019,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-020,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-021,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-022,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-023,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-028,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-034,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-038,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-041,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-044,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-045,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-057,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-059,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-062,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-065,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-070,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-071,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-072,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-076,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-077,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-078,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-083,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-084,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+B-imm-089,B,create,C:\e34\large,R4,replayed,win32-file,True,True,positively identified
+C-imm-003,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-008,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-011,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-013,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-015,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-016,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-024,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-027,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-031,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-032,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-037,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-039,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-040,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-042,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-043,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-046,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-047,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-049,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-055,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-060,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-064,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-067,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-069,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-073,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-075,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-080,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-082,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-086,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-087,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified
+C-imm-090,C,create,C:\e34\large,R4,replayed,win32-dir,True,True,positively identified

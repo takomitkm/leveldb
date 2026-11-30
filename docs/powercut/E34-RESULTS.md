@@ -30,7 +30,8 @@ Each trial is one sequence, all of it on the school QEMU rig:
    `MODE=recover`, so **Windows performs its own NTFS log replay**, and the
    probe reports the recovered directory listing over the external channel.
 4. **analysis** — the pre-recovery image is decoded offline (the `$LogFile`
-   index records), and the trial is classified R0–RX.
+   index records) and its **raw namespace is dumped with pytsk3** (no mount,
+   no replay), then the trial is classified R0–RX.
 
 **Measured power-cut latency** (all 90 kill receipts):
 
@@ -54,8 +55,27 @@ primary open item.
 
 No `FAILED` markers, no `NO-PID`, no trigger timeouts. Every trial had an
 intact evidence chain: external manifest on the E34LOG volume, kept
-pre-recovery image, `$LogFile` decode, and a recovery listing produced by
-Windows after its own replay.
+pre-recovery image, `$LogFile` decode, a raw-namespace dump of that image
+(90/90 `error=None`, i.e. the directory was opened, not merely unreadable),
+and a recovery listing produced by Windows after its own replay.
+
+## Where the entry actually was: raw namespace vs replay
+
+The raw (no-replay) namespace of each pre-recovery image was dumped for all
+90 trials, so "the flush put the entry on the platter" can be separated from
+"NTFS's replay rebuilt the entry":
+
+| Arm | Raw namespace before any mount | Recovered after Windows' replay | Recovery source |
+|---|---|---|---|
+| **A** (no flush) | empty in **30/30** | absent `30/30` (R1) | n/a (lost) |
+| **B** (`FlushFileBuffers(file)`) | empty in **30/30** | present `30/30` (R4) | **replayed 30/30** |
+| **C** (`FlushFileBuffers(parent dir)`) | empty in **30/30** | present `30/30` (R4) | **replayed 30/30** |
+
+Not one of the 90 images had the directory entry in its `$I30` home pages
+after the cut. In all 60 recovered trials the entry came back **only** through
+Windows' own `$LogFile` replay, which independently corroborates the log
+decode (the matching `AddIndexEntryRoot` record was present in all 60).
+Per-trial detail: `e34/results/trials-e34.2.csv` (`recovery_source` column).
 
 ## What this establishes
 
@@ -67,12 +87,15 @@ Windows after its own replay.
 * **Both flush shapes preserve the confirmed create 30/30** (`p <= 9.5%` per
   arm). The pre-recovery `$LogFile` independently carried the matching
   `AddIndexEntryRoot` record in **all 60** flush-arm trials.
-* **The mechanism is the shared log, not the index page.** The parent-
-  directory flush does not write the `$I30` home page (consistent with E17/E21
-  and E33.1's "L3 but no L4"). What it commits is the `$LogFile` record, and
-  NTFS's own replay rebuilds the entry from that record. The target-file flush
-  commits the same shared log and reaches the same result — the two shapes are
-  indistinguishable on this metric under this crash model.
+* **The mechanism is the shared log, not the index page — now measured, not
+  inferred.** The raw namespace was empty in **30/30 of every arm**, including
+  both flush arms: the parent-directory flush does not write the `$I30` home
+  page (consistent with E17/E21 and E33.1's "L3 but no L4"), and neither does
+  the target-file flush. What the candidate flush makes durable is the
+  `$LogFile` record; NTFS's replay then rebuilds the entry from it. So the
+  guarantee these trials support is crash-consistency through journal replay —
+  the same contract a POSIX filesystem's `fsync` gives — not "the index page
+  is on the platter when the API returns".
 
 ## What this does NOT establish
 
@@ -110,7 +133,7 @@ Windows after its own replay.
 | Crash mechanism and storage cache model recorded and verified | Yes for this rig |
 | Power off without a graceful guest shutdown | Yes: native `TerminateProcess` on the trigger |
 | Every valid trial keeps a pre-recovery disk image | Yes |
-| `$LogFile` decode and recovery check repeatable | Yes |
+| `$LogFile` decode and recovery check repeatable | Yes: plus a raw-namespace dump of all 90 images (`error=None` 90/90) |
 | Every trial has an independently recorded manifest | Yes: E34LOG volume, never the tested volume |
 | Both large and small topology have results | **No**: only large |
 | Every primary arm reaches the required count | **Yes for A/B/C**: 30 each; arm I and K not run |
@@ -131,6 +154,11 @@ Windows after its own replay.
 ```
 bash e34-matrix-immediate.sh      # runs the interleaved order in e34-imm-order.txt
 bash e34-stage.sh <cell>          # preserve evidence + SHA-256 + decode
+python dump-namespaces.py --list list.txt --work-dir work --out ns.jsonl \
+    --host school-guest           # raw namespace per image; resumable
+python e34-classify-all.py --work-dir work --out-dir out
+python e34-aggregate.py --trials 'out/*.json' --out aggregate.json \
+    --trials-csv trials.csv
 ```
 
 Analysis (Python + pytsk3 on any host): `e34-collect.py`, `dump-namespaces.py`,

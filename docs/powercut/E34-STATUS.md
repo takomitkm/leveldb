@@ -61,32 +61,32 @@ the fixed harness (`pe-e34N.iso`).
 
 ## What is done / what is next
 
-* **done**: all four `create`/large cells at 30 trials each (A 30, B 30, C 30,
-  F 30 = 120), each with the external manifest, a kept pre-recovery image plus
-  its SHA-256, the `$LogFile` decode and the raw-namespace dump;
-* **E34.1 (chain proved, 1 trial)**: the guest writes a short `E34CUT` token
-  immediately after the candidate flush returns, to a pre-allocated file at a
-  fixed offset in the E34LOG image; the host watches that offset unbuffered
-  and force-kills QEMU. The first chain used a PowerShell `Stop-Process` with a ~2.3 s cold start
-  (trials quarantined in `e34-invalid/e34.2-slowkill/`); the replacement watcher
-  calls `TerminateProcess` directly (falling back to `taskkill -F -PID`). First
-  receipt with the final code: detect -> kill request **3.2 microseconds**,
-  kill request -> process exit **301 ms**, mechanism `terminateprocess`.
-  Scripts: `e34/e34-trigger-watch.py`, `e34/e34-run-immediate.sh`;
-* **not yet established**: that a flush-arm record is durable *at the instant
-  of API return*. That needs the randomised A/B/C batch under this new
-  trigger (next step), not one B trial;
-* **then (E34.2)**: re-run A/B/C with the new trigger, randomised and
-  interleaved rather than batched, 30 per arm before deciding on 100;
+* **done — E34.2 matrix**: A / B / C (`create`, large topology), 30 trials each
+  under the immediate trigger, randomised and interleaved. Every trial has the
+  external manifest on the E34LOG volume, a kept pre-recovery image with its
+  SHA-256, the `$LogFile` decode, a **raw-namespace dump** (90/90 opened the
+  directory, `error=None`), and the recovery listing produced by Windows after
+  its own replay;
+* **result**: A **30 R1** (lost); B **30 R4**, C **30 R4** (`p <= 9.5%` per
+  zero-failure arm). The raw namespace was empty in **30/30 of every arm**, and
+  all 60 recovered entries came back **only via NTFS replay** — the candidate
+  flush makes the `$LogFile` record durable, not the `$I30` home page;
+* **E34.1 (chain)**: the guest writes an `E34CUT` token immediately after the
+  candidate flush returns, to a pre-allocated file at a fixed offset in the
+  E34LOG image; the host watches that offset unbuffered and force-kills QEMU
+  with a native `TerminateProcess` (the earlier PowerShell `Stop-Process` cost
+  ~2.3 s of cold start; those 22 trials are quarantined in
+  `e34-invalid/e34.2-slowkill/`). Measured over all 90 receipts: detect →
+  kill call 3 µs p50, call → process exit 9 ms p50 / 17 ms p95 (one 301 ms
+  outlier). Scripts: `e34/e34-trigger-watch.py`, `e34/e34-run-immediate.sh`,
+  `e34/e34-matrix-immediate.sh`;
+* **not yet established**: durability *at the exact instant of API return* —
+  the cut lands 9–17 ms after the flush returned, so the trial shape is
+  "crash shortly after the API returned", not "crash inside the call";
 * **not run**: arm I, the arm K control, `rename`/`delete`, the small topology,
   and the secondary crash points of E34-PLAN §7;
 * **next (E35)**: the real LevelDB commit order — SST create + sync,
-  MANIFEST append + sync, CURRENT rename — instead of a bare file create;
-* **raw-namespace dump for the 90 immediate trials is pending** (the
-  classification above uses the manifest + `$LogFile` decode + recovery
-  listing only);
-* **after E34**: E35 runs the real LevelDB commit order (SST create + sync,
-  MANIFEST append + sync, CURRENT rename) instead of a bare file create.
+  MANIFEST append + sync, CURRENT rename — instead of a bare file create.
 
 ## What this does NOT establish
 

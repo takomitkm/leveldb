@@ -14,6 +14,9 @@
    },
    "confirmed_lost": 30,
    "confirmed_recovered": 0,
+   "recovery_sources": {
+    "n/a": 30
+   },
    "failure_probability_upper_bound_95": null,
    "preimage_states": {
     "overwritten": 30
@@ -32,6 +35,9 @@
    },
    "confirmed_lost": 0,
    "confirmed_recovered": 30,
+   "recovery_sources": {
+    "replayed": 30
+   },
    "failure_probability_upper_bound_95": 0.095,
    "preimage_states": {
     "positively identified": 30
@@ -50,6 +56,9 @@
    },
    "confirmed_lost": 0,
    "confirmed_recovered": 30,
+   "recovery_sources": {
+    "replayed": 30
+   },
    "failure_probability_upper_bound_95": 0.095,
    "preimage_states": {
     "positively identified": 30
