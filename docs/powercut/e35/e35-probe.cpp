@@ -427,11 +427,11 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
                            HANDLE file_handle) {
   char buf[256];
   DWORD err;
-  if (arm == "A") {
+  if (arm == "A" || arm == "S0" || arm == "M0" || arm == "C1") {
     snprintf(buf, sizeof buf, "\"status\":\"no-flush\",\"ok\":true");
     return buf;
   }
-  if (arm == "B") {
+  if (arm == "B" || arm == "S1" || arm == "C2") {
     BOOL ok = FlushFileBuffers(file_handle);
     err = ok ? 0 : GetLastError();
     snprintf(buf, sizeof buf, "\"status\":\"win32-file\",\"ok\":%s,\"err\":%lu",
@@ -506,7 +506,7 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
              ok ? "true" : "false", err);
     return buf;
   }
-  if (arm == "M") {
+  if (arm == "M" || arm == "M1") {
     /* The shape util/env_windows.cc uses for a MANIFEST Sync(): parent-dir
      * flush, volume-root flush, then FlushFileBuffers(file).  E17/E21 found
      * that the parent-dir flush carries no metadata writeback and the
@@ -547,7 +547,7 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
              steps, (dok && rok && fok) ? "true" : "false", err);
     return buf;
   }
-  if (arm == "W") {
+  if (arm == "W" || arm == "C3") {
     /* The write-through was requested on the rename itself; no later flush. */
     snprintf(buf, sizeof buf, "\"status\":\"no-flush-write-through\",\"ok\":true");
     return buf;
@@ -975,7 +975,7 @@ int main() {
            op_status == "ok" ? "temp-write-failed" : op_status.c_str(), op_err);
     } else {
       DWORD flags = MOVEFILE_REPLACE_EXISTING;
-      if (arm == "W") flags |= MOVEFILE_WRITE_THROUGH;
+      if (arm == "W" || arm == "C3") flags |= MOVEFILE_WRITE_THROUGH;
       BOOL rok = MoveFileExW(wtmp.c_str(), wpath.c_str(), flags);
       if (!rok) {
         op_err = GetLastError();
@@ -987,7 +987,7 @@ int main() {
              "\"rename_flags\":%lu,\"final_name\":\"%s\"",
              (unsigned long)flags, JsonEscape(final_name).c_str());
         HANDLE th = INVALID_HANDLE_VALUE;
-        if (arm == "B" || arm == "M") {
+        if (arm == "B" || arm == "M" || arm == "M1" || arm == "C2") {
           /* These arms flush a file handle; the temp handle is closed, so
            * open the file the rename just published. */
           th = CreateFileW(wpath.c_str(), GENERIC_READ | GENERIC_WRITE,
