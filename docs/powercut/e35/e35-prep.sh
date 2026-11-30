@@ -21,7 +21,7 @@ truncate -s 1G "$JRN"
 
 OUT=$(powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$T/e34-launch2.ps1" \
   -Disk "$VM" -Log "$JRN" -LogDisk "$LOGVOL" -Iso pe-e35.iso \
-  -ArmArg "E34ARM=prep;OP=prep;REL=e35/db;NAME=prep;TRIAL=$N;MODE=prep" \
+  -ArmArg "E34ARM=prep;OP=prep;TRIAL=$N;MODE=prep" \
   -Port 4503 -SerialOut "$D/serial.log" 2>&1)
 PID=$(printf '%s' "$OUT" | grep -oE 'pid=[0-9]+' | head -1 | cut -d= -f2)
 [ -z "$PID" ] && { echo NO-PID; exit 4; }

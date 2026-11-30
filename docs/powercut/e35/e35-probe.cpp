@@ -614,6 +614,13 @@ int main() {
   if (rel.empty()) EnvOr("E35_REL", "", &rel);
   if (arm.empty()) arm = "A";
   if (op.empty()) op = "create";
+  /* Defaults keep the SMBIOS serial string short (see the name derivation
+   * below): the E35 ops always live in /e35/db. */
+  if (rel.empty() && (op == "sst" || op == "append" || op == "publish" ||
+                      op == "prep")) {
+    rel = "e35/db";
+  }
+  if (op == "prep" && name.empty()) name = "prep";
 
   OpenSerial();
 
@@ -650,7 +657,18 @@ int main() {
   }
   if (name.empty()) {
     std::string trial = sb_trial.empty() ? std::string("1") : sb_trial;
-    name = "e34_" + arm + "_" + op + "_" + trial + ".bin";
+    /* E35 op names are fixed targets; deriving them keeps the SMBIOS serial
+     * string short (it is capped near 64 bytes, and a truncated string would
+     * silently drop MODE=immediate). */
+    if (op == "sst") {
+      name = "000003.sst";
+    } else if (op == "append") {
+      name = "MANIFEST-000002";
+    } else if (op == "publish") {
+      name = "CURRENT";
+    } else {
+      name = "e34_" + arm + "_" + op + "_" + trial + ".bin";
+    }
   }
   if (vol.empty()) {
     vol = std::string(1, dv ? dv : 'D') + ":";
