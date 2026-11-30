@@ -11,11 +11,13 @@ the volume-root flush is what moves namespace metadata), E29/E30
 
 | Piece | State |
 |---|---|
-| `e35-probe.cpp` (sst/append/publish, arms S0/S1/M0/M1/C1/C2/C3, content signature, `MODE=prep`) | in tree; MSVC build green (run 46377499103), mingw build clean |
-| `e35-prep.sh` / `e35-run.sh` | in tree, syntax-checked; not yet run on the rig |
-| `e35-classify.py` (P0/P1/P2/PX, aggregate + per-trial CSV) | in tree; verified on five synthetic fixtures |
-| WinPE ISO with the E35 probe (`pe-e35.iso`) | **not built**; `e35/build-iso.sh` wraps the proven wimlib + genisoimage recipe, to run in the rig's Linux environment |
-| E35 baseline (`e35-base.img`) and per-arm pilot | not started |
+| `e35-probe.cpp` (sst/append/publish, arms S0/S1/M0/M1/C1/C2/C3, content signature, `MODE=prep`) | in tree; MSVC build green (runs 46377499103, 46378452468, 46398217968), mingw build clean |
+| `e35-prep.sh` / `e35-run.sh` / `e35-matrix.sh` | in tree; **run on the rig** |
+| `e35-classify.py` (P0/P1/P2/PX, aggregate + per-trial CSV) | in tree; 14 self-tests in `e35-selftest.py` |
+| WinPE ISO with the E35 probe (`pe-e35.iso`) | **built** (MSVC probe in both WIM indexes; the boot traps are in [E35-STATUS.md](E35-STATUS.md)) |
+| E35 baseline (`e35-base.img`) | **built** with `MODE=prep` and the MSVC probe |
+| Pilot, one trial per arm | **7/7 done**: S1/M1/C2 = P1, S0/M0/C1/C3 = P0 |
+| Matrix | C1/C2/C3 x 30 running; S0/S1/M0/M1 x 30 not started |
 
 ## Question
 
