@@ -7,12 +7,13 @@ upper bound on the failure probability for arms with zero failures.
 
 Usage:
     python e34-aggregate.py --trials out/*.json --out aggregate.json \
-        [--csv aggregate.csv]
+        [--csv aggregate.csv] [--trials-csv trials.csv]
 """
 import argparse
 import csv
 import glob
 import json
+import os
 import sys
 from typing import Dict, List, Optional
 
@@ -32,13 +33,14 @@ def upper_bound(n: int, confidence: float = 0.95) -> Optional[float]:
     return round(1.0 - (1.0 - confidence) ** (1.0 / n), 4)
 
 
-def load_trials(paths: List[str]) -> List[dict]:
+def load_trials(paths: List[str]) -> List[tuple]:
+    """Load per-trial JSONs as (tag, payload); the tag is the file stem."""
     out = []
     for pattern in paths:
         for path in sorted(glob.glob(pattern)):
             try:
                 with open(path, encoding="utf-8") as fh:
-                    out.append(json.load(fh))
+                    out.append((os.path.basename(path)[:-5], json.load(fh)))
             except (OSError, json.JSONDecodeError):
                 continue
     return out
@@ -65,6 +67,7 @@ def summarize(trials: List[dict]) -> dict:
         lost = 0
         recovered = 0
         pre_states: Dict[str, int] = {}
+        sources: Dict[str, int] = {}
         for tr in group:
             verdict = (tr.get("verdict") or {}).get("class") or "RX"
             counts[verdict] = counts.get(verdict, 0) + 1
@@ -72,6 +75,8 @@ def summarize(trials: List[dict]) -> dict:
                 lost += 1
             if verdict in ("R3", "R4"):
                 recovered += 1
+            src = (tr.get("verdict") or {}).get("recovery_source") or "n/a"
+            sources[src] = sources.get(src, 0) + 1
             pre = tr.get("preimage") or {}
             for st in pre.get("states", []):
                 name = st.get("state")
@@ -84,6 +89,7 @@ def summarize(trials: List[dict]) -> dict:
             "classes": counts,
             "confirmed_lost": lost,
             "confirmed_recovered": recovered,
+            "recovery_sources": sources,
             "failure_probability_upper_bound_95": (
                 upper_bound(valid) if valid and failures == 0 else None),
             "preimage_states": pre_states,
@@ -97,10 +103,14 @@ def main() -> int:
     ap.add_argument("--trials", nargs="+", required=True,
                     help="per-trial recovery JSON files (globs allowed)")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--csv", default=None)
+    ap.add_argument("--csv", default=None,
+                    help="per-arm summary table")
+    ap.add_argument("--trials-csv", default=None,
+                    help="one row per trial (the published trials-*.csv)")
     args = ap.parse_args()
 
-    trials = load_trials(args.trials)
+    pairs = load_trials(args.trials)
+    trials = [tr for _, tr in pairs]
     per_arm = summarize(trials)
     payload = {
         "trials_total": len(trials),
@@ -113,7 +123,7 @@ def main() -> int:
 
     if args.csv:
         with open(args.csv, "w", encoding="utf-8", newline="") as fh:
-            wr = csv.writer(fh)
+            wr = csv.writer(fh, lineterminator="\n")
             wr.writerow(["arm", "op", "trials", "valid", "R0", "R1", "R2",
                          "R3", "R4", "RX", "confirmed_lost",
                          "confirmed_recovered", "p_fail_upper95"])
@@ -126,13 +136,32 @@ def main() -> int:
                              e["confirmed_recovered"],
                              e["failure_probability_upper_bound_95"]])
 
+    if args.trials_csv:
+        with open(args.trials_csv, "w", encoding="utf-8", newline="") as fh:
+            wr = csv.writer(fh, lineterminator="\n")
+            wr.writerow(["tag", "arm", "op", "dir", "class",
+                         "recovery_source", "flush_status", "flush_ok",
+                         "present_after_replay", "preimage_state"])
+            for tag, tr in pairs:
+                t = tr.get("trial") or {}
+                v = tr.get("verdict") or {}
+                vol = tr.get("volume_check") or {}
+                pre = tr.get("preimage") or {}
+                states = "|".join(sorted({str(s.get("state"))
+                                          for s in pre.get("states", [])}))
+                wr.writerow([tag, t.get("arm"), t.get("op"), t.get("dir"),
+                             v.get("class"), v.get("recovery_source") or "",
+                             t.get("flush_status") or "", t.get("flush_ok"),
+                             vol.get("expected_present"), states])
+
     print("e34-aggregate: %d trials, %d arm/op groups"
           % (len(trials), len(per_arm)))
     for key, e in sorted(per_arm.items()):
-        print("  %-12s trials=%-4d valid=%-4d R3/R4=%-4d lost=%-4d ub95=%s"
+        print("  %-12s trials=%-4d valid=%-4d R3/R4=%-4d lost=%-4d ub95=%s src=%s"
               % (key, e["trials"], e["valid_trials"],
                  e["confirmed_recovered"], e["confirmed_lost"],
-                 e["failure_probability_upper_bound_95"]))
+                 e["failure_probability_upper_bound_95"],
+                 e["recovery_sources"]))
     return 0
 
 

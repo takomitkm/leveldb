@@ -4,6 +4,9 @@ time.
 
 The pre-recovery images are 4 GiB each, so they are pulled, analysed and
 deleted one at a time: the local disk never holds more than one image.
+Each result row is appended to --out as soon as its trial finishes, and a tag
+already present there is skipped, so a suspended or killed run resumes instead
+of losing the finished trials.
 
 Usage: python dump-namespaces.py --list list.txt --work-dir <dir> --out <jsonl>
 """
@@ -18,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NAMESPACE = os.path.join(HERE, "e34-namespace.py")
 
 
-def sftp_get(remote: str, local: str) -> bool:
+def sftp_get(remote: str, local: str, host: str) -> bool:
     batch = local + ".batch"
     # The native Windows sftp.exe does not understand MSYS paths such as
     # /s/apps/...; hand it a drive-letter path instead.
@@ -31,7 +34,7 @@ def sftp_get(remote: str, local: str) -> bool:
         return False
     res = subprocess.run(
         [sftp, "-o", "BatchMode=yes", "-o", "ConnectTimeout=60",
-         "-b", batch, "school-guest-pc2"],
+         "-b", batch, host],
         capture_output=True, text=True, encoding="utf-8", errors="replace",
         env=env)
     os.unlink(batch)
@@ -44,23 +47,56 @@ def main() -> int:
     ap.add_argument("--work-dir", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--dir", default="e34/large")
+    # Two ssh anchors reach the same rig; which one is up changes per session.
+    ap.add_argument("--host",
+                    default=os.environ.get("E34_SSH_HOST", "school-guest-pc2"))
     args = ap.parse_args()
 
     img_dir = os.path.join(args.work_dir, "img")
     os.makedirs(img_dir, exist_ok=True)
-    results = []
+
+    # Crash/suspend resumable: every row is appended the moment the trial
+    # finishes, and a tag whose row already exists without an error is skipped.
+    done = set()
+    if os.path.exists(args.out):
+        with open(args.out, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row0 = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if row0.get("tag") and not row0.get("error"):
+                    done.add(row0["tag"])
+    out_fh = open(args.out, "a", encoding="utf-8", newline="\n")
+
+    def emit(row):
+        out_fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        out_fh.flush()
+        print(json.dumps(row), flush=True)
+        stats["rows"] += 1
+
+    stats = {"rows": 0}
     with open(args.list, encoding="utf-8") as fh:
-        names = [line.strip() for line in fh if line.strip()]
-    for name in names:
-        tag = name[len("e34-pre-"):] if name.startswith("e34-pre-") else name
+        rows = [line.strip() for line in fh if line.strip()]
+    for row in rows:
+        # "<remote path> [tag]" -- the tag defaults to the e34-pre-* basename.
+        parts = row.split()
+        name = parts[0]
+        tag = parts[1] if len(parts) > 1 else name
+        tag = tag[len("e34-pre-"):] if tag.startswith("e34-pre-") else tag
         if tag.endswith(".gz"):
             tag = tag[:-3]
+        if tag in done:
+            print("== %s (already recorded)" % tag, flush=True)
+            continue
         print("== %s" % tag, flush=True)
         local_gz = os.path.join(img_dir, tag + ".gz")
         local_img = os.path.join(img_dir, tag)
-        if not sftp_get(name, local_gz):
-            results.append({"tag": tag, "error": "pull failed"})
-            print(json.dumps(results[-1]), flush=True)
+        if not sftp_get(name, local_gz, args.host):
+            emit({"tag": tag, "error": "pull failed"})
             continue
         try:
             res = subprocess.run(["gunzip", "-f", local_gz],
@@ -82,14 +118,12 @@ def main() -> int:
                         dst.write(chunk)
                 os.unlink(local_gz)
             except OSError as exc:
-                results.append({"tag": tag, "error": "gunzip failed: %s"
-                                % str(exc)[:200]})
-                print(json.dumps(results[-1]), flush=True)
+                emit({"tag": tag, "error": "gunzip failed: %s"
+                      % str(exc)[:200]})
                 continue
         if not os.path.exists(local_img):
-            results.append({"tag": tag, "error": "gunzip failed: %s"
-                            % res.stderr.strip()[:200]})
-            print(json.dumps(results[-1]), flush=True)
+            emit({"tag": tag, "error": "gunzip failed: %s"
+                  % res.stderr.strip()[:200]})
             continue
         target = "/" + args.dir
         res = subprocess.run([sys.executable, NAMESPACE, "--image", local_img,
@@ -105,18 +139,17 @@ def main() -> int:
                     line = line.strip()
                     if line:
                         entries.append(json.loads(line))
-        results.append({"tag": tag, "entries": entries,
-                        "stderr": res.stderr.strip()[-200:]})
+        emit({"tag": tag, "entries": entries,
+              "stderr": res.stderr.strip()[-200:]})
         print("   entries=%d %s" % (len(entries),
                                     [e.get("name") for e in entries]), flush=True)
-        os.unlink(local_img)
+        if os.path.exists(local_img):
+            os.unlink(local_img)
         if os.path.exists(ns_path):
             os.unlink(ns_path)
 
-    with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
-        for row in results:
-            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
-    print("NS-DONE %d trials" % len(results))
+    out_fh.close()
+    print("NS-DONE %d trials in this run" % stats["rows"])
     shutil.rmtree(img_dir, ignore_errors=True)
     return 0
 
