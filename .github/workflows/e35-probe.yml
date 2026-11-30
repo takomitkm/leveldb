@@ -19,6 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Analysis self-tests
+        shell: pwsh
+        run: |
+          $py = (Get-Command python).Source
+          & $py docs/powercut/e35/e35-selftest.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Build the guest probe (MSVC)
         shell: pwsh
         run: |
