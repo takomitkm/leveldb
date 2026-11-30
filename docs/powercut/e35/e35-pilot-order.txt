@@ -1,0 +1,9 @@
+# E35 pilot order: one trial per arm, to validate the chain end to end.
+# Columns: arm op trial
+S1 sst 001
+M1 append 001
+C3 publish 001
+S0 sst 002
+M0 append 002
+C1 publish 002
+C2 publish 002

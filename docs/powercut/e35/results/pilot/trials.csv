@@ -1,0 +1,8 @@
+tag,arm,op,class,flush_status,size,sig,tail,reason
+C1-imm-002,C1,publish,P0,no-flush,16,58b51b0d0e9a8a89,4d414e49464553542d3030303030320a,CURRENT holds the old name
+C2-imm-002,C2,publish,P1,win32-file,16,58b1c10d0e97bbc4,4d414e49464553542d3030303030330a,CURRENT holds the new name
+C3-imm-001,C3,publish,P0,no-flush-write-through,16,58b51b0d0e9a8a89,4d414e49464553542d3030303030320a,CURRENT holds the old name
+M0-imm-002,M0,append,P0,no-flush,25,cddc0f5798a7a2b5,4533352d534545442d4d414e49464553542d3030303030320a,append not visible
+M1-imm-001,M1,append,P1,win32-manifest,4121,97b2e3146bd0a2b5,5252525252525252525252525252525252525252525252525252525252525252,appended record present
+S0-imm-002,S0,sst,P0,no-flush,0,0000000000000000,,absent after replay
+S1-imm-001,S1,sst,P1,win32-file,4096,c0add2a5a72c7325,4545454545454545454545454545454545454545454545454545454545454545,size and content match
