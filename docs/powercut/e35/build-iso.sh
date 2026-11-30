@@ -1,27 +1,28 @@
 #!/usr/bin/env bash
 # E35 - build pe-e35.iso from the extracted WinPE tree used by E34.
 #
-#   usage: build-iso.sh <probe.exe> <tree> <out.iso> [wim-index ...]
+#   usage: build-iso.sh <probe.exe> <tree> <out.iso> [boot-image-in-tree] [wim-index ...]
 #
 # Runs inside a Linux environment (the rig's WSL or the CI guest) because the
 # proven ISO recipe is genisoimage's; xorriso rebuilds of this WinPE produced
 # non-booting images (E34 notes).  wimlib-imagex must be installed
 # (`apt-get install -y wimtools genisoimage`).
 #
-# The tree is the one behind pe-e34N.iso (`e15iso/tree` on the rig).  The
-# probe is installed as /e13pe.exe in the given WIM indexes (default: every
-# index), which is how the E34 probe was wired.
+# The tree is the one behind pe-e34N.iso: BOOT/{BCD,BOOT.SDI}, BOOTMGR and
+# SOURCES/BOOT.WIM (xorriso -extract / silently skipped /BOOTMGR - extract it
+# explicitly).  The probe is installed as /e13pe.exe in the given WIM indexes
+# (default: every index), which is how the E34 probe was wired.
 set -euo pipefail
 
 PROBE=${1:?probe exe}
 TREE=${2:?tree directory}
 OUT=${3:?output iso}
-shift 3 || true
+BOOTIMG=${4:-BOOT/ETFSBOOT.COM}
+if [ "$#" -ge 4 ]; then shift 4; else shift 3; fi
 
 [ -f "$PROBE" ] || { echo "no probe: $PROBE" >&2; exit 2; }
-[ -d "$TREE/sources" ] || { echo "no tree/sources: $TREE" >&2; exit 2; }
-WIM="$TREE/sources/boot.wim"
-[ -f "$WIM" ] || { echo "no boot.wim: $WIM" >&2; exit 2; }
+WIM=$(find "$TREE" -maxdepth 2 -iname boot.wim | head -1)
+[ -n "$WIM" ] || { echo "no boot.wim under: $TREE" >&2; exit 2; }
 
 if [ "$#" -gt 0 ]; then
   INDEXES=("$@")
@@ -39,8 +40,11 @@ for i in "${INDEXES[@]}"; do
 done
 
 echo "== build $OUT"
-genisoimage -o "$OUT" -b boot/etfsboot.com -no-emul-boot \
-  -boot-load-size 8 -c boot/boot.catalog -J -joliet-long -l \
-  -relaxed-filenames -iso-level 3 -V PETEST "$TREE"
+# -N -d are required: without them genisoimage appends ";1"/"." to the
+# ISO9660 names and CDBOOT dies with "Couldn't find BOOTMGR" even though the
+# file is on the disc (measured 2026-11-30).
+genisoimage -o "$OUT" -b "$BOOTIMG" -no-emul-boot \
+  -boot-load-size 8 -c BOOT/BOOT.CATALOG -J -joliet-long -l \
+  -relaxed-filenames -iso-level 3 -d -N -V PETEST "$TREE"
 echo "iso: $(stat -c %s "$OUT") bytes"
 sha256sum "$OUT"
