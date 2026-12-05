@@ -433,7 +433,10 @@ class WindowsWritableFile : public WritableFile {
     // manifest are already in the filesystem when the manifest lands.
     // (env_windows.cc used to claim no parent-directory sync was needed; a
     // power failure could in fact leave a created manifest's entry unflushed
-    // even though its data reached the disk.)
+    // even though its data reached the disk.) Note this is contract parity
+    // with the POSIX side only: measurements on the tested stacks (E17/E21,
+    // see docs/powercut/) show a parent-directory flush writes no MFT or
+    // directory-index metadata, so the entry itself is not made durable.
     Status status = SyncDirIfManifest();
     if (!status.ok()) {
       return status;
@@ -452,11 +455,19 @@ class WindowsWritableFile : public WritableFile {
   }
 
  private:
-  // The Windows equivalent of POSIX fsync() on a directory: FlushFileBuffers()
-  // on a directory handle. The handle needs GENERIC_WRITE (a read-only
-  // directory handle fails with ERROR_ACCESS_DENIED) and
-  // FILE_FLAG_BACKUP_SEMANTICS (required to open a directory at all); no
-  // administrator privilege is involved. Verified empirically on NTFS.
+  // The Windows counterpart of POSIX SyncDirIfManifest(): opens the parent
+  // directory of a MANIFEST and flushes it, mirroring the POSIX ordering.
+  // The call is real and its errors propagate; this mirrors the POSIX order
+  // but is not a "metadata page on the platter at return" guarantee -- the
+  // tested stacks (E17/E21, docs/powercut/) show the flush issues one flush
+  // IRP but NTFS writes no MFT record or directory index in response. E34
+  // (90 power-cut trials) measured that the $LogFile record the flush makes
+  // durable lets Windows replay rebuild a newly created entry (30/30 vs
+  // 0/30 without a flush): journal-level crash consistency. A volume-root
+  // flush does trigger metadata writeback but is not usable here: a
+  // non-elevated user cannot open a volume root with GENERIC_WRITE
+  // (ERROR_ACCESS_DENIED on "C:\"), so it was withdrawn -- see README
+  // section F and issue #1.
   Status SyncDirIfManifest() {
     Status status;
     if (!is_manifest_) {
@@ -473,49 +484,7 @@ class WindowsWritableFile : public WritableFile {
     if (!::FlushFileBuffers(dir.get())) {
       return WindowsError(dirname_, ::GetLastError());
     }
-
-    // Volume-root flush: triggers the metadata writeback that the
-    // parent-directory flush alone does not.  E17/E21 measured (QEMU + real
-    // Windows kernel, four 100-rep runs) that a parent-directory
-    // FlushFileBuffers issues a disk FlushBuffers IRP per call but NTFS does
-    // not write the new file's MFT record or directory index in response -
-    // the namespace entry is not made durable.  A volume-root flush issues
-    // the same flush IRP AND causes the metadata writeback.  Without it, the
-    // directory entry may be lost after a power failure.
-    std::wstring root = VolumeRootOf(WideCharPathFromNarrow(dirname_));
-    if (root.empty()) {
-      // Cannot determine the volume root (e.g. unsupported path); skip
-      // rather than fail - the parent-directory flush above still ran.
-      return status;
-    }
-    ScopedHandle vol(::CreateFileW(
-        root.c_str(), GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
-        OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr));
-    if (!vol.is_valid()) {
-      return WindowsError(dirname_, ::GetLastError());
-    }
-    if (!::FlushFileBuffers(vol.get())) {
-      return WindowsError(dirname_, ::GetLastError());
-    }
     return status;
-  }
-
-  // Extracts the drive-letter prefix from a wide path, e.g. "D:\" from
-  // "D:\db\MANIFEST-001".  Does not use GetVolumePathNameW because its
-  // MinGW and MSVC declarations differ in the number of parameters, which
-  // breaks cross-platform compilation.  UNC paths (\\server\share\) and
-  // mounted folders are not handled: the function returns an empty string
-  // and the caller skips the volume-root flush (graceful degradation; the
-  // parent-directory flush above still ran).
-  static std::wstring VolumeRootOf(const std::wstring& wide_path) {
-    size_t colon = wide_path.find(L':');
-    if (colon > 0 && colon != std::wstring::npos &&
-        colon + 1 < wide_path.size() &&
-        wide_path[colon + 1] == L'\\') {
-      return wide_path.substr(0, colon + 2);
-    }
-    return L"";
   }
 
   static std::string Dirname(const std::string& filename) {
