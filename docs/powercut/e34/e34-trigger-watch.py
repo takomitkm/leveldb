@@ -77,6 +77,10 @@ def main() -> int:
     ap.add_argument("mode", nargs="?", default="token",
                     choices=["token", "change"])
     ap.add_argument("--kill-pid", type=int, default=0)
+    ap.add_argument("--delay-ms", type=int, default=0,
+                    help="wait this long after detection before killing; the "
+                         "guest keeps running, so this models a crash that "
+                         "lands N ms after the API returned (E36-T4)")
     ap.add_argument("--out", default="")
     args = ap.parse_args()
 
@@ -104,6 +108,8 @@ def main() -> int:
         return 4
 
     detected = time.monotonic_ns()
+    if args.delay_ms > 0:
+        time.sleep(args.delay_ms / 1000.0)
     kill_req = None
     kill_done = None
     mechanism = None
@@ -112,6 +118,7 @@ def main() -> int:
         mechanism = kill_pid(args.kill_pid)
         kill_done = time.monotonic_ns()
     rec = {"mode": args.mode, "result": "detected",
+           "delay_ms": args.delay_ms,
            "token": hit.decode("ascii", "replace").strip(),
            "detected_mono_ns": detected,
            "kill_req_mono_ns": kill_req,
