@@ -165,3 +165,19 @@ Analysis (Python + pytsk3 on any host): `e34-collect.py`, `dump-namespaces.py`,
 `e34-aggregate.py`. The 120-trial pre-immediate record is in
 `e34/results/aggregate-20261126.json` and `trials-20261126.csv`; the
 90-trial immediate record is `aggregate-e34.2.json` / `trials-e34.2.csv`.
+
+## E36 update (2026-12-07) — which arms are model-decided
+
+* The pre-recovery image is a replay of the journal to the **last FLUSH**, not
+  the state at the kill: every write after the last barrier is dropped by
+  construction.  Arm **A** (no flush) therefore loses 30/30 *because the model
+  has no barrier to keep*, not because NTFS was observed not to write.  It is
+  a worst-case control, not a measurement of NTFS behaviour.  Arms B/C, where
+  a flush follows the operation, are the informative arms.
+* All 180 journals were scanned (E36-T2): **zero FUA entries**.  The cut's
+  FUA gap (it parses FUA but cuts only on FLUSH) does not discard any
+  FUA-durable write in this dataset.
+* Trace-side caveat for any follow-up: the tested-disk journal records
+  requests at submission; the model assumes the device honoured FLUSH
+  ordering.  That assumption is unchanged and remains part of the model's
+  limits.
