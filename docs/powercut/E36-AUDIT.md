@@ -127,6 +127,28 @@ checks that a probe ETL contains **some** DiskIo rows
   artifact is not the one shipped with the branch and was not re-analysed
   here. §7 should name the run for its counts.
 
+### 1.9 FileObject feasibility check (on the rerun artifact)
+
+`etw-summary.json` was scanned field by field:
+
+| Event | Fields present | FileObject? |
+|---|---|---|
+| `DiskIo/Write` | `t, disk, flags, size, offset, file_object, irp, response, thread` | yes (252 distinct values over 15 arms) |
+| `DiskIo/FlushBuffers` | `t, disk, flags, response, irp, thread` | **no** |
+| `DiskIo/FlushInit` | `t, irp, thread` | **no** |
+
+So FileObject can filter **writes** to the object whose pages are the target
+and thereby remove writes belonging to other streams, but it **cannot** tie a
+flush completion to a file object: neither flush event carries one. The only
+flush-to-request key is the IRP, and the only file-side key is the write's
+FileObject + IRP. A "FileObject-based L3" would therefore have to define which
+flush belongs to which file by temporal/IRP order — the same heuristic it was
+meant to replace. This is the concrete form of reviewer concern D: with the
+current provider there is no cross-thread causal edge from a flush back to the
+original file operation. The strongest defensible statement is "a write on the
+target's file object inside the window was followed by a barrier that completed
+before return" — correlation, not causation.
+
 ### 1.8 T1 result — the audit now runs, and the trace has a measurable gap
 
 `e33_thread_audit.py` (new) re-checks the finished artifact and is wired into
