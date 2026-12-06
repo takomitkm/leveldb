@@ -47,6 +47,17 @@ The three publish shapes all do the same first two steps, exactly as
   for the P3 rate: **14.2% - 44.5%** (8/30 = 26.7%). C3's 2 published trials
   are the nondeterministic write-through landing E29/E30 also saw.
 
+**E36 correction (2026-12-07).** The sentence "the replace removed the old
+name and the new one never landed" is not supported by the images. In a P3
+trial (`C3-imm-027`) and a P1 trial (`C3-imm-001`) the pre-recovery index root
+still maps `CURRENT` to the old record (0x27) while the `$LogFile` carries the
+rename to 0x28; the missing `CURRENT` appears only after Windows' own replay.
+Replaying all 8 P3 journals with the **BEST** cut (every write the device
+received) still ends with no `CURRENT` in 8/8, so the outcome is not an
+artefact of the last-FLUSH cut. The rate and the fix (PR #4) stand; the
+mechanism is a replay-time effect and is being localised (E36). See
+[E36-AUDIT.md](E36-AUDIT.md) §3.1.
+
 ### What this means for LevelDB
 
 * `CURRENT` missing is worse than a lost commit: `DB::Open` reads `CURRENT`
