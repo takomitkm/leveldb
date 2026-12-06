@@ -319,6 +319,16 @@ device state. BEST keeps every entry *submitted* to QEMU; a real device may
 have completed a different subset. It removes the cut-rule artefact from the
 explanation, nothing more.
 
+### 3.2 T4 result — time does not rescue the write-through rename
+
+40 delayed C2/C3 trials (100 and 1000 ms between the token write and the
+kill): C2 stays P1 (10/10 and 10/10), C3 never publishes (0/10 at 100 ms,
+0/10 at 1000 ms; E35's 0 ms was 2/30).  The C3 P0/P3 split moves with the
+window (5 P0 / 5 P3 at 100 ms; 9 P0 / 1 P3 at 1 s), so P3 is a transient
+partial state rather than the stable outcome.  The missing flush, not the
+timing, is what makes C3 non-durable.  Details in
+[E36-RESULTS.md](E36-RESULTS.md) §T4.
+
 ## 4. Weakness summary
 
 | # | Where | Weakness | Severity | Fixable without new hardware |
