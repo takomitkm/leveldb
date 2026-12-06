@@ -171,6 +171,21 @@ Harness: `blklogwrites` on the tested data disk only; the E34LOG volume
   completion implies all prior writes are durable). That assumption is
   standard, but it is an assumption, and it is not stated in E34-RESULTS.
 
+### 2.1 T2 result — FUA does not occur in these journals
+
+All 180 journals (90 E34 + 90 E35) were streamed and decoded (validated
+against `e14_analyze.read_records`, 0 mismatches): **zero FUA entries** in
+every arm (A/B/C and C1/C2/C3). The flag histogram over 5,964 entries is
+only `flags=0` (4,360 writes) and `flags=1` (1,604 flushes); no discard, no
+mark. Every journal has **exactly one write after its last FLUSH**, and in
+all 180 that last entry is `flags=0`.
+
+So W6 (the FUA cut gap) is **not exercised by these flows**: the current
+"cut at last FLUSH" drops the same single trailing write in every journal,
+but it never drops an FUA-durable write. The FUA-aware cut remains a
+correctness improvement for future workloads, not a correction to any E34/E35
+number.
+
 **Consequence for the arms:**
 
 * Arm **A** (no flush) losing 30/30 is **decided by the model**: with no
@@ -276,7 +291,7 @@ explanation, nothing more.
 | W3 | E33.1 | L1 is trace-window-bounded, read as "not persisted" | medium | partly (widen window, record loss) |
 | W4 | E33.1 | `FileObject` unused; worker-thread correlation unsolved | medium | yes |
 | W5 | E33.1 | "causal order" is order+thread heuristic | low | yes (FileObject+IRP) |
-| W6 | E34/E35 | FUA-durable writes after the last FLUSH are dropped | high (affects arms where FUA could matter) | yes (quantify + FUA-aware cut) |
+| W6 | E34/E35 | FUA-durable writes after the last FLUSH would be dropped | **not exercised**: 0 FUA entries in all 180 journals (T2) | low | optional FUA-aware cut for future workloads |
 | W7 | E34/E35 | "lost/rollback 30/30" for no-flush arms is model-decided | high (interpretation) | no code change needed; wording + a delayed-kill arm |
 | W8 | E35 | P3 causal sentence contradicted by the images | high | yes (BEST-cut replay, offline) |
 | W9 | E34/E35 | submission-order logging assumption unstated | low | document |
