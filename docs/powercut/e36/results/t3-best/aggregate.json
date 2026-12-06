@@ -1,0 +1,18 @@
+{
+ "trials_total": 8,
+ "per_arm": {
+  "C3/publish": {
+   "trials": 8,
+   "valid_trials": 8,
+   "classes": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P3": 8,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": null
+  }
+ },
+ "note": "P0 = previous state intact (crash-consistent, not durable); the bound applies only to arms with no P0/P2 outcomes"
+}

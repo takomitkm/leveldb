@@ -18,12 +18,10 @@ test is changed. Proposed experiments are in [E36-PLAN.md](E36-PLAN.md).
 | E35 journals (blklogwrites) | `C3-imm-001` (P1), `C3-imm-027` (P3), `C2-imm-001` | decoded with `e14_analyze.py decode` |
 | E35 pre-recovery images | `C3-imm-001`, `C3-imm-027` | raw scan (UTF-16 names + index-root file references) |
 
-Not verified here: the 374 MB E33.1 artifact could not be downloaded in this
-environment (`gh run download` stalled at 0 bytes on four attempts), so the
-per-call replay of `l3-attribution.json` (how many L3 calls survive the
-report's stated thread rule) is **pending**; it is the first item of
-E36-PLAN §2. The E33.1 prose claims its acceptance audit ran 10/10 on that
-artifact; that claim is not reproducible from CI (see W1).
+The rerun artifact (45302569338, 374 MB) was downloaded and re-analysed for
+this audit (T0): see §1.7. The E33.1 prose claims its acceptance audit ran
+10/10 on the *first* run's artifact; that claim is not reproducible from CI
+(see W1).
 
 **Environment separation (must not be conflated):**
 
@@ -103,6 +101,31 @@ checks that a probe ETL contains **some** DiskIo rows
 | "markers unused; FILETIME is the correlation base" (`:196`) | rerun log: `wpr-diskio (no markers)` | FILETIME and ETW Clock-Time share the 100 ns base | **supported** |
 | "a call's page is written only when NTFS happens to write it inside the sub-ms window" (`:176`) | write timestamps vs windows | in-window writes are the only relevant ones | **circular as stated**: a write *after* the window is by definition not "inside"; the sentence explains the count but is not an independent finding |
 | "L5 untested; survival needs Tier-2" (`:200`) | — | — | **supported** |
+
+### 1.7 T0 result — the rerun artifact, re-analysed
+
+`l3-attribution.json` from run 45302569338 (`bd09612`), 900 calls:
+
+| Level | Calls |
+|---|---:|
+| L0 | 86 |
+| L1 | 713 |
+| L3 | 101 |
+
+* The **per-arm L3 counts match the report's reproducibility table exactly**
+  (B 9, C 8, D 7, E 10, F 9, G 9, H 7, I 4, K 15, M 6, N 10, O 7; sum 101).
+* **All 101 L3 calls are thread-strict**: every covered write has
+  `thread_match=true`, and no L3 call has zero thread-matched barriers. So for
+  *this* artifact, applying the report's §5.6 rule would change nothing
+  (strict 101 == loose 101). The rule is still not enforced by the classifier
+  and the audit is still not in CI (W1), but the quoted rerun numbers do not
+  depend on that gap.
+* `shared_name=true` in 65 of the 101 L3 calls.
+* **§7's prose says "119 of 900" and "81 of the 119"**. Neither number matches
+  the rerun artifact (101 and 65), and 119 does not match §6's own table
+  (sum 101). Both are presumably from the *first* run (45297618762), whose
+  artifact is not the one shipped with the branch and was not re-analysed
+  here. §7 should name the run for its counts.
 
 ### 1.6 E33.1 weaknesses
 
@@ -216,6 +239,34 @@ Also note: arm **C1** (plain rename, no post-rename flush) returning 30/30
 barrier is the temp-file flush, which precedes the rename. C1's value is as a
 control, not as a measurement.
 
+## 3.1 T3 result — the missing `CURRENT` survives the BEST cut
+
+The T3 experiment (E36-PLAN) replayed the same 8 P3 journals with **BEST**
+(keep every entry the device received; the trailing `RSTR` write included)
+and ran the same recovery guest:
+
+| Trial | LAST | BEST |
+|---|---|---|
+| C3-imm-002/005/006/008/014/017/027/030 | P3 | **P3 (8/8)** |
+
+So the missing `CURRENT` is **not an artefact of cutting at the last FLUSH**:
+it reproduces when every write submitted to the device is applied. The cut
+position changes the *log content* (in trial 002 the BEST image's `$LogFile`
+decode finds one `CURRENT` record, redo `DeleteIndexEntryRoot`, LSN 8398696,
+where the LAST image's log has no `CURRENT` record left — `overwritten`), but
+both end with no `CURRENT` after the recovery mount.
+
+This sharpens, and partially corrects, E35-RESULTS `:43`: the pre-recovery
+index root still holds the old `CURRENT` (the replace did not remove it on the
+page), and the removal happens during Windows' replay/mount. The *outcome*
+(no `CURRENT`) is robust to the cut; the *mechanism* is a replay-time effect
+whose exact record sequence is still open (E36-PLAN T5).
+
+What this does **not** establish: that a real power cut would produce the same
+device state. BEST keeps every entry *submitted* to QEMU; a real device may
+have completed a different subset. It removes the cut-rule artefact from the
+explanation, nothing more.
+
 ## 4. Weakness summary
 
 | # | Where | Weakness | Severity | Fixable without new hardware |
@@ -229,6 +280,7 @@ control, not as a measurement.
 | W7 | E34/E35 | "lost/rollback 30/30" for no-flush arms is model-decided | high (interpretation) | no code change needed; wording + a delayed-kill arm |
 | W8 | E35 | P3 causal sentence contradicted by the images | high | yes (BEST-cut replay, offline) |
 | W9 | E34/E35 | submission-order logging assumption unstated | low | document |
+| W10 | E33.1 | §7 counts (119 L3, 81 shared-name) are unsourced and match neither the rerun artifact (101, 65) nor §6's table (101); only the per-arm table is reproducible | medium | yes (state the run per number) |
 
 ## 5. What this audit does **not** conclude
 

@@ -1,0 +1,27 @@
+{
+ "image": "best-keep.img",
+ "expected": [
+  "CURRENT"
+ ],
+ "parent_record": null,
+ "log_bytes": 21467136,
+ "states": [
+  {
+   "filename": "CURRENT",
+   "state": "positively identified",
+   "lsn": 8398696,
+   "rcrd_page": 19,
+   "rcrd_page_byte_offset": 77824,
+   "redo": "DeleteIndexEntryRoot",
+   "undo": "AddIndexEntryRoot",
+   "transaction_id": 24,
+   "parent_record": 37,
+   "child_record": 39,
+   "matches": 1
+  }
+ ],
+ "records_total": 243,
+ "records_index": 33,
+ "parsed_pages": 17,
+ "undecodable_pages": 0
+}
