@@ -97,6 +97,17 @@ jobs:
             --artifacts $art.FullName
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Attribution audit (thread rule + trace completeness)
+        if: always()
+        shell: pwsh
+        run: |
+          $art = Get-ChildItem -Recurse -Directory -Filter 'e33-artifacts-*' |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (-not $art) { Write-Host 'no artifact dir'; exit 0 }
+          $py = (Get-Command python).Source
+          & $py docs/powercut/e33/e33_thread_audit.py --artifacts $art.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4

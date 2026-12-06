@@ -127,6 +127,21 @@ checks that a probe ETL contains **some** DiskIo rows
   artifact is not the one shipped with the branch and was not re-analysed
   here. §7 should name the run for its counts.
 
+### 1.8 T1 result — the audit now runs, and the trace has a measurable gap
+
+`e33_thread_audit.py` (new) re-checks the finished artifact and is wired into
+`e33-tier1-ntfs-log.yml` after the attribution step:
+
+* **Thread rule: pass.** 101 L3 calls, 101 thread-strict, 0 loose. So the
+  report's §5.6 rule holds on this artifact even though the classifier does not
+  enforce it; the gate now makes a future drift a red build instead of a
+  silent inconsistency.
+* **Completeness: two gaps found.** Arm C has 1 `FlushBuffers` IRP with no
+  matching `FlushInit`, and so does arm L (1 each; arm C has 64 flushes, arm L
+  has 3). These are reported as warnings, not failures — a missing start can
+  be a window-boundary effect or an event-loss symptom, and this artifact does
+  not distinguish them. It is the first quantitative instance of W2.
+
 ### 1.6 E33.1 weaknesses
 
 * **W1 (high).** The L3 rule in the report (§5.6) is not implemented; the only
