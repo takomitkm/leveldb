@@ -1,0 +1,352 @@
+[
+ {
+  "tag": "C2-XURRENT-001",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-002",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-003",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-004",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-005",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-006",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-007",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-008",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-009",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-010",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-011",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-012",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-013",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-014",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-015",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-016",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-017",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-018",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-019",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C2-XURRENT-020",
+  "arm": "C2",
+  "target": "XURRENT",
+  "class": "P1",
+  "reason": "XURRENT holds the new name"
+ },
+ {
+  "tag": "C3-CURRENT-001",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-CURRENT-002",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-CURRENT-003",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-CURRENT-004",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-CURRENT-005",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-CURRENT-006",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-CURRENT-007",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-CURRENT-008",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-CURRENT-009",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-CURRENT-010",
+  "arm": "C3",
+  "target": "CURRENT",
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-001",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-002",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-003",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-004",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-005",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-006",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-007",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-008",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-009",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-010",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-011",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-012",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-013",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-014",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-015",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-016",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-017",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-018",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-019",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-XURRENT-020",
+  "arm": "C3",
+  "target": "XURRENT",
+  "class": "P3",
+  "reason": "XURRENT is absent after replay"
+ }
+]

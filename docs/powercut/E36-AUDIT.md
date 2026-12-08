@@ -343,6 +343,21 @@ partial state rather than the stable outcome.  The missing flush, not the
 timing, is what makes C3 non-durable.  Details in
 [E36-RESULTS.md](E36-RESULTS.md) §T4.
 
+### 3.3 T5-lite result — the missing name is not a replace artefact
+
+| Arm | Target | P0 | P1 | P3 | n |
+|---|---|---|---:|---:|---:|
+| C2 | XURRENT (new name) | 0 | 20 | 0 | 20 |
+| C3 | CURRENT (replace) | 4 | 0 | 6 | 10 |
+| C3 | XURRENT (new name) | 0 | 0 | 20 | 20 |
+
+C3 loses a brand-new name 20/20: the missing-target state is the general
+"rename add record did not land", not a consequence of replacing an existing
+entry.  The 4 P0 cases in the CURRENT control are the replace-specific half
+(old entry kept when neither half landed).  C2 publishes either name 20/20.
+This supersedes the "replace removed the old name" reading completely and
+sharpens E35's mechanism section.
+
 ## 4. Weakness summary
 
 | # | Where | Weakness | Severity | Fixable without new hardware |

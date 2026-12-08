@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 **Audit:** [E36-AUDIT.md](E36-AUDIT.md) · **Plan:** [E36-PLAN.md](E36-PLAN.md)
-**Status:** T0, T2, T3, T4 done; T1 first half done (audit in CI + FileObject feasibility); T5 not run.
+**Status:** T0, T2, T3, T4, T5-lite done; T1 first half done (audit in CI + FileObject feasibility).
 
 This file reports what the follow-up measurements changed. Historical numbers
 in E33.1/E34/E35 are not rewritten; corrections are appended to those reports
@@ -91,6 +91,36 @@ Reading:
 Conclusion: H4a (lazy-writer race) is not supported; H4b (no background flush
 ever covers the rename) is supported within this model.
 
+## T5-lite — is "replace an existing name" required for the missing target?
+
+50 trials, `NAME=` as the independent variable: `CURRENT` replaces a name
+that already exists in the baseline; `XURRENT` renames to a name that does
+not exist, so there is no old entry to replace.  Same baseline elsewhere.
+
+| Arm | Target | P0 old kept | P1 published | P3 target absent | n |
+|---|---|---:|---:|---:|---:|
+| C2 (rename + flush target) | XURRENT | 0 | **20** | 0 | 20 |
+| C3 (`MOVEFILE_WRITE_THROUGH`) | CURRENT | 4 | 0 | 6 | 10 |
+| C3 | XURRENT | 0 | 0 | **20** | 20 |
+
+Reading:
+
+* **C3 loses a brand-new name 20/20.**  The missing-target state does not
+  require replacing an existing entry; it is the general case "the rename's
+  add record never became durable".  With a pre-existing target the old entry
+  can survive (P0, 4/10 here) because that half of the replace did not land
+  either; without one, the outcome is always P3.
+* **C2 publishes a brand-new name 20/20.**  Flushing the renamed target is
+  sufficient regardless of whether the target existed.
+* Across both C3 cells, 0/30 published (upper bound on publishing: 9.5%);
+  this is consistent with E35's 2/30 and firms up "the write-through shape
+  does not publish".
+* The P0/P3 mix for the CURRENT control (4/6 at n=10) differs from E35's
+  20/2/8 at n=30 — run-to-run variation, not a new effect.  T5's cells are
+  10–20 trials and are not rates.
+
+Evidence: `e36/results/t5-name/` (`trials.csv`, `aggregate.json`).
+
 ## T1 — attribution hardening (first half)
 
 * `e33_thread_audit.py` + a workflow step: the report's thread rule is now a
@@ -121,5 +151,7 @@ ever covers the rename) is supported within this model.
   (Tier-2; unchanged).
 * E33.1 worker-thread attribution beyond writes (impossible with the current
   provider; needs a different ETW provider or a kernel-side trace).
-* E36's T5 has not been run; the C3 rate at 30/arm remains 20/2/8.  T4's
-  cells are 10 trials each and are not a rate.
+* The exact NTFS record sequence that leaves the add record durable in
+  neither cut (T5 narrows the condition to "no flush after the rename", not
+  to replace semantics) still needs a decoder-level reconstruction.
+  T5's cells are 10-20 trials and are not rates.
