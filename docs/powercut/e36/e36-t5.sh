@@ -16,7 +16,7 @@ OP=publish
 TAG="$ARM-$NAME-$N"
 D="e36-t5/$TAG"; mkdir -p "$D"
 exec > "$D/run.log" 2>&1
-echo "==== E35 arm=$ARM op=$OP trial=$N $(date '+%H:%M:%S.%N') ===="
+echo "==== E36-T5 arm=$ARM op=$OP trial=$N $(date '+%H:%M:%S.%N') ===="
 
 VM="$D/vm-raw.img"; JRN="$D/journal.img"; LOGVOL="$D/logvol.img"
 CUT="$D/vm-prerecover.img"; RVM="$D/vm-recover.img"; RLOG="$D/logvol-recover.img"
