@@ -127,15 +127,16 @@ def classify(info: dict, rec: dict) -> dict:
         new = (info.get("content") or "MANIFEST-000003") + "\n"
         # A missing CURRENT is its own failure mode: LevelDB cannot open the
         # database at all, which is worse than a rollback to the old name.
+        nm = info.get("name") or "CURRENT"
         if not rec["present"] or size == 0:
             return {"class": "P3",
-                    "reasons": ["CURRENT is absent after replay"]}
+                    "reasons": ["%s is absent after replay" % nm]}
         if tail == hex_tail(new.encode()):
-            return {"class": "P1", "reasons": ["CURRENT holds the new name"]}
-        if tail == hex_tail(old.encode()):
-            return {"class": "P0", "reasons": ["CURRENT holds the old name"]}
+            return {"class": "P1", "reasons": ["%s holds the new name" % nm]}
+        if nm == "CURRENT" and tail == hex_tail(old.encode()):
+            return {"class": "P0", "reasons": ["%s holds the old name" % nm]}
         return {"class": "P2",
-                "reasons": ["CURRENT holds neither the old nor the new name"],
+                "reasons": ["%s holds neither the old nor the new name" % nm],
                 "tail": tail}
     return {"class": "PX", "reasons": ["unknown op %r" % op]}
 
