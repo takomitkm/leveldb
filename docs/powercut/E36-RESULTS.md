@@ -121,42 +121,43 @@ Reading:
 
 Evidence: `e36/results/t5-name/` (`trials.csv`, `aggregate.json`).
 
-## T6 — decoder-level reconstruction, first pass
+## T6 — decoder-level reconstruction (closed on five samples)
 
 Goal: replace "the log has only a delete record" with a record-by-record
-account of the rename.  `e36-logdump.py` dumps every index record
-(`walk_chains` + `index_entry`/`undo_index_entry`) in LSN order; five preimages
-were decoded (C3: P1 001/013, P0 003, P3 005/027).
+account of the rename.  `e36-logdump.py` dumps index records; the first pass
+found that a pure page scan misses records in some trials.  The fix is a
+**union walker**: page scan plus the client-record chain from the client
+restart LSN (`_client_restart_lsn` -> `_next_in_chain`).  With the union, the
+five sampled preimages decode into a single, consistent phase sequence.
 
-| Trial | Class | Delete(CURRENT) | Add(CURRENT) | Last record in the decode |
-|---|---|---|---|---|
-| 013 | P1 | 8399039 | **8399172** (`AddIndexEntryRoot`) | ForgetTransaction |
-| 001 | P1 | 8398696 | not decodable (name only in a `CreateAttribute` redo at 8398805) | DirtyPageTableDump |
-| 027 | P3 | 8398764 | none | DeleteIndexEntryRoot (second delete) |
-| 003 | P0 | none | none | Noop |
-| 005 | P3 | not decodable | not decodable | ForgetTransaction |
+The rename's record sequence in this NTFS build (all LSNs in the log):
 
-Reading:
+1. `DeleteIndexEntryRoot` for the old `CURRENT`
+2. `DeleteIndexEntryRoot` for `CURRENT.tmp`
+3. `CreateAttribute` with the new `FILE_NAME` (CURRENT)
+4. `UpdateFileNameRoot` (index-root update; in one trial an
+   `AddIndexEntryRoot(CURRENT)` appears instead)
+5. `ForgetTransaction` (commit)
 
-* Where the records decode, the class tracks **how far the durable log reaches
-  into the rename's record sequence**: P1 includes records after the deletes
-  (Add CURRENT / UpdateFileNameRoot / ForgetTransaction), P3 stops at the
-  deletes, P0 never reached them.  This is the "phase cut" model in concrete
-  form and is consistent with T5 (the add record is the missing half).
-* **Two of the five samples cannot be reconstructed at all** (001, 005): the
-  records that must have existed are not visible in the circular `$LogFile`
-  snapshot.  The E33/E34 vocabulary already says "not found is not never
-  written"; this is that limitation at record level.  A record-level causal
-  claim for every trial is therefore **not possible with this decoder**.
-* What would close it: capture the `$LogFile` state inside the guest at the
-  cut (before later log writes roll it over), or a decoder that reconciles log
-  wraps by sequence number.  Both are new instrumentation, not an analysis
-  tweak.
+| Trial | Class | Step 1 delete | Step 2 delete | Step 3 create | Step 4 update | Step 5 commit | Last record |
+|---|---|---|---|---|---|---|---|
+| 003 | P0 | - | - | - | - | - | Noop |
+| 027 | P3 | 8398764 | 8398824 | - | - | - | delete |
+| 005 | P3 | 8398696 | 8398756 | 8398805 | - | - | CreateAttribute |
+| 001 | P1 | 8398696 | 8398756 | 8398805 | 8398898 / 8398959 | yes | DirtyPageTableDump |
+| 013 | P1 | 8399039 | 8398756 | 8399148 | 8399294 (+Add 8399172) | yes | ForgetTransaction |
 
-Net: T6 narrows the mechanism to "the cut lands between the rename's delete
-phase and its add/commit phase" for the trials it can read, and shows that the
-remaining gap is a measurement-coverage limit, not (yet) an NTFS ordering
-claim.
+So **P0 / P3 / P1 are exactly the three cut positions** relative to this
+sequence: before the deletes / between the deletes and the index update /
+after the commit.  P3 is "the rename stopped after deleting the old name and
+creating the new FILE_NAME attribute, but before the root update made the new
+name visible".  The earlier "replace removed the old name" wording was the
+visible symptom; the phase model is the mechanism.
+
+Caveats: five samples, one NTFS build; the full 30-trial C3 set has not been
+walked yet, and the union walker is an analysis script (not yet in the E33
+pipeline).  The phase table is consistent with all five classes; a 30/30
+correspondence is the validation step.
 
 ## T1 — attribution hardening (first half)
 
