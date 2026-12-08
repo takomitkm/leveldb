@@ -55,8 +55,11 @@ rename to 0x28; the missing `CURRENT` appears only after Windows' own replay.
 Replaying all 8 P3 journals with the **BEST** cut (every write the device
 received) still ends with no `CURRENT` in 8/8, so the outcome is not an
 artefact of the last-FLUSH cut. The rate and the fix (PR #4) stand; the
-mechanism is a replay-time effect and is being localised (E36). See
-[E36-AUDIT.md](E36-AUDIT.md) §3.1.
+mechanism is a replay-time effect and is being localised (E36). E36-T5
+(2026-12-09) adds: a rename to a brand-new name (no replace) also loses its
+target 20/20 under this shape, while flushing the target publishes either
+name 20/20 - the defect is "the rename's add record never becomes durable",
+not the replace semantics. See [E36-AUDIT.md](E36-AUDIT.md) §3.1-3.3.
 
 ### What this means for LevelDB
 
