@@ -127,6 +127,20 @@ checks that a probe ETL contains **some** DiskIo rows
   artifact is not the one shipped with the branch and was not re-analysed
   here. §7 should name the run for its counts.
 
+### 1.8b CI run of the audit step (2026-12-08)
+
+Run [48082990387](https://github.com/takomitkm/leveldb/actions/runs/48082990387)
+(`e34-ntfs-index-crash-replay`, workflow `e33-tier1-ntfs-log`) completed green
+with the audit step in place:
+
+* **L3 total = 100, strict = 100, loose = 0** — the gate passes on a fresh run,
+  not just on the re-analysed rerun artifact.
+* Unpaired `FlushBuffers` IRPs: **A 1, D 1, F 1** (the rerun artifact had C 1,
+  L 1).  The arms differ per run, which supports the "window-boundary or
+  event-loss symptom" reading rather than a fixed defect; the audit now makes
+  it visible every run.
+* Per-arm L3 counts vary run to run (B 7, C 10, ...), as E33.1 §7 already says.
+
 ### 1.9 FileObject feasibility check (on the rerun artifact)
 
 `etw-summary.json` was scanned field by field:
