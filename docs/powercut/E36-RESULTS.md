@@ -121,6 +121,43 @@ Reading:
 
 Evidence: `e36/results/t5-name/` (`trials.csv`, `aggregate.json`).
 
+## T6 — decoder-level reconstruction, first pass
+
+Goal: replace "the log has only a delete record" with a record-by-record
+account of the rename.  `e36-logdump.py` dumps every index record
+(`walk_chains` + `index_entry`/`undo_index_entry`) in LSN order; five preimages
+were decoded (C3: P1 001/013, P0 003, P3 005/027).
+
+| Trial | Class | Delete(CURRENT) | Add(CURRENT) | Last record in the decode |
+|---|---|---|---|---|
+| 013 | P1 | 8399039 | **8399172** (`AddIndexEntryRoot`) | ForgetTransaction |
+| 001 | P1 | 8398696 | not decodable (name only in a `CreateAttribute` redo at 8398805) | DirtyPageTableDump |
+| 027 | P3 | 8398764 | none | DeleteIndexEntryRoot (second delete) |
+| 003 | P0 | none | none | Noop |
+| 005 | P3 | not decodable | not decodable | ForgetTransaction |
+
+Reading:
+
+* Where the records decode, the class tracks **how far the durable log reaches
+  into the rename's record sequence**: P1 includes records after the deletes
+  (Add CURRENT / UpdateFileNameRoot / ForgetTransaction), P3 stops at the
+  deletes, P0 never reached them.  This is the "phase cut" model in concrete
+  form and is consistent with T5 (the add record is the missing half).
+* **Two of the five samples cannot be reconstructed at all** (001, 005): the
+  records that must have existed are not visible in the circular `$LogFile`
+  snapshot.  The E33/E34 vocabulary already says "not found is not never
+  written"; this is that limitation at record level.  A record-level causal
+  claim for every trial is therefore **not possible with this decoder**.
+* What would close it: capture the `$LogFile` state inside the guest at the
+  cut (before later log writes roll it over), or a decoder that reconciles log
+  wraps by sequence number.  Both are new instrumentation, not an analysis
+  tweak.
+
+Net: T6 narrows the mechanism to "the cut lands between the rename's delete
+phase and its add/commit phase" for the trials it can read, and shows that the
+remaining gap is a measurement-coverage limit, not (yet) an NTFS ordering
+claim.
+
 ## T1 — attribution hardening (first half)
 
 * `e33_thread_audit.py` + a workflow step: the report's thread rule is now a
