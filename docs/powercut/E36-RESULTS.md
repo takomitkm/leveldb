@@ -154,10 +154,23 @@ creating the new FILE_NAME attribute, but before the root update made the new
 name visible".  The earlier "replace removed the old name" wording was the
 visible symptom; the phase model is the mechanism.
 
-Caveats: five samples, one NTFS build; the full 30-trial C3 set has not been
-walked yet, and the union walker is an analysis script (not yet in the E33
-pipeline).  The phase table is consistent with all five classes; a 30/30
-correspondence is the validation step.
+**Validation: all 30 C3 trials, 0 mismatches.**  The same union walk was run
+over every C3 preimage (`e36-walk.py`, the rig-side copy in
+`e36-analysis/`); the phase label derived from the log matched the recovery
+outcome in **30/30** cases:
+
+| Class | Trials | Durable log reaches |
+|---|---:|---|
+| P0 | 20 | before the rename's deletes |
+| P3 | 8 | after the deletes, before the root update (2 of them also carry the new `CreateAttribute`) |
+| P1 | 2 | after the root update and the commit |
+
+Evidence: `e36/results/t6-walk/` (`walk-results.jsonl`, `phase-table.txt`).
+
+Caveats: one NTFS build, one crash model; the union walker is an analysis
+script (not yet part of the E33 pipeline); the P1/P0/P3 split is a statement
+about **where the cut lands in the rename's record sequence**, not a claim about
+NTFS's ordering guarantees.
 
 ## T1 — attribution hardening (first half)
 
