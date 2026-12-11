@@ -11,11 +11,11 @@
  * Derived from e34-probe.cpp (which stays frozen for E34's evidence).  New
  * operations:
  *   OP=sst      alias of the E34 create path: create + write PAYLOAD bytes of
- *               'E'.  Arms A (no flush) / B (FlushFileBuffers(file)).
+ *               'E'.  Arms A/S0 (no flush) / B/S1 (FlushFileBuffers(file)).
  *   OP=append   append PAYLOAD bytes of 'R' to an EXISTING file (the
- *               MANIFEST).  Arms A (no flush) / M (parent-dir flush +
- *               volume-root flush + FlushFileBuffers(file), i.e. the shape
- *               util/env_windows.cc Sync() uses for a manifest).
+ *               MANIFEST).  Arms A/M0 (no flush) / M/M1 (three-step control:
+ *               parent-dir flush + volume-root flush + FlushFileBuffers(file);
+ *               the volume-root step is no longer in the shipped Sync()).
  *   OP=publish  write CONTENT+"\n" to <NAME>.tmp, FlushFileBuffers(temp)
  *               (this is WriteStringToFileSync), close, then rename to NAME
  *               (CURRENT).  Arms:

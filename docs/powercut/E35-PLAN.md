@@ -7,6 +7,14 @@ classification), E17/E21 (`FlushFileBuffers(parent dir)` flushes an empty set;
 the volume-root flush is what moves namespace metadata), E29/E30
 (`MOVEFILE_WRITE_THROUGH` issues no flush).
 
+> **E36 correction (2026-12-11):** `util/env_windows.cc` on the tested branch
+> no longer performs the volume-root flush inside `Sync()` — it was withdrawn
+> (E26: a non-elevated user cannot open a volume root with GENERIC_WRITE).
+> M1 ran as a three-step *superset* control (parent-dir + volume-root + file
+> flush).  The S/M results do not depend on the root step: a file-level
+> `FlushFileBuffers` alone publishes 30/30 in both shapes.  See E36-RESULTS
+> § S/M.
+
 ## Implementation status
 
 | Piece | State |
