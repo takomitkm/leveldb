@@ -1,0 +1,7 @@
+{"ev":"note","t":134414068908103274,"tid":1096,"pid":1092,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134414068908123117,"tid":1096,"pid":1092,"arm":"S1","op":"sst","name":"000003.sst","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134414068908142321,"tid":1096,"pid":1092,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134414068908147148,"tid":1096,"pid":1092,"op":"create"}
+{"ev":"op_end","t":134414068908380116,"tid":1096,"pid":1092,"op":"create","status":"ok","file_record":281474976710696,"final_name":"000003.sst"}
+{"ev":"flush_start","t":134414068908380649,"tid":1096,"pid":1092,"arm":"S1"}
+{"ev":"flush_end","t":134414068909834225,"tid":1096,"pid":1092,"arm":"S1","status":"win32-file","ok":true,"err":0}

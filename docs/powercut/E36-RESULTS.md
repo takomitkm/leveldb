@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 **Audit:** [E36-AUDIT.md](E36-AUDIT.md) · **Plan:** [E36-PLAN.md](E36-PLAN.md)
-**Status:** T0, T2, T3, T4, T5-lite done; T1 first half done (audit in CI + FileObject feasibility).
+**Status:** T0, T2, T3, T4, T5-lite, T6, S/M done; T1 first half done (audit in CI + FileObject feasibility).
 
 This file reports what the follow-up measurements changed. Historical numbers
 in E33.1/E34/E35 are not rewritten; corrections are appended to those reports
@@ -172,6 +172,67 @@ script (not yet part of the E33 pipeline); the P1/P0/P3 split is a statement
 about **where the cut lands in the rename's record sequence**, not a claim about
 NTFS's ordering guarantees.
 
+## S/M — the two LevelDB write shapes, no flush vs flush (120 trials)
+
+Added after T6.  The two shapes below are what LevelDB actually issues:
+creating an SST file (`sst`) and appending one record to the MANIFEST
+(`append`).  Each arm was run 30 times on the same baseline, cut immediately
+after the API returned, replayed to the last FLUSH, and recovered by
+Windows' own NTFS replay.  The four arms ran in parallel, one QEMU lane per
+arm, each lane with its own monitor ports (4600/4610/4620/4630).
+
+| Arm | API sequence | P0 old/absent | P1 new state | P2z size durable, data zero | n |
+|---|---|---|---:|---:|---:|
+| S0 | create + write 4 KiB, no flush | 23 | 0 | 7 | 30 |
+| S1 | create + write 4 KiB, `FlushFileBuffers(file)` | 0 | **30** | 0 | 30 |
+| M0 | append 4 KiB to MANIFEST, no flush | 23 | 0 | 7 | 30 |
+| M1 | append 4 KiB, then dir flush + volume-root flush + `FlushFileBuffers(file)` (the shape `util/env_windows.cc` `Sync()` uses) | 0 | **30** | 0 | 30 |
+
+The flush audit confirms the arms did what they claim: S0/M0 recorded
+`no-flush` 30/30, S1 `win32-file ok` 30/30 (err 0), M1 `win32-manifest` with
+`dir_ok` + `root_ok` + `ok` 30/30; every `op_end` is `ok` (120/120).
+
+**P2z is a distinct outcome, not "lost".**  In the no-flush arms the file is
+present after replay **with the correct size but all newly written bytes are
+zero**.  The classifier verifies this exactly against FNV-1a, not by eye:
+
+* S0: `size=4096`, `sig=b93a0c83ce3b6325` = FNV-1a(4096 zero bytes).
+* M0: `size=4121` (old 25 + 4096), `sig=c9fba2e8eba4e2b5` =
+  FNV-1a(`"E35-SEED-MANIFEST-000002\n"` + 4096 zero bytes): the old 25-byte
+  prefix is intact, only the appended region is zero.
+
+Reading:
+
+* **A file-level `FlushFileBuffers` is sufficient for both shapes** (30/30
+  each; upper bound on failure 9.5%).  So is the full LevelDB `Sync()` shape
+  (30/30).  This is the positive half of issue #1: the durability of a newly
+  created or appended file does not need anything beyond the APIs LevelDB
+  already calls.
+* **No flush is not a clean rollback.**  7/30 in each arm (Wilson 95%
+  11.8–40.9%) come back as a right-sized zero-filled file rather than as
+  "absent"/"old".  A caller that only checks existence and length would accept
+  that file; LevelDB's own checksum (SST) or log-record parsing (MANIFEST) is
+  where the loss surfaces.  The earlier reports' durable/not-durable framing
+  had no category for this state — S/M's content check does.
+* The **identical 23/7 split** in both shapes says the size/extension record
+  and the data write are decided independently at the cut: whichever part of
+  the metadata reached a FLUSH barrier can come back without its data.
+* **What S/M do not test:** renames (`CURRENT`).  The directory-level
+  at-return guarantee that issue #1 is about is still the C-arm result
+  (C2 30/30 P1, C3 0/30 publish; T4/T5/T6).
+
+Evidence: `e36/results/sm/` (120 trial dirs with `manifest-trial.jsonl`,
+`manifest-recover.jsonl`, `run.log`, kill receipts), `e36/results/sm-summary.json`,
+`e36/results/sm-trials.csv`; runners `e36-sm.sh` / `e36-sm-matrix.sh` (port per
+lane) and order `e36-sm-order.txt`.  One S1 trial (028) was rerun after a
+harness-side directory collision between the rebalance lane and its original
+lane; only the clean rerun is counted.  Journals (`journal.img.gz`) and
+pre-recovery images stay on the rig under `e36-sm/<tag>/`.
+
+Caveats: one NTFS build, QEMU `blklogwrites` + LAST-barrier cut; the P2z
+mechanism is not decoded record-by-record yet (the retained journals are the
+input for that next pass).
+
 ## T1 — attribution hardening (first half)
 
 * `e33_thread_audit.py` + a workflow step: the report's thread rule is now a
@@ -193,16 +254,20 @@ NTFS's ordering guarantees.
   by replay/mount.
 * The shipped CURRENT publish shape does not publish at 0, 100 or 1000 ms —
   the fix must add a flush, not wait.
+* Both LevelDB write shapes (new SST, MANIFEST append) publish 30/30 after a
+  single `FlushFileBuffers(file)`, and the full `Sync()` shape (dir + root +
+  file flush) also publishes 30/30.  The no-flush arms leave a right-sized
+  **zero-filled** file 7/30 — a state an existence/length check would accept.
 
 ## What remains unresolved
 
-* The exact NTFS record sequence that turns "old CURRENT in the page + rename
-  in the log" into "no CURRENT after replay" (T5, minimal reproducer).
+* What NTFS replay does with the partial rename transaction once the cut lands
+  at a phase boundary (T6 locates the boundary; the replay behaviour inside
+  NTFS is still a black box).
 * Whether any of this survives on a physical power cut or a non-QEMU stack
   (Tier-2; unchanged).
 * E33.1 worker-thread attribution beyond writes (impossible with the current
   provider; needs a different ETW provider or a kernel-side trace).
-* The exact NTFS record sequence that leaves the add record durable in
-  neither cut (T5 narrows the condition to "no flush after the rename", not
-  to replace semantics) still needs a decoder-level reconstruction.
-  T5's cells are 10-20 trials and are not rates.
+* Which `$LogFile` records make the file size durable while the data pages are
+  lost (the S/M P2z state).  The per-trial journals are retained on the rig as
+  the input for that decoder pass.

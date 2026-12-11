@@ -1,0 +1,7 @@
+==== E36-SM arm=S0 op=sst trial=001 port=4600 03:57:22.315736700 ====
+vm-pid=34484
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,S0,001,134414063989357597000000000000000000", "detected_mono_ns": 1729720369871700, "kill_req_mono_ns": 1729720369877100, "kill_done_mono_ns": 1729720514407900, "kill_mechanism": "terminateprocess"}
+replay: total=37 selected=36 cut=LAST
+applied 114688 bytes -> e36-sm/S0-imm-001/vm-prerecover.img size=4294967296
+==== DONE 04:02:38.441925300 ====

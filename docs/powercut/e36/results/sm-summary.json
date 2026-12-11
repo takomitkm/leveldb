@@ -1,0 +1,79 @@
+{
+ "trials_total": 120,
+ "per_arm": {
+  "M0/append": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "P0": 23,
+    "P1": 0,
+    "P2": 0,
+    "P2z": 7,
+    "P3": 0,
+    "PX": 0
+   },
+   "publish_rate": 0.0,
+   "publish_wilson_95": [
+    0.0,
+    0.1135
+   ],
+   "exact_upper_95_on_unobserved_outcome": 0.095
+  },
+  "M1/append": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "P0": 0,
+    "P1": 30,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "publish_rate": 1.0,
+   "publish_wilson_95": [
+    0.8865,
+    1.0
+   ],
+   "exact_upper_95_on_unobserved_outcome": 0.095
+  },
+  "S0/sst": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "P0": 23,
+    "P1": 0,
+    "P2": 0,
+    "P2z": 7,
+    "P3": 0,
+    "PX": 0
+   },
+   "publish_rate": 0.0,
+   "publish_wilson_95": [
+    0.0,
+    0.1135
+   ],
+   "exact_upper_95_on_unobserved_outcome": 0.095
+  },
+  "S1/sst": {
+   "trials": 30,
+   "valid_trials": 30,
+   "classes": {
+    "P0": 0,
+    "P1": 30,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "publish_rate": 1.0,
+   "publish_wilson_95": [
+    0.8865,
+    1.0
+   ],
+   "exact_upper_95_on_unobserved_outcome": 0.095
+  }
+ },
+ "recovered_seed_hex": "4533352d534545442d4d414e49464553542d3030303030320a",
+ "note": "P2z = size durable, newly written bytes all zero; P2 = present but the zero-fill model does not match"
+}
