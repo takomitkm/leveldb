@@ -1,0 +1,14 @@
+# E36-SM decoder sample: 3 P2z + 3 P0 per no-flush arm.
+# S arms create 000003.sst (FRS 40); M arms append to MANIFEST-000002 (FRS 38).
+S0-imm-009 40
+S0-imm-013 40
+S0-imm-020 40
+S0-imm-001 40
+S0-imm-002 40
+S0-imm-003 40
+M0-imm-006 38
+M0-imm-008 38
+M0-imm-011 38
+M0-imm-001 38
+M0-imm-002 38
+M0-imm-003 38
