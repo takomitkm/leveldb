@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-07
 **Audit:** [E36-AUDIT.md](E36-AUDIT.md) · **Plan:** [E36-PLAN.md](E36-PLAN.md)
-**Status:** T0, T2, T3, T4, T5-lite, T6, S/M done; T1 first half done (audit in CI + FileObject feasibility).
+**Status:** T0, T2, T3, T4, T5-lite, T6, S/M, T7 done; T1 first half done (audit in CI + FileObject feasibility).
 
 This file reports what the follow-up measurements changed. Historical numbers
 in E33.1/E34/E35 are not rewritten; corrections are appended to those reports
@@ -240,6 +240,57 @@ Caveats: one NTFS build, QEMU `blklogwrites` + LAST-barrier cut; the P2z
 mechanism is not decoded record-by-record yet (the retained journals are the
 input for that next pass).
 
+## T7 — decoder pass: which records separate P2z from P0 (12 samples)
+
+Added after S/M.  The S/M trials kept their pre-recovery images, so the state
+that comes back can be tied to the records the `$LogFile` still holds at the
+cut.  Twelve trials were decoded (3 P2z + 3 P0 from each no-flush arm) with
+the E33 parser, page scan plus client chain, reading each trial's own
+`$LogFile` from its pre-recovery image.
+
+| Arm | Class | FRS | Records in log | Target records after the client restart LSN | Target record chain |
+|---|---|---:|---:|---:|---|
+| S0 | P2z | 40 | 266–267 | 8 | `Noop -> InitializeFileRecordSegment -> DeleteAttribute -> ZeroEndOfFileRecord -> CreateAttribute -> SetNewAttributeSizes -> UpdateMappingPairs -> SetNewAttributeSizes` |
+| S0 | P0 | 40 | 248–249 | **0** | (none) |
+| M0 | P2z | 38 | 259–260 | 4 | `DeleteAttribute -> ZeroEndOfFileRecord -> CreateAttribute -> UpdateResidentValue` |
+| M0 | P0 | 38 | 248–249 | **0** | (none) |
+
+Two clean separations, identical in all three samples of each cell:
+
+1. **P2z has the file's metadata records in the durable log; P0 has none.**
+   The difference is not the log's overall length or its tail — it is whether
+   the records that describe *this* file record (FRS 40 / 38) survived to the
+   cut.  In P0 the last durable LSN is before the file's `InitializeFileRecordSegment`
+   (for S0: max LSN 8398238–8398524, the file's own records start at 8398636).
+2. **The zero-filled data is explained by what is absent, not by a truncation.**
+   P2z carries the whole metadata chain — record init, attribute create, and
+   two `SetNewAttributeSizes` — so replay can rebuild a right-sized file, but
+   **no `UpdateNonresidentValue` record targets the file in any of the six
+   P2z samples** (`nonres_on_target = 0`).  The data pages were never in a
+   durable log record, so replay has size and no content: the observed state.
+   `UpdateMappingPairs` (S0) is the mapping-pair update for the new
+   allocation; it does not carry file data either.
+
+Note on `ZeroEndOfFileRecord`: it appears in every P2z sample, before the
+`CreateAttribute`/`UpdateResidentValue`.  Its name suggests data removal, but
+it is a record about the end-of-file marker of the record it names, and it is
+present in the P2z cases that *do* come back with the right size.  The
+decoder cannot yet say whether it contributes to the zero fill or is part of
+the normal create sequence; that needs the redo data, not just the op names.
+
+So the P2z mechanism at this level is: **the metadata path to a right-sized
+file became durable, the data write never did.**  That is a stronger statement
+than "no flush loses the file": the file can exist with the correct length and
+zero content, which is exactly the state an existence/length check accepts.
+
+Limits: 12 samples of 120; op names only (redo payloads not decoded); one
+NTFS build and the LAST-barrier cut.  The remaining 108 trials' journals are
+on the rig if the cell-level claim needs a full count.
+
+Evidence: `e36-sm-decode.py`, `e36-sm-decode-matrix.sh`,
+`e36-sm-decode-order.txt`; per-trial `decode.json` under `e36-sm/<tag>/` on
+the rig.
+
 ## T1 — attribution hardening (first half)
 
 * `e33_thread_audit.py` + a workflow step: the report's thread rule is now a
@@ -275,6 +326,7 @@ input for that next pass).
   (Tier-2; unchanged).
 * E33.1 worker-thread attribution beyond writes (impossible with the current
   provider; needs a different ETW provider or a kernel-side trace).
-* Which `$LogFile` records make the file size durable while the data pages are
-  lost (the S/M P2z state).  The per-trial journals are retained on the rig as
-  the input for that decoder pass.
+* Whether `ZeroEndOfFileRecord` contributes to the P2z zero fill or is part of
+  the ordinary create sequence.  T7 separates P2z from P0 by the presence of
+  the file's metadata records and the absence of any non-resident data record;
+  deciding the role of that one op needs the redo payloads decoded.

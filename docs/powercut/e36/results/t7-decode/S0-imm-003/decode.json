@@ -1,0 +1,528 @@
+{
+ "frs": 40,
+ "records_total": 248,
+ "ops_total": {
+  "OpenNonresidentAttribute": 13,
+  "UpdateFileNameAllocation": 8,
+  "SetBitsInNonresidentBitMap": 19,
+  "Noop": 23,
+  "AddIndexEntryRoot": 20,
+  "InitializeFileRecordSegment": 12,
+  "CreateAttribute": 17,
+  "ZeroEndOfFileRecord": 4,
+  "DeleteAttribute": 6,
+  "SetNewAttributeSizes": 30,
+  "UpdateMappingPairs": 3,
+  "UpdateNonresidentValue": 24,
+  "UpdateResidentValue": 18,
+  "ForgetTransaction": 41,
+  "AddIndexEntryAllocation": 5,
+  "UpdateFileNameRoot": 3,
+  "OpenAttributeTableDump": 1,
+  "AttributeNamesDump": 1
+ },
+ "target_records": [],
+ "size_ops": [
+  {
+   "lsn": 8390834,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 27,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8390879,
+   "redo": "CreateAttribute",
+   "target_frs": 27,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8390955,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 27,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391085,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391129,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391146,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391193,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391213,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391256,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391306,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391336,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391353,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391370,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391387,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391430,
+   "redo": "CreateAttribute",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391464,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391494,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391511,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391528,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 28,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391593,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 29,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391638,
+   "redo": "CreateAttribute",
+   "target_frs": 29,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8391942,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 252
+  },
+  {
+   "lsn": 8391954,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 256
+  },
+  {
+   "lsn": 8391995,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262400
+  },
+  {
+   "lsn": 8392036,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8392266,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 376
+  },
+  {
+   "lsn": 8392278,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 384
+  },
+  {
+   "lsn": 8392319,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262528
+  },
+  {
+   "lsn": 8392360,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8392438,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8392455,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262648
+  },
+  {
+   "lsn": 8392467,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8392484,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 504
+  },
+  {
+   "lsn": 8392496,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 512
+  },
+  {
+   "lsn": 8392537,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262656
+  },
+  {
+   "lsn": 8392578,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393290,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393334,
+   "redo": "CreateAttribute",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393372,
+   "redo": "CreateAttribute",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393413,
+   "redo": "CreateAttribute",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393446,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393476,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393504,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 32,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393532,
+   "redo": "CreateAttribute",
+   "target_frs": 5,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393567,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393584,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262776
+  },
+  {
+   "lsn": 8393596,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393613,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 632
+  },
+  {
+   "lsn": 8393625,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 640
+  },
+  {
+   "lsn": 8393666,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262784
+  },
+  {
+   "lsn": 8393707,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393815,
+   "redo": "CreateAttribute",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393836,
+   "redo": "CreateAttribute",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393865,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8393882,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 0
+  },
+  {
+   "lsn": 8393933,
+   "redo": "CreateAttribute",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394043,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 33,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394108,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 33,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394136,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394153,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262904
+  },
+  {
+   "lsn": 8394165,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394182,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 760
+  },
+  {
+   "lsn": 8394194,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 768
+  },
+  {
+   "lsn": 8394248,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 262912
+  },
+  {
+   "lsn": 8394289,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394441,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 34,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394527,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 34,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394791,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 30,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394808,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 0
+  },
+  {
+   "lsn": 8394907,
+   "redo": "CreateAttribute",
+   "target_frs": 30,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8394953,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 35,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8395039,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 35,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396438,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 36,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396576,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 37,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396640,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396657,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 263288
+  },
+  {
+   "lsn": 8396669,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396686,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 1144
+  },
+  {
+   "lsn": 8396698,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 1152
+  },
+  {
+   "lsn": 8396749,
+   "redo": "UpdateNonresidentValue",
+   "target_frs": null,
+   "stream_offset": 263296
+  },
+  {
+   "lsn": 8396808,
+   "redo": "SetNewAttributeSizes",
+   "target_frs": 9,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8396970,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 38,
+   "stream_offset": null
+  },
+  {
+   "lsn": 8397186,
+   "redo": "InitializeFileRecordSegment",
+   "target_frs": 39,
+   "stream_offset": null
+  }
+ ],
+ "client_restart_lsn": 8397750,
+ "max_lsn": 8398238,
+ "trial_dir": "S0-imm-003"
+}

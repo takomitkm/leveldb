@@ -28,8 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 E34_DIR = os.path.normpath(os.path.join(HERE, "..", "e34"))
 
 
-def load_preimage():
-    path = os.path.join(E34_DIR, "e34-preimage.py")
+def load_preimage(e34_dir=None):
+    path = os.path.join(e34_dir or E34_DIR, "e34-preimage.py")
     spec = importlib.util.spec_from_file_location("e34_preimage", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -104,6 +104,8 @@ def main() -> int:
     ap.add_argument("--frs", type=int, required=True)
     ap.add_argument("--image-name", default="vm-prerecover.img.gz")
     ap.add_argument("--volume-offset", type=int, default=1048576)
+    ap.add_argument("--e34-dir", default=None,
+                    help="directory holding e34-preimage.py (rig: e36-analysis/e34)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -114,7 +116,7 @@ def main() -> int:
     try:
         with gzip.open(src, "rb") as fh, open(tmp.name, "wb") as out:
             shutil.copyfileobj(fh, out, 1024 * 1024)
-        pre = load_preimage()
+        pre = load_preimage(args.e34_dir)
         payload = decode(pre, pre.dec, tmp.name, args.volume_offset, args.frs)
         payload["trial_dir"] = os.path.basename(os.path.normpath(args.trial_dir))
         print("%-16s frs=%d records=%d target=%d size_ops=%d" % (

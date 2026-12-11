@@ -17,6 +17,7 @@ while read -r tag frs; do
   fi
   echo "== $tag frs=$frs"
   python e36-sm-decode.py --trial-dir "e36-sm/$tag" --frs "$frs" \
+    --e34-dir e36-analysis/e34 \
     --out "e36-sm/$tag/decode.json" || echo "-- $tag DECODE-FAILED"
 done < "$ORDER"
 echo "SM-DECODE-DONE"
