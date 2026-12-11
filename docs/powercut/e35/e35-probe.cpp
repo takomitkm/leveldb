@@ -507,10 +507,13 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
     return buf;
   }
   if (arm == "M" || arm == "M1") {
-    /* The shape util/env_windows.cc uses for a MANIFEST Sync(): parent-dir
-     * flush, volume-root flush, then FlushFileBuffers(file).  E17/E21 found
-     * that the parent-dir flush carries no metadata writeback and the
-     * volume-root flush is the one that does, so all three steps are
+    /* E35/E36 three-step Sync control: parent-dir flush, volume-root flush,
+     * then FlushFileBuffers(file).  This is a superset of the shipped
+     * util/env_windows.cc Sync() on this branch, which is parent-dir flush +
+     * FlushBuffer + file flush: the volume-root step was withdrawn (E26;
+     * a non-elevated user cannot open a volume root with GENERIC_WRITE).
+     * E17/E21 found the parent-dir flush carries no metadata writeback and
+     * the volume-root flush is the one that does, so all three steps are
      * reported separately. */
     char steps[192];
     int n = 0;

@@ -186,7 +186,7 @@ arm, each lane with its own monitor ports (4600/4610/4620/4630).
 | S0 | create + write 4 KiB, no flush | 23 | 0 | 7 | 30 |
 | S1 | create + write 4 KiB, `FlushFileBuffers(file)` | 0 | **30** | 0 | 30 |
 | M0 | append 4 KiB to MANIFEST, no flush | 23 | 0 | 7 | 30 |
-| M1 | append 4 KiB, then dir flush + volume-root flush + `FlushFileBuffers(file)` (the shape `util/env_windows.cc` `Sync()` uses) | 0 | **30** | 0 | 30 |
+| M1 | append 4 KiB, then parent-dir flush + volume-root flush + `FlushFileBuffers(file)` (the probe's three-step control) | 0 | **30** | 0 | 30 |
 
 The flush audit confirms the arms did what they claim: S0/M0 recorded
 `no-flush` 30/30, S1 `win32-file ok` 30/30 (err 0), M1 `win32-manifest` with
@@ -204,8 +204,15 @@ zero**.  The classifier verifies this exactly against FNV-1a, not by eye:
 Reading:
 
 * **A file-level `FlushFileBuffers` is sufficient for both shapes** (30/30
-  each; upper bound on failure 9.5%).  So is the full LevelDB `Sync()` shape
-  (30/30).  This is the positive half of issue #1: the durability of a newly
+  each; upper bound on failure 9.5%).  So is the probe's three-step Sync
+  control (dir + volume-root + file flush; 30/30).  Note the shipped
+  `util/env_windows.cc Sync()` on this branch is parent-dir flush +
+  `FlushBuffer` + file flush — the volume-root step was withdrawn (E26: a
+  non-elevated user cannot open a volume root with GENERIC_WRITE).  The M1
+  arm is therefore a superset control, not a literal copy of the shipped
+  sequence; since S1 shows the file flush alone suffices, the shipped
+  sequence's missing root step does not change the S/M conclusion.
+  This is the positive half of issue #1: the durability of a newly
   created or appended file does not need anything beyond the APIs LevelDB
   already calls.
 * **No flush is not a clean rollback.**  7/30 in each arm (Wilson 95%
