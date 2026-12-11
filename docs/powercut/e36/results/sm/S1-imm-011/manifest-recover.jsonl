@@ -1,0 +1,6 @@
+{"ev":"note","t":134414151649088643,"tid":1132,"pid":1128,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"recover_start","t":134414151649106387,"tid":1132,"pid":1128,"dir":"C:\\e35\\db","expect":"000003.sst"}
+{"ev":"recover_entry","t":134414151649145070,"tid":1132,"pid":1128,"name":"000003.sst","size":4096,"dir":0}
+{"ev":"recover_entry","t":134414151649146546,"tid":1132,"pid":1128,"name":"CURRENT","size":16,"dir":0}
+{"ev":"recover_entry","t":134414151649151253,"tid":1132,"pid":1128,"name":"MANIFEST-000002","size":25,"dir":0}
+{"ev":"recover_result","t":134414151649292427,"tid":1132,"pid":1128,"ok":true,"present":1,"entries":3,"size":4096,"sig":"c0add2a5a72c7325","tail":"4545454545454545454545454545454545454545454545454545454545454545"}

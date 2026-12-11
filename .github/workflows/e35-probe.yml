@@ -1,0 +1,56 @@
+name: e35-probe
+
+# E35 pipeline validation: build the guest probe with the same MSVC
+# toolchain the rig's ISO uses.  The power-cut trials themselves run on the
+# QEMU rig (see docs/powercut/E35-PLAN.md); this job only proves the probe
+# compiles and links (ws2_32, the SMBIOS reader and the new append/publish
+# ops are all in one translation unit).
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/e35-probe.yml'
+      - 'docs/powercut/e35/**'
+
+jobs:
+  e35-probe:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Analysis self-tests
+        shell: pwsh
+        run: |
+          $py = (Get-Command python).Source
+          & $py docs/powercut/e35/e35-selftest.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build the guest probe (MSVC)
+        shell: pwsh
+        run: |
+          $src = 'docs/powercut/e35/e35-probe.cpp'
+          $out = 'e35probe.exe'
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          if (-not (Test-Path $vswhere)) { throw 'vswhere not found' }
+          $vs = & $vswhere -latest -products * `
+            -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+            -property installationPath
+          if (-not $vs) { throw 'no MSVC installation found' }
+          $vcvars = Join-Path $vs 'VC\Auxiliary\Build\vcvars64.bat'
+          $bld = Join-Path $env:GITHUB_WORKSPACE 'build-e35.cmd'
+          @"
+          call "$vcvars" >nul
+          cd /d %GITHUB_WORKSPACE%
+          cl /nologo /EHsc /W3 /O2 /utf-8 "$src" /Fe"$out" ws2_32.lib
+          "@ | Set-Content -Path $bld -Encoding ASCII
+          cmd /c $bld
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path $out)) { throw 'probe not built' }
+          Write-Host "probe built: $((Get-Item $out).Length) bytes"
+
+      - name: Upload the probe
+        uses: actions/upload-artifact@v4
+        with:
+          name: e35probe
+          path: e35probe.exe

@@ -1,0 +1,83 @@
+{
+ "trials_total": 7,
+ "per_arm": {
+  "C1/publish": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 1,
+    "P1": 0,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": null
+  },
+  "C2/publish": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": 0.95
+  },
+  "C3/publish": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 1,
+    "P1": 0,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": null
+  },
+  "M0/append": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 1,
+    "P1": 0,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": null
+  },
+  "M1/append": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": 0.95
+  },
+  "S0/sst": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 1,
+    "P1": 0,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": null
+  },
+  "S1/sst": {
+   "trials": 1,
+   "valid_trials": 1,
+   "classes": {
+    "P0": 0,
+    "P1": 1,
+    "P2": 0,
+    "PX": 0
+   },
+   "failure_probability_upper_bound_95": 0.95
+  }
+ },
+ "note": "P0 = previous state intact (crash-consistent, not durable); the bound applies only to arms with no P0/P2 outcomes"
+}

@@ -1,0 +1,33 @@
+tag            cls phase       delCUR       addCUR     create     updFN
+C3-imm-001     P1  AFTER-UPD   8398696      -          8398805    8398898,8398959 
+C3-imm-002     P3  AFTER-DEL   8398696      -          8398805    -          
+C3-imm-003     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-004     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-005     P3  AFTER-DEL   8398696      -          8398805    -          
+C3-imm-006     P3  AFTER-DEL   8398764      -          -          -          
+C3-imm-007     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-008     P3  AFTER-DEL   8398764      -          -          -          
+C3-imm-009     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-010     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-011     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-012     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-013     P1  AFTER-UPD   8399039      8399172    8399148    8399294    
+C3-imm-014     P3  AFTER-DEL   8398764      -          -          -          
+C3-imm-015     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-016     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-017     P3  AFTER-DEL   8398780      -          -          -          
+C3-imm-018     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-019     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-020     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-021     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-022     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-023     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-024     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-025     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-026     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-027     P3  AFTER-DEL   8398764      -          -          -          
+C3-imm-028     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-029     P0  BEFORE-DEL  -            -          -          -          
+C3-imm-030     P3  AFTER-DEL   8398764      -          -          -          
+
+mismatches: 0 / 30

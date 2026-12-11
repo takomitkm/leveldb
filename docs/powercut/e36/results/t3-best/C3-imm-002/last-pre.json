@@ -1,0 +1,20 @@
+{
+ "image": "e36-last.img",
+ "expected": [
+  "CURRENT"
+ ],
+ "parent_record": null,
+ "log_bytes": 21467136,
+ "states": [
+  {
+   "filename": "CURRENT",
+   "state": "overwritten",
+   "lsn": null,
+   "rcrd_page": null
+  }
+ ],
+ "records_total": 257,
+ "records_index": 38,
+ "parsed_pages": 18,
+ "undecodable_pages": 0
+}

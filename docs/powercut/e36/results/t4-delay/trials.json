@@ -1,0 +1,282 @@
+[
+ {
+  "tag": "C2-d100-001",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-002",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-003",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-004",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-005",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-006",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-007",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-008",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-009",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d100-010",
+  "arm": "C2",
+  "delay_ms": 100,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-001",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-002",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-003",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-004",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-005",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-006",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-007",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-008",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-009",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C2-d1000-010",
+  "arm": "C2",
+  "delay_ms": 1000,
+  "class": "P1",
+  "reason": "CURRENT holds the new name"
+ },
+ {
+  "tag": "C3-d100-001",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d100-002",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d100-003",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d100-004",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d100-005",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d100-006",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d100-007",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d100-008",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d100-009",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d100-010",
+  "arm": "C3",
+  "delay_ms": 100,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-001",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-002",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-003",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-004",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-005",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P3",
+  "reason": "CURRENT is absent after replay"
+ },
+ {
+  "tag": "C3-d1000-006",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-007",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-008",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-009",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ },
+ {
+  "tag": "C3-d1000-010",
+  "arm": "C3",
+  "delay_ms": 1000,
+  "class": "P0",
+  "reason": "CURRENT holds the old name"
+ }
+]
