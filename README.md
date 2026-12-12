@@ -33,7 +33,7 @@ compatibility audit** and links the detailed execution checklist; earlier
 platform-parity conclusions are not a guarantee that downstream applications
 can directly replace their library.
 
-**Experiment index (E11–E27).** The power-cut and durability experiments behind the Windows directory-flush work are indexed in [docs/powercut/README.md](docs/powercut/README.md#master-index-e11e27).
+**Experiment index (E11–E36).** The power-cut and durability experiments behind the Windows directory-flush work are indexed in [docs/powercut/README.md](docs/powercut/README.md#master-index-e11e36). The evidence separates observed QEMU/NTFS crash-model behaviour from documented Windows API guarantees; the namespace-durability guarantee remains unconfirmed pending Microsoft's response.
 
 **How to tell what is original here.** When the *Change* title is a link — e.g.
 [Durable `RenameFile`](https://github.com/takomitkm/leveldb/commit/3951ee8) — the row is this fork's own work and the link points at the
@@ -71,15 +71,25 @@ sync — the last entry this table ever held, and the Windows counterpart of
 [#195](https://github.com/google/leveldb/issues/195) — was fixed in this
 fork on 2026-11-04 (see table A). Upstream still has both gaps.
 
-**E34 (2026-11-24):** the crash-recovery follow-up is *designed and
-instrumented but not run* - see [E34-STATUS.md](docs/powercut/E34-STATUS.md).
-Its plan ([E34-PLAN.md](docs/powercut/E34-PLAN.md)) asks whether NTFS log
-replay restores a confirmed directory-index change after a successful
-candidate flush is followed by a sudden power loss.  The rig (guest probe,
-host controller with an external manifest channel, pre-recovery forensic
-decode, R0-RX classification, statistics) is CI-validated, but no crash
-trial has been executed: the QEMU rig host is unreachable and a hosted
-runner cannot serve as a power-cut rig.  **No durability claim is made here.**
+**E34 / E35 / E36 (2026-11-24 → 2026-12-12):** the crash-recovery follow-ups
+were run, not merely designed — [E34-RESULTS.md](docs/powercut/E34-RESULTS.md)
+(90 trials), [E35-RESULTS.md](docs/powercut/E35-RESULTS.md) (C1/C2/C3 × 30),
+and [E36-RESULTS.md](docs/powercut/E36-RESULTS.md) (audit follow-ups). They
+show that, in the tested QEMU `blklogwrites` model with Windows replaying NTFS
+logs, a file-level flush published the E36 S1 SST-create/write shape 30/30 and
+E34 B's create+target-flush shape 30/30; E36 M1 published MANIFEST append 30/30
+but only as a parent-dir + volume-root + file-flush *superset* control, not a
+file-only MANIFEST arm. A target-file flush after the `CURRENT` rename published the
+new name (C2: 30/30 at 0 ms, 20/20 delayed, 20/20 to a brand-new name).
+`MOVEFILE_WRITE_THROUGH` alone did not publish (0/30 at 0 ms, 0/20 delayed,
+0/20 to a brand-new name); PR [#4](https://github.com/takomitkm/leveldb/pull/4)
+keeps that flag for its possible ordering role and adds the target flush. The
+E35 P3 "no `CURRENT`" state was traced by E36-T3 to Windows replay (still
+8/8 under a BEST cut) and by E36-T6 to a decoder-level phase of the rename
+sequence — not to a documented NTFS ordering guarantee. These are observations
+under one NTFS build and one crash model, **not physical power-cut validation
+and not a documented Windows namespace-durability guarantee**; that contract
+remains unconfirmed pending Microsoft's response.
 
 **E33 / E33.1 (2026-11-24):** the latest tier-1 experiments ([E33.1-RESULTS.md](docs/powercut/E33.1-RESULTS.md)) decode the exact `$LogFile` index records for create/rename/delete and attribute their log-page writes and flush barriers to 15 handle/API combinations, with the whole analysis running inside CI. They showed that the explicit `$I30:$INDEX_ALLOCATION` stream handle *is* openable (with `FILE_FLAG_BACKUP_SEMANTICS`), and that every arm whose flush actually succeeded reaches L3 (the target log records land behind a barrier that completes before the API returns) while no arm reaches L4 (no `$I30` home-page write). Recovery across an actual power cut (L5) remains untested.
 
@@ -139,10 +149,13 @@ rename was durable, and `DeleteObsoleteFiles()` decides what to keep from
 transient rename failure such as antivirus holding the file open — can
 therefore leave `CURRENT` pointing at a manifest that was already deleted, and
 every later `DB::Open()` fails with `Corruption: CURRENT points to a
-non-existent file`. `MOVEFILE_WRITE_THROUGH` makes the rename durable before
-returning, closing that window. The Windows port also skips parent-directory
-syncing by design (`env_windows.cc`, "On Windows no need to sync parent
-directory"), which is the Windows counterpart of #195.
+non-existent file`. In the tested crash model, the write-through rename alone
+did not publish `CURRENT` reliably (E35/E36), so PR
+[#4](https://github.com/takomitkm/leveldb/pull/4) adds a target-file flush
+after the rename. `MOVEFILE_WRITE_THROUGH` is retained for its possible
+ordering role against obsolete-file deletion (#195/#775), but neither it nor
+the added flush is an officially documented namespace-durability guarantee.
+The Windows port's manifest `Sync()` now calls `SyncDirIfManifest()`, which opens the parent directory with `GENERIC_WRITE | FILE_FLAG_BACKUP_SEMANTICS` and flushes it; this mirrors the POSIX call order but E17/E21 show it does not by itself put namespace metadata on the platter. A volume-root flush would trigger metadata writeback but was withdrawn (non-elevated users cannot open the volume root with `GENERIC_WRITE`); see section F and [docs/powercut/README.md](docs/powercut/README.md).
 
 **Verified:** builds and passes its own test suite (`leveldb_tests`, `c_test`,
 `env_windows_test`) with **MSVC 19.44** and **MinGW-w64 GCC 16.2** on Windows 11
@@ -620,10 +633,23 @@ directory-index pages; the write count barely moves (**≈0.1 writes/call, again
 ≈1.3–3.1 for the root flush**, four runs). So the log record for the create may be
 partially durable while the metadata it describes is not on the platter - whether
 real `ntfs.sys` recovery would resurrect the entry from the log is the open
-Tier-2 question. The conclusion for
-`SyncDirIfManifest()` is unchanged — without a volume-root flush the namespace change is
-not durable — but the mechanism is now precise: the flush is real, the metadata writeback
-is missing. Measurements and the consistency table:
+Tier-2 question. **Later correction (E34/E36):** the E21-era conclusion that
+"without a volume-root flush the namespace change is not durable" was too
+strong for crash recovery. E34 measured that the parent-directory flush's
+`$LogFile` record lets Windows replay rebuild a newly created entry (30/30 vs
+0/30 without a flush), and E36's S1 published the SST-create/write shape 30/30
+with a file-level flush. The MANIFEST arm that published 30/30 in E36 was M1,
+a *superset* control (parent-dir + volume-root + file flush); E36 did not
+isolate MANIFEST append + file-only flush. E34 B (create + target-file flush)
+and E36 S1 together support the hypothesis that file-level flush is sufficient
+for the tested new-file/file-content cases, but the MANIFEST production shape
+remains a separate E37/C4 follow-up. The production `Sync()` therefore performs a
+parent-directory flush only and no volume-root flush (a non-elevated user
+cannot reliably open the volume root with `GENERIC_WRITE`, and propagating that
+error broke every MANIFEST Sync). The mechanism statement still holds — the
+flush is real, the metadata writeback is missing — but the durability outcome
+is crash-consistency through journal replay, not a metadata-on-platter
+guarantee. Measurements and the consistency table:
 [docs/powercut/E21-RESULTS.md](docs/powercut/E21-RESULTS.md).
 
 **Cost of the fix (added 2026-11-18): E21 measured the single call, E23 amortized

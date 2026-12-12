@@ -15,7 +15,8 @@
  *   OP=append   append PAYLOAD bytes of 'R' to an EXISTING file (the
  *               MANIFEST).  Arms A/M0 (no flush) / M/M1 (three-step control:
  *               parent-dir flush + volume-root flush + FlushFileBuffers(file);
- *               the volume-root step is no longer in the shipped Sync()).
+ *               the volume-root step is not in the E36 branch's shipped
+ *               Sync(); GitHub main after PR #4 still has it).
  *   OP=publish  write CONTENT+"\n" to <NAME>.tmp, FlushFileBuffers(temp)
  *               (this is WriteStringToFileSync), close, then rename to NAME
  *               (CURRENT).  Arms:
@@ -509,9 +510,10 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
   if (arm == "M" || arm == "M1") {
     /* E35/E36 three-step Sync control: parent-dir flush, volume-root flush,
      * then FlushFileBuffers(file).  This is a superset of the shipped
-     * util/env_windows.cc Sync() on this branch, which is parent-dir flush +
-     * FlushBuffer + file flush: the volume-root step was withdrawn (E26;
-     * a non-elevated user cannot open a volume root with GENERIC_WRITE).
+     * util/env_windows.cc Sync() on this E36 branch, which is parent-dir
+     * flush + FlushBuffer + file flush: the volume-root step was withdrawn
+     * here (E26; a non-elevated user cannot open a volume root with
+     * GENERIC_WRITE). GitHub main after PR #4 still has the root step.
      * E17/E21 found the parent-dir flush carries no metadata writeback and
      * the volume-root flush is the one that does, so all three steps are
      * reported separately. */

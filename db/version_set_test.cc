@@ -2,10 +2,18 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file. See the AUTHORS file for names of contributors.
 
+#include "db/filename.h"
 #include "db/version_set.h"
 
+#include <memory>
+
 #include "gtest/gtest.h"
+#include "db/table_cache.h"
+#include "helpers/memenv/memenv.h"
+#include "leveldb/env.h"
+#include "port/port.h"
 #include "util/logging.h"
+#include "util/mutexlock.h"
 #include "util/testutil.h"
 
 namespace leveldb {
@@ -327,5 +335,176 @@ TEST_F(AddBoundaryInputsTest, TestDisjoinFilePointers) {
   ASSERT_EQ(f4, compaction_files_[1]);
   ASSERT_EQ(f3, compaction_files_[2]);
 }
+
+
+// Fault-injection coverage for the CURRENT publication failure path.  These
+// tests use MemEnv + EnvWrapper so no real files or permissions are touched.
+// They exercise SetCurrentFile()/LogAndApply() at the Env boundary; they do
+// not model Windows NTFS behaviour.
+namespace {
+enum class PublishFault {
+  kNone,
+  kRenameBeforeMutation,  // RenameFile fails, namespace unchanged
+  kCURRENTReplaced,       // rename commits and CURRENT points at the new
+                          // MANIFEST, but the caller still sees an error
+};
+
+class PublishFaultEnv : public EnvWrapper {
+ public:
+  explicit PublishFaultEnv(Env* base) : EnvWrapper(base) {}
+  void set_fault(PublishFault fault) { fault_ = fault; }
+
+  Status RenameFile(const std::string& src, const std::string& dst) override {
+    if (fault_ == PublishFault::kRenameBeforeMutation &&
+        dst.find("CURRENT") != std::string::npos) {
+      return Status::IOError("injected CURRENT rename failure");
+    }
+    Status s = EnvWrapper::RenameFile(src, dst);
+    if (s.ok() && fault_ == PublishFault::kCURRENTReplaced &&
+        dst.find("CURRENT") != std::string::npos) {
+      // Emulate a post-rename open/flush failure: the namespace change is
+      // already visible even though the caller gets an error.
+      return Status::IOError("injected post-CURRENT-rename failure");
+    }
+    return s;
+  }
+
+ private:
+  PublishFault fault_ = PublishFault::kNone;
+};
+
+class CurrentPublishTest : public testing::Test {
+ public:
+  CurrentPublishTest()
+      : dbname_("test_current_publish"),
+        memenv_(NewMemEnv(Env::Default())),
+        fault_env_(memenv_),
+        icmp_(BytewiseComparator()) {}
+
+  ~CurrentPublishTest() override { delete memenv_; }
+
+  void SetUp() override {
+    // VersionSet captures options.env at construction, so the fault env must
+    // be installed before the VersionSet (and its TableCache) are built.
+    options_.env = &fault_env_;
+    cache_ = std::make_unique<TableCache>(dbname_, options_, 8);
+    versions_ = std::make_unique<VersionSet>(dbname_, &options_, cache_.get(),
+                                             &icmp_);
+  }
+
+ protected:
+  const std::string dbname_;
+  Env* memenv_;
+  PublishFaultEnv fault_env_;
+  Options options_;
+  InternalKeyComparator icmp_;
+  std::unique_ptr<TableCache> cache_;
+  std::unique_ptr<VersionSet> versions_;
+
+  Status ApplyWithNewManifest() {
+    VersionEdit edit;
+    edit.SetComparatorName(icmp_.user_comparator()->Name());
+    edit.SetLogNumber(0);
+    edit.SetNextFile(2);
+    edit.SetLastSequence(0);
+    port::Mutex mu;
+    MutexLock l(&mu);
+    return versions_->LogAndApply(&edit, &mu);
+  }
+
+  Status SetCurrentDirect(uint64_t number) {
+    return SetCurrentFile(&fault_env_, dbname_, number);
+  }
+
+  std::string CurrentContents() {
+    std::string current;
+    if (!ReadFileToString(&fault_env_, CurrentFileName(dbname_), &current).ok()) {
+      return std::string();
+    }
+    if (!current.empty() && current.back() == '\n') current.pop_back();
+    return current;
+  }
+
+};
+
+// A: failure before publication must leave CURRENT and its MANIFEST intact.
+TEST_F(CurrentPublishTest, RenameFailsBeforePublication) {
+  fault_env_.set_fault(PublishFault::kRenameBeforeMutation);
+  Status s = SetCurrentDirect(1);  // no new MANIFEST; ONLY CURRENT rename fails
+  ASSERT_TRUE(!s.ok()) << s.ToString();
+  ASSERT_FALSE(fault_env_.FileExists(CurrentFileName(dbname_)));
+}
+
+// B: rename succeeded but the post-rename step failed.  The new target is
+// visible and must not be cleaned up as if publication never happened.
+TEST_F(CurrentPublishTest, RenameSucceedsThenPostRenameFailureRetainsTarget) {
+  // Pre-create the MANIFEST that CURRENT will name, so the assertion checks
+  // the cleanup decision rather than a missing fixture file.
+  WritableFile* f = nullptr;
+  ASSERT_LEVELDB_OK(fault_env_.NewWritableFile(
+      dbname_ + "/MANIFEST-000001", &f));
+  ASSERT_LEVELDB_OK(f->Close());
+  delete f;
+  fault_env_.set_fault(PublishFault::kCURRENTReplaced);
+  Status s = SetCurrentDirect(1);
+  ASSERT_TRUE(!s.ok()) << s.ToString();
+  std::string current = CurrentContents();
+  ASSERT_EQ("MANIFEST-000001", current);
+  ASSERT_TRUE(fault_env_.FileExists(dbname_ + "/" + current));
+}
+
+// C: same as B but the write target is a fresh file (not replacing an old
+// CURRENT).  It remains visible and points at an existing MANIFEST.
+TEST_F(CurrentPublishTest, NewNamePublicationFailureRetainsReferencedFile) {
+  fault_env_.set_fault(PublishFault::kCURRENTReplaced);
+  // Pre-create the MANIFEST that SetCurrentFile will name.
+  WritableFile* f = nullptr;
+  ASSERT_LEVELDB_OK(fault_env_.NewWritableFile(
+      dbname_ + "/MANIFEST-000002", &f));
+  ASSERT_LEVELDB_OK(f->Close());
+  delete f;
+  Status s = SetCurrentDirect(2);
+  ASSERT_TRUE(!s.ok()) << s.ToString();
+  ASSERT_EQ("MANIFEST-000002", CurrentContents());
+  ASSERT_TRUE(fault_env_.FileExists(dbname_ + "/MANIFEST-000002"));
+}
+
+// D2: the LogAndApply cleanup path itself must not delete a MANIFEST once
+// SetCurrentFile() has been entered.  Use a fault that fails an operation
+// *after* the CURRENT rename but still inside LogAndApply by failing the
+// descriptor Sync on a second LogAndApply call (descriptor_log_ already set).
+// Here we exercise the simpler variant: a fresh VersionSet whose SetCurrentFile
+// fails after rename, via the same PublishFaultEnv.
+TEST_F(CurrentPublishTest, LogAndApplyRetainsManifestAfterPublishAttempt) {
+  // LogAndApply creates MANIFEST-000002 (next_file_number_ == 2 after the
+  // initial edit).  Pre-create a CURRENT so the injected rename has a valid
+  // source; SetCurrentFile() writes CURRENT.tmp itself.
+  ASSERT_LEVELDB_OK(WriteStringToFile(&fault_env_, "MANIFEST-000002\n",
+                                      CurrentFileName(dbname_)));
+  fault_env_.set_fault(PublishFault::kCURRENTReplaced);
+  Status s = ApplyWithNewManifest();
+  ASSERT_TRUE(!s.ok()) << s.ToString();
+  std::string current = CurrentContents();
+  ASSERT_FALSE(current.empty());
+  ASSERT_TRUE(fault_env_.FileExists(dbname_ + "/" + current))
+      << "CURRENT points at " << current
+      << " but that MANIFEST is missing; publication was attempted, so the"
+      << " MANIFEST must not have been deleted";
+}
+
+// D: normal success.
+TEST_F(CurrentPublishTest, NormalSuccessPointsAtExistingManifest) {
+  fault_env_.set_fault(PublishFault::kNone);
+  WritableFile* f = nullptr;
+  ASSERT_LEVELDB_OK(fault_env_.NewWritableFile(
+      dbname_ + "/MANIFEST-000003", &f));
+  ASSERT_LEVELDB_OK(f->Close());
+  delete f;
+  ASSERT_LEVELDB_OK(SetCurrentDirect(3));
+  ASSERT_EQ("MANIFEST-000003", CurrentContents());
+  ASSERT_TRUE(fault_env_.FileExists(dbname_ + "/MANIFEST-000003"));
+}
+}  // namespace
+
 
 }  // namespace leveldb

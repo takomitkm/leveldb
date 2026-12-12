@@ -802,6 +802,13 @@ Status VersionSet::LogAndApply(VersionEdit* edit, port::Mutex* mu) {
   // a temporary file that contains a snapshot of the current version.
   std::string new_manifest_file;
   Status s;
+  // Once SetCurrentFile() is entered, CURRENT may already have been replaced
+  // even if it reports an error (RenameFile commits the namespace change
+  // before its target reopen/flush can fail; see util/env_windows.cc).  Keep
+  // the new MANIFEST in that case: deleting it could leave CURRENT pointing
+  // at a non-existent file.  An unreferenced MANIFEST is harmless and the
+  // obsolete-file cleanup path reclaims it.
+  bool current_publication_attempted = false;
   if (descriptor_log_ == nullptr) {
     // No reason to unlock *mu here since we only hit this path in the
     // first call to LogAndApply (when opening the database).
@@ -832,8 +839,10 @@ Status VersionSet::LogAndApply(VersionEdit* edit, port::Mutex* mu) {
     }
 
     // If we just created a new descriptor file, install it by writing a
-    // new CURRENT file that points to it.
+    // new CURRENT file that points to it.  Mark the attempt *before* the call:
+    // a failing SetCurrentFile() may have replaced CURRENT already.
     if (s.ok() && !new_manifest_file.empty()) {
+      current_publication_attempted = true;
       s = SetCurrentFile(env_, dbname_, manifest_file_number_);
     }
 
@@ -848,11 +857,16 @@ Status VersionSet::LogAndApply(VersionEdit* edit, port::Mutex* mu) {
   } else {
     delete v;
     if (!new_manifest_file.empty()) {
+      // Always close the handles.  Only delete the MANIFEST when CURRENT
+      // publication was never attempted; after an attempt CURRENT may point
+      // at this file even though the call reported an error.
       delete descriptor_log_;
       delete descriptor_file_;
       descriptor_log_ = nullptr;
       descriptor_file_ = nullptr;
-      env_->RemoveFile(new_manifest_file);
+      if (!current_publication_attempted) {
+        env_->RemoveFile(new_manifest_file);
+      }
     }
   }
 

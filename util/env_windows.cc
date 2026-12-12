@@ -452,11 +452,26 @@ class WindowsWritableFile : public WritableFile {
   }
 
  private:
-  // The Windows equivalent of POSIX fsync() on a directory: FlushFileBuffers()
-  // on a directory handle. The handle needs GENERIC_WRITE (a read-only
-  // directory handle fails with ERROR_ACCESS_DENIED) and
-  // FILE_FLAG_BACKUP_SEMANTICS (required to open a directory at all); no
-  // administrator privilege is involved. Verified empirically on NTFS.
+  // The Windows counterpart of POSIX SyncDirIfManifest(): opens the parent
+  // directory of a MANIFEST and flushes it, mirroring the POSIX call order.
+  //
+  // Scope: this is a parent-directory flush only.  A volume-root flush is
+  // deliberately NOT performed here.  E17/E21 showed a volume-root flush is
+  // what actually pushes namespace metadata writeback, but a non-elevated
+  // user cannot reliably open the volume root with GENERIC_WRITE
+  // (ERROR_ACCESS_DENIED on "C:\"), so propagating that open as an error
+  // would break every MANIFEST Sync for ordinary users.  E36 S/M measured
+  // that a file-level FlushFileBuffers alone published both LevelDB write
+  // shapes in 30/30 trials, so the volume-root step is not required for the
+  // tested outcomes and the shipped sequence omits it.  See
+  // docs/powercut/E36-RESULTS.md (S/M) and README section F.
+  //
+  // The directory handle needs GENERIC_WRITE (a read-only directory handle
+  // fails with ERROR_ACCESS_DENIED) and FILE_FLAG_BACKUP_SEMANTICS (required
+  // to open a directory at all); no administrator privilege is involved.
+  // This mirrors the POSIX order; it is not a documented "namespace entry on
+  // the platter at return" guarantee (E34: the entry is rebuilt by NTFS log
+  // replay).
   Status SyncDirIfManifest() {
     Status status;
     if (!is_manifest_) {
@@ -473,49 +488,7 @@ class WindowsWritableFile : public WritableFile {
     if (!::FlushFileBuffers(dir.get())) {
       return WindowsError(dirname_, ::GetLastError());
     }
-
-    // Volume-root flush: triggers the metadata writeback that the
-    // parent-directory flush alone does not.  E17/E21 measured (QEMU + real
-    // Windows kernel, four 100-rep runs) that a parent-directory
-    // FlushFileBuffers issues a disk FlushBuffers IRP per call but NTFS does
-    // not write the new file's MFT record or directory index in response -
-    // the namespace entry is not made durable.  A volume-root flush issues
-    // the same flush IRP AND causes the metadata writeback.  Without it, the
-    // directory entry may be lost after a power failure.
-    std::wstring root = VolumeRootOf(WideCharPathFromNarrow(dirname_));
-    if (root.empty()) {
-      // Cannot determine the volume root (e.g. unsupported path); skip
-      // rather than fail - the parent-directory flush above still ran.
-      return status;
-    }
-    ScopedHandle vol(::CreateFileW(
-        root.c_str(), GENERIC_WRITE,
-        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
-        OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr));
-    if (!vol.is_valid()) {
-      return WindowsError(dirname_, ::GetLastError());
-    }
-    if (!::FlushFileBuffers(vol.get())) {
-      return WindowsError(dirname_, ::GetLastError());
-    }
     return status;
-  }
-
-  // Extracts the drive-letter prefix from a wide path, e.g. "D:\" from
-  // "D:\db\MANIFEST-001".  Does not use GetVolumePathNameW because its
-  // MinGW and MSVC declarations differ in the number of parameters, which
-  // breaks cross-platform compilation.  UNC paths (\\server\share\) and
-  // mounted folders are not handled: the function returns an empty string
-  // and the caller skips the volume-root flush (graceful degradation; the
-  // parent-directory flush above still ran).
-  static std::wstring VolumeRootOf(const std::wstring& wide_path) {
-    size_t colon = wide_path.find(L':');
-    if (colon > 0 && colon != std::wstring::npos &&
-        colon + 1 < wide_path.size() &&
-        wide_path[colon + 1] == L'\\') {
-      return wide_path.substr(0, colon + 2);
-    }
-    return L"";
   }
 
   static std::string Dirname(const std::string& filename) {
@@ -788,13 +761,52 @@ class WindowsEnv : public Env {
     // "target exists" cases in one atomic operation, so the separate
     // MoveFile/ReplaceFile dance (and ReplaceFile's
     // ERROR_UNABLE_TO_REMOVE_REPLACED) is not needed.
-    // MOVEFILE_WRITE_THROUGH makes the rename durable before returning, so a
-    // later deletion of obsolete files cannot be persisted ahead of it and a
-    // crash cannot leave CURRENT pointing at a manifest that was already
-    // deleted (google/leveldb#195).
+    // MOVEFILE_WRITE_THROUGH is kept for its ordering role: it asks the
+    // filesystem to not return before the rename is on the device, which
+    // keeps a later obsolete-file deletion from being persisted ahead of the
+    // rename (google/leveldb#195).  It is NOT, by itself, proven to make a
+    // same-volume rename namespace-durable: E35 measured the shipped
+    // write-through shape leaving no CURRENT at all in 8/30 crash trials
+    // (see the phase account below).
     if (!::MoveFileExW(wfrom.c_str(), wto.c_str(),
                        MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
       return WindowsError(from, ::GetLastError());
+    }
+    // E36 (power-cut rig: QEMU + blklogwrites, immediate trigger, Windows
+    // replaying its own NTFS logs) replaced the earlier simplified account of
+    // the 8/30 "no CURRENT" (P3) trials.  Decoding the tested logs gives the
+    // rename's record sequence as:
+    //   DeleteIndexEntryRoot(CURRENT) ->
+    //   DeleteIndexEntryRoot(CURRENT.tmp) ->
+    //   CreateAttribute(new FILE_NAME = CURRENT) ->
+    //   UpdateFileNameRoot (in one observed trial AddIndexEntryRoot(CURRENT)) ->
+    //   ForgetTransaction.
+    // P3 is an intermediate phase after the deletion records and before the
+    // root update makes the new name visible; it survives a BEST cut (every
+    // submitted write applied) in 8/8 trials, so it is not a LAST-cut
+    // artefact.  This is a decoder-level reconstruction from one NTFS build
+    // under one crash model, not a documented NTFS ordering guarantee.
+    // Flushing the renamed target published in 30/30 E35 trials and in
+    // E36's delayed and brand-new-name arms; that supports the target flush
+    // as an effective publication mechanism in the tested model.  It does
+    // not establish a documented Windows namespace-durability guarantee.
+    //
+    // Failure semantics (important): by this point the rename has already
+    // succeeded, so the namespace change exists even if the reopen or the
+    // flush below fails and this function returns an error.  A failed
+    // RenameFile therefore does NOT mean the old target is still intact; the
+    // caller must treat it as "rename happened, durability of the new name
+    // is unconfirmed" and re-scan/retry rather than assume rollback.
+    ScopedHandle target(::CreateFileW(
+        wto.c_str(), GENERIC_WRITE,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+        OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS,
+        nullptr));
+    if (!target.is_valid()) {
+      return WindowsError(to, ::GetLastError());
+    }
+    if (!::FlushFileBuffers(target.get())) {
+      return WindowsError(to, ::GetLastError());
     }
     return Status::OK();
   }

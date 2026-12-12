@@ -4,6 +4,25 @@
 **Audit:** [E36-AUDIT.md](E36-AUDIT.md) · **Plan:** [E36-PLAN.md](E36-PLAN.md)
 **Status:** T0, T2, T3, T4, T5-lite, T6, S/M, T7 done; T1 first half done (audit in CI + FileObject feasibility).
 
+**Branch note (2026-12-12):** these results live on
+`e34-ntfs-index-crash-replay` (local HEAD `41d8199`), which is ahead of but
+not identical to GitHub `main`. PR [#4](https://github.com/takomitkm/leveldb/pull/4)
+was merged into `main` separately as
+[7793d9a](https://github.com/takomitkm/leveldb/commit/7793d9a); its target-flush
+change was checked against the merged source, not against this branch's
+`util/env_windows.cc`.
+
+**Production sequence reconciled (2026-12-12):** this branch's `Sync()` omits
+the volume-root flush, and the production `util/env_windows.cc` on the working
+branch was brought in line with that conclusion — `SyncDirIfManifest()` is now
+a parent-directory flush only, and `VolumeRootOf()` was removed because it
+became unused. Merged `main` still carried the volume-root flush with
+propagated errors; that is the discrepancy this pass resolved. PR #4's
+`RenameFile` is the same in both trees, except that the target reopen now asks
+for `GENERIC_WRITE` only (the `FlushFileBuffers` contract) rather than
+`GENERIC_READ | GENERIC_WRITE`. Where the distinction matters it is called out
+below.
+
 This file reports what the follow-up measurements changed. Historical numbers
 in E33.1/E34/E35 are not rewritten; corrections are appended to those reports
 where they are needed.
@@ -62,8 +81,9 @@ when every submitted write is applied.  For trial 002:
 * Both recoveries end with `CURRENT.tmp` + `MANIFEST-000002` and no `CURRENT`.
 
 The removal therefore happens during Windows' replay/mount, and the outcome is
-robust to the cut.  E35-RESULTS carries the corresponding correction block;
-E35's rate and PR #4 are unaffected.
+robust to the cut. BEST keeps every write *submitted* to QEMU; it is not a
+physical power-cut model. E35-RESULTS carries the corresponding correction
+block; E35's rate and PR #4 are unaffected.
 
 ## T4 — post-API delay sweep (C2/C3 × 100/1000 ms × 10)
 
@@ -87,9 +107,13 @@ Reading:
   partial state (5/10 at 100 ms, 1/10 at 1 s), while P0 (rollback to the old
   `CURRENT`) is the stable long-window outcome.
 * C2 is P1 in all 20 delayed trials, consistent with its 30/30 at 0 ms.
+  These 20 + 30 trials support target flushing as an effective publication
+  mechanism *in this model*; they are not stable rates for other workloads.
 
 Conclusion: H4a (lazy-writer race) is not supported; H4b (no background flush
-ever covers the rename) is supported within this model.
+ever covers the rename) is supported within this model. The observed P0/P3
+proportions are window- and run-dependent (5/10 → 1/10 P3 from 100 ms to 1 s;
+the E35 0 ms cell was 20 P0 / 2 P1 / 8 P3 over 30 trials), not stable rates.
 
 ## T5-lite — is "replace an existing name" required for the missing target?
 
@@ -114,10 +138,11 @@ Reading:
   sufficient regardless of whether the target existed.
 * Across both C3 cells, 0/30 published (upper bound on publishing: 9.5%);
   this is consistent with E35's 2/30 and firms up "the write-through shape
-  does not publish".
+  does not publish" in these trials.
 * The P0/P3 mix for the CURRENT control (4/6 at n=10) differs from E35's
-  20/2/8 at n=30 — run-to-run variation, not a new effect.  T5's cells are
-  10–20 trials and are not rates.
+  20/2/8 at n=30 — run-to-run variation, not a new effect. T5's cells are
+  10–20 trials and are not rates; a brand-new name lost 20/20 here does not
+  establish a universal probability.
 
 Evidence: `e36/results/t5-name/` (`trials.csv`, `aggregate.json`).
 
@@ -170,7 +195,10 @@ Evidence: `e36/results/t6-walk/` (`walk-results.jsonl`, `phase-table.txt`).
 Caveats: one NTFS build, one crash model; the union walker is an analysis
 script (not yet part of the E33 pipeline); the P1/P0/P3 split is a statement
 about **where the cut lands in the rename's record sequence**, not a claim about
-NTFS's ordering guarantees.
+NTFS's ordering guarantees. The 30/30 phase-label/recovery match is an observed
+correlation under this model, not an NTFS ordering contract, and the sequence is
+a decoder-level reconstruction rather than a complete explanation of NTFS
+rename recovery.
 
 ## S/M — the two LevelDB write shapes, no flush vs flush (120 trials)
 
@@ -203,30 +231,51 @@ zero**.  The classifier verifies this exactly against FNV-1a, not by eye:
 
 Reading:
 
-* **A file-level `FlushFileBuffers` is sufficient for both shapes** (30/30
-  each; upper bound on failure 9.5%).  So is the probe's three-step Sync
-  control (dir + volume-root + file flush; 30/30).  Note the shipped
-  `util/env_windows.cc Sync()` on this branch is parent-dir flush +
-  `FlushBuffer` + file flush — the volume-root step was withdrawn (E26: a
-  non-elevated user cannot open a volume root with GENERIC_WRITE).  The M1
-  arm is therefore a superset control, not a literal copy of the shipped
-  sequence; since S1 shows the file flush alone suffices, the shipped
-  sequence's missing root step does not change the S/M conclusion.
-  This is the positive half of issue #1: the durability of a newly
-  created or appended file does not need anything beyond the APIs LevelDB
-  already calls.
-* **No flush is not a clean rollback.**  7/30 in each arm (Wilson 95%
+* **A file-level `FlushFileBuffers` published the tested SST shape** (S1:
+  30/30; upper bound on failure 9.5%). The MANIFEST arm that published 30/30
+  was **M1 = parent-directory flush + volume-root flush + file flush**; E36
+  did **not** isolate MANIFEST append + file-only flush. Earlier text in this
+  section claimed the file flush alone sufficed for *both* shapes; that
+  overstates M1. E34 B (create + target-file flush, 30/30) and E36 S1 together
+  support the *hypothesis* that file-level flush is sufficient for the tested
+  new-file and file-content cases, but they are different workloads and the
+  MANIFEST file-only shape remains a separate follow-up. The production
+  `util/env_windows.cc Sync()` is parent-dir flush + `FlushBuffer` + file
+  flush and deliberately performs **no** volume-root step (see §Implementation
+  interpretation). M1 is a *superset control*, so S/M does not establish that
+  the root step is required; neither does it prove the file-only MANIFEST
+  shape. This is evidence for file-content durability of a newly created or
+  appended file under the tested model, not a Windows API namespace-durability
+  guarantee.
+* **No flush is not a clean rollback.** 7/30 in each arm (Wilson 95%
   11.8–40.9%) come back as a right-sized zero-filled file rather than as
-  "absent"/"old".  A caller that only checks existence and length would accept
+  "absent"/"old". A caller that only checks existence and length would accept
   that file; LevelDB's own checksum (SST) or log-record parsing (MANIFEST) is
-  where the loss surfaces.  The earlier reports' durable/not-durable framing
+  where the loss surfaces. The earlier reports' durable/not-durable framing
   had no category for this state — S/M's content check does.
 * The **identical 23/7 split** in both shapes says the size/extension record
   and the data write are decided independently at the cut: whichever part of
   the metadata reached a FLUSH barrier can come back without its data.
-* **What S/M do not test:** renames (`CURRENT`).  The directory-level
-  at-return guarantee that issue #1 is about is still the C-arm result
-  (C2 30/30 P1, C3 0/30 publish; T4/T5/T6).
+
+* **What S/M do not test:** renames (`CURRENT`). The C-arm results cover
+  namespace publication (C2 30/30 at 0 ms plus 20/20 delayed and 20/20
+  brand-new-name; C3 0/30 published across those cells), and remain separate
+  from these file-content results.
+* **M1 is a superset control**, not a prescription for production code: it
+  adds a volume-root flush to the probe sequence. It does not show that the
+  shipped implementation needs or can use volume-root flushing. The
+  production `Sync()` performs no volume-root flush (a non-elevated user
+  cannot reliably open the volume root with `GENERIC_WRITE`, and propagating
+  that error would break every MANIFEST Sync); S/M does not prove the root
+  step is required for the tested file-content outcomes.
+* The unresolved role of `ZeroEndOfFileRecord` is preserved below (§T7): it
+  appears in every P2z sample, but the decoder cannot yet determine whether it
+  contributes to the zero fill or is part of the ordinary create sequence.
+
+Caveats: these are small, model-specific samples (30 per arm; upper bound on
+failure ≈9.5%), not universal probabilities. One NTFS build, QEMU
+`blklogwrites` + LAST-barrier cut; the P2z mechanism is not decoded
+record-by-record for all 120 trials.
 
 Evidence: `e36/results/sm/` (120 trial dirs with `manifest-trial.jsonl`,
 `manifest-recover.jsonl`, `run.log`, kill receipts), `e36/results/sm-summary.json`,
@@ -302,6 +351,140 @@ the rig.
   flush to a file across threads.  A "FileObject causal L3" would still rest
   on IRP/order heuristics, i.e. the same limitation the review named.
 
+## Implementation interpretation: what PR #4 does and what E36 actually tested
+
+PR [#4](https://github.com/takomitkm/leveldb/pull/4) (merged as
+[7793d9a](https://github.com/takomitkm/leveldb/commit/7793d9a)) changes only
+`WindowsEnv::RenameFile` in `util/env_windows.cc`. The current production
+sequence is:
+
+1. `MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`;
+2. `CreateFileW(to, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE |
+   FILE_SHARE_DELETE, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL |
+   FILE_FLAG_BACKUP_SEMANTICS, nullptr)`;
+3. `FlushFileBuffers(target)`;
+4. any failure of the open or the flush returns `Status::IOError` — error
+   handling is not weakened.
+
+The reopen asks for `GENERIC_WRITE` only, which is what the `FlushFileBuffers`
+contract requires; the merged PR #4 originally asked for
+`GENERIC_READ | GENERIC_WRITE`, and that extra read access was dropped here
+because nothing in the call needs it. The mask change does not alter the
+tested outcome class: the E35/C2 probe opened the target with
+`GENERIC_READ | GENERIC_WRITE`, and `GENERIC_WRITE` is a subset of that.
+
+Comparing that with the experiment arms:
+
+| Shape | Rename | Post-rename flush | E36 evidence |
+|---|---|---|---|
+| C2 | `MOVEFILE_REPLACE_EXISTING` | `FlushFileBuffers(CURRENT)` after reopening the target | 30/30 at 0 ms, 10/10 + 10/10 delayed, 20/20 brand-new name |
+| C3 | `MOVEFILE_REPLACE_EXISTING \| MOVEFILE_WRITE_THROUGH` | none | 0/30 published at 0 ms, 0/20 delayed, 0/20 brand-new name |
+| Production (PR #4) | same as C3 **plus** reopening the target and flushing it | yes, on the reopened target | **not a separate E36 arm** |
+
+The experiments therefore support **target flushing as an effective
+publication mechanism under the tested model**. They do not independently
+validate the exact production combination: E36 did not run a trial with
+`MOVEFILE_WRITE_THROUGH` and a target flush together. Nor do they show that
+adding the flush to `MOVEFILE_WRITE_THROUGH` has a stronger or identical
+*documented* contract — the Windows API guarantee for namespace durability
+remains unconfirmed pending Microsoft's response. `MOVEFILE_WRITE_THROUGH`
+should not be removed merely because C3 alone performed poorly here: in the
+existing implementation it may serve a separate ordering purpose (the code
+cites ordering against obsolete-file deletion, google/leveldb#195), and no
+E36 arm isolated that role.
+
+### Post-rename failure semantics (the rename already happened)
+
+The target reopen and flush run **after** `MoveFileExW` succeeded. So when
+step 2 or step 3 fails, `RenameFile` returns an error but the namespace change
+has already been made — a failed `RenameFile` does **not** mean the old target
+is still intact. The caller-visible states are:
+
+* `MoveFileExW` fails → nothing changed; the error is a true pre-rename
+  failure and the old target remains.
+* reopen/flush fails → the new name exists (the rename committed) but its
+  durability is unconfirmed; the old name is gone.
+
+`SetCurrentFile` (`db/filename.cc`) wraps this as: write `CURRENT.tmp`, flush
+it, `RenameFile(tmp, CURRENT)`; on any error it calls `env->RemoveFile(tmp)`,
+which fails harmlessly (the tmp name no longer exists after a successful
+rename) and the error propagates. `LogAndApply` (`db/version_set.cc`) used to
+treat every failed `SetCurrentFile` as a failed install and delete
+`new_manifest_file`, which could leave `CURRENT` pointing at a deleted
+MANIFEST after a post-rename error.
+
+**Fixed on this branch:** `LogAndApply` now tracks whether `SetCurrentFile()`
+was entered. Cleanup behaviour is unchanged for failures before that point;
+once publication has been attempted, the MANIFEST handles are closed but the
+new MANIFEST is retained. A failed `RenameFile()` still reports the error;
+callers should not assume the old target is intact, but the referenced MANIFEST
+is no longer deleted by the cleanup path. An unreferenced MANIFEST is
+acceptable and reclaimed by obsolete-file cleanup.
+
+**Pre-opening the rename source was evaluated and not implemented.** Opening
+the source with `GENERIC_WRITE` before `MoveFileExW` could move an ACL/sharing
+open failure before the namespace mutation, but Windows rename of an existing
+target requires the source and target handles to be opened with compatible
+sharing (notably `FILE_SHARE_DELETE`); pre-opening adds new sharing conflicts
+with existing LevelDB callers (several rename paths operate on files that may
+still have handles open) and does not remove post-rename `FlushFileBuffers`
+failures. The conservative-retention fix above addresses the actual data-loss
+hazard without changing rename semantics.
+
+### Access requirements and API limits
+
+* `FlushFileBuffers` needs a handle opened with write access. The production
+  reopen uses `GENERIC_WRITE`; if the effective file ACL does not grant that,
+  the reopen fails and `RenameFile` returns an error (with the post-rename
+  side effect above). This does not inherently require administrator
+  privileges or UAC elevation, but it is not guaranteed to work under every
+  ACL configuration.
+* Sharing violations or incompatible existing handles remain possible failure
+  modes. The reopen requests `FILE_SHARE_READ | FILE_SHARE_WRITE |
+  FILE_SHARE_DELETE`; if another handle is incompatible, `CreateFileW` fails
+  and the error must be propagated, not suppressed.
+* The implementation does **not** open a volume handle. `FILE_FLAG_BACKUP_SEMANTICS`
+  is present on the ordinary-file reopen; the API uses it to allow directory
+  handles to be opened, and it is not itself a durability guarantee. Removing
+  it from the reopened file would be a code change requiring its own review —
+  this document does not propose one.
+* `FlushFileBuffers(target)` should not be described as an officially
+  documented *parent-directory* flush. The API documentation does not
+  explicitly establish that guarantee; the C2 result is an observed outcome
+  under the tested QEMU/NTFS crash model.
+
+## Proposed arm: E37 / C4 — the exact production shape (not yet run)
+
+E36 did **not** test the exact production sequence. C2 tested plain rename +
+target flush; the shipped code uses write-through rename + target flush. A
+dedicated arm must run the real sequence rather than infer it from C2.
+
+**Proposed E37 (a.k.a. C4), on the existing QEMU rig:**
+
+* API sequence, exactly as `WindowsEnv::RenameFile` now does it:
+  1. `MoveFileExW(from, to, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)`;
+  2. reopen the target with `GENERIC_WRITE` and `FILE_SHARE_READ |
+     FILE_SHARE_WRITE | FILE_SHARE_DELETE`;
+  3. `FlushFileBuffers(target)`.
+* Two target variants, as in T5-lite: **replace** an existing name
+  (`CURRENT`) and **publish a brand-new** name (`XURRENT`).
+* Two crash windows where practical: immediate (right after the API returns)
+  and delayed (100 ms and 1000 ms, as T4).
+* Same crash model and classifier as E35/E36 (immediate trigger, journal cut
+  at the last FLUSH, Windows' own NTFS replay, content signature).
+* **Dedicated MANIFEST production-shape arm:** create/write the MANIFEST
+  using the actual LevelDB sequence, flush the parent directory (if it remains
+  in production), flush the MANIFEST file, and deliberately **do not** flush
+  the volume root; then verify namespace and file contents after crash/replay.
+  Compare directly with the existing M1 superset control (dir + root + file
+  flush), since E36 did not isolate MANIFEST append + file-only flush.
+
+**Status: PENDING — the power-cut rig was not run for this pass.** The result
+must not be claimed until it is actually measured. Until then, the correct
+statement is: the components are each supported under the tested model (C2
+publishes, C3 alone does not), and the combined production shape is
+*expected* to publish but has not been independently validated.
+
 ## What became stronger
 
 * E33.1's L3 set is thread-strict on the shipped rerun artifact; the rule is
@@ -312,21 +495,33 @@ the rig.
   by replay/mount.
 * The shipped CURRENT publish shape does not publish at 0, 100 or 1000 ms —
   the fix must add a flush, not wait.
-* Both LevelDB write shapes (new SST, MANIFEST append) publish 30/30 after a
-  single `FlushFileBuffers(file)`, and the full `Sync()` shape (dir + root +
-  file flush) also publishes 30/30.  The no-flush arms leave a right-sized
-  **zero-filled** file 7/30 — a state an existence/length check would accept.
+* E34 B (create + target-file flush) and E36 S1 (SST create/write + file
+  flush) each publish 30/30. E36 M1 (MANIFEST append + parent-dir + volume-root
+  + file flush) publishes 30/30 as a superset control; no file-only MANIFEST
+  arm was run. The no-flush arms leave a right-sized **zero-filled** file 7/30
+  — a state an existence/length check would accept.
+
+**Bottom line:** the experiments support target-file flushing as an effective
+publication mechanism under the tested model, but the Windows API guarantee for
+namespace durability remains unconfirmed pending Microsoft's response.
 
 ## What remains unresolved
 
 * What NTFS replay does with the partial rename transaction once the cut lands
   at a phase boundary (T6 locates the boundary; the replay behaviour inside
-  NTFS is still a black box).
+  NTFS is still a black box). The observed phase mapping is not an NTFS
+  ordering contract.
+* Whether `FlushFileBuffers` on the renamed target is a documented namespace
+  publication guarantee (as opposed to an observed effect under this model),
+  and whether `MOVEFILE_WRITE_THROUGH` plus a target flush has a stronger or
+  identical documented contract. Both await Microsoft's response.
 * Whether any of this survives on a physical power cut or a non-QEMU stack
   (Tier-2; unchanged).
 * E33.1 worker-thread attribution beyond writes (impossible with the current
   provider; needs a different ETW provider or a kernel-side trace).
 * Whether `ZeroEndOfFileRecord` contributes to the P2z zero fill or is part of
-  the ordinary create sequence.  T7 separates P2z from P0 by the presence of
+  the ordinary create sequence. T7 separates P2z from P0 by the presence of
   the file's metadata records and the absence of any non-resident data record;
   deciding the role of that one op needs the redo payloads decoded.
+* Whether the exact PR #4 sequence (write-through rename **plus** target
+  flush) survives this rig; no E36 arm tested that combination.

@@ -42,34 +42,52 @@ The three publish shapes all do the same first two steps, exactly as
   failure rate **9.5%**.
 * **C3**: 28/30 did not publish. The 8 `P3` cases are not torn files: after
   replay the directory contains `CURRENT.tmp` (16 B, intact) and
-  **`MANIFEST-000002`, but no `CURRENT` at all** - the replace-style rename
-  removed the old name and never committed the new one. Wilson 95% interval
-  for the P3 rate: **14.2% - 44.5%** (8/30 = 26.7%). C3's 2 published trials
-  are the nondeterministic write-through landing E29/E30 also saw.
+  `MANIFEST-000002`, but no `CURRENT` at all. Wilson 95% interval for the P3
+  rate: **14.2% - 44.5%** (8/30 = 26.7%). C3's 2 published trials are the
+  nondeterministic write-through landing E29/E30 also saw.
 
-**E36 correction (2026-12-07).** The sentence "the replace removed the old
-name and the new one never landed" is not supported by the images. In a P3
-trial (`C3-imm-027`) and a P1 trial (`C3-imm-001`) the pre-recovery index root
-still maps `CURRENT` to the old record (0x27) while the `$LogFile` carries the
-rename to 0x28; the missing `CURRENT` appears only after Windows' own replay.
-Replaying all 8 P3 journals with the **BEST** cut (every write the device
-received) still ends with no `CURRENT` in 8/8, so the outcome is not an
-artefact of the last-FLUSH cut. The rate and the fix (PR #4) stand; the
-mechanism is a replay-time effect and is being localised (E36). E36-T5
-(2026-12-09) adds: a rename to a brand-new name (no replace) also loses its
-target 20/20 under this shape, while flushing the target publishes either
-name 20/20 - the defect is "the rename's add record never becomes durable",
-not the replace semantics. See [E36-AUDIT.md](E36-AUDIT.md) §3.1-3.3.
+> **Superseded mechanism wording (kept only as history).** An earlier version
+> of this section said the replace-style rename "removed the old name and never
+> committed the new one". E36 showed that this was the visible symptom, not the
+> mechanism. The T6 decoder-level reconstruction of the tested logs gives the
+> rename's record sequence as: (1) `DeleteIndexEntryRoot` for the old `CURRENT`,
+> (2) `DeleteIndexEntryRoot` for `CURRENT.tmp`, (3) `CreateAttribute` for the new
+> `FILE_NAME` (`CURRENT`), (4) `UpdateFileNameRoot` to update the index root (in
+> one observed trial `AddIndexEntryRoot(CURRENT)` appears instead), and
+> (5) `ForgetTransaction`. The observed P3 recovery state corresponds to an
+> intermediate phase after the deletion records and before the root update made
+> the new name visible. E36-T3 also showed that this state survives a BEST cut
+> (every submitted write applied) in 8/8 P3 trials, and E36-T5-lite showed that
+> a brand-new target name is lost in 20/20 C3 trials — so the state is not a
+> LAST-cut artefact and is not a replace-specific effect. This sequence is a
+> decoder-level reconstruction from one NTFS build under one crash model, not a
+> documented NTFS ordering guarantee and not a complete explanation of all NTFS
+> rename recovery behaviour. See [E36-RESULTS.md](E36-RESULTS.md) §T3, §T5-lite
+> and §T6, and [E36-AUDIT.md](E36-AUDIT.md) §3.1-3.3.
+
+**E36 correction (2026-12-07, extended 2026-12-09).** The rate table above is
+unchanged. In a P3 trial (`C3-imm-027`) and a P1 trial (`C3-imm-001`) the
+pre-recovery index root still maps `CURRENT` to the old record (0x27) while the
+`$LogFile` carries the rename to 0x28; the missing `CURRENT` appears only after
+Windows' own replay. BEST-cut replay of all eight P3 journals still ends with
+no `CURRENT` in 8/8, so the outcome is not an artefact of the last-FLUSH cut.
+The fix (PR #4) stands; the mechanism is a replay-time effect localised by
+E36-T6 to the phase sequence above. E36-T5-lite (2026-12-09) adds: a rename to
+a brand-new name (no replace) also loses its target 20/20 under this shape,
+while flushing the target publishes either name 20/20 — the defect is "the
+rename add record never became durable", not the replace semantics.
 
 ### What this means for LevelDB
 
 * `CURRENT` missing is worse than a lost commit: `DB::Open` reads `CURRENT`
   to find the manifest, so the database cannot be opened at all without
   manual repair. In this model the shipped publish shape produces that state
-  in about a quarter of the cuts.
-* A flushed target (`C2`) publishes reliably in this model. The cost is one
-  extra `FlushFileBuffers` on the renamed `CURRENT` per version change
-  (rare compared with SST writes), not per write.
+  in about a quarter of the cuts (8/30, Wilson 95% interval 14.2%–44.5%; not
+  a universal rate).
+* A flushed target (`C2`) published in all 30 trials here and in E36's delayed
+  and brand-new-name arms; 30 zero-failure trials bound the failure rate at
+  9.5%, not at zero. The cost is one extra `FlushFileBuffers` on the renamed
+  `CURRENT` per version change (rare compared with SST writes), not per write.
 * C1 (plain rename, no flush) always rolls back to the old `CURRENT`: the
   database opens, the acknowledged commit is lost - crash-consistent, not
   durable. That is the behaviour a filesystem without a directory fsync
@@ -104,9 +122,14 @@ do what the patch intends for those two steps).
 ## What this does NOT establish
 
 * Physical media: the storage model is QEMU `blklogwrites` with an offline
-  last-FLUSH cut (E34-PLAN §15 applies in full).
-* SST and MANIFEST at 30 per arm: only one pilot trial each.
+  last-FLUSH cut (E34-PLAN §15 applies in full); BEST-cut replay still models
+  writes submitted to QEMU, not a physical power cut.
+* SST and MANIFEST at 30 per arm: only one pilot trial each here; the 30-trial
+  S/M arms are in [E36-RESULTS.md](E36-RESULTS.md) §S/M.
 * Anything about a freshly created database directory, obsolete-file
   deletion, manifest rotation, compaction, or concurrent commits.
 * That C2 is durable in general: 30 zero-failure trials bound the failure
-  rate at 9.5%, not at zero.
+  rate at 9.5%, not at zero, and the exact PR #4 combination (write-through
+  rename **plus** target flush) was not itself a separate E35 arm.
+* Any documented Windows API guarantee of namespace durability. These are
+  observed outcomes under the tested QEMU/NTFS crash model.

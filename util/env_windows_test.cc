@@ -9,6 +9,7 @@
 #endif  // ifndef NOMINMAX
 #include <windows.h>
 
+#include <cstdio>
 #include <cstring>
 #include <memory>
 #include <string>
@@ -69,8 +70,9 @@ TEST_F(EnvWindowsTest, TestOpenOnRead) {
 
 // RenameFile must atomically replace an existing target. The previous
 // MoveFile/ReplaceFile sequence failed with ERROR_UNABLE_TO_REMOVE_REPLACED
-// in that case (google/leveldb#775), and did not make the rename durable
-// before returning (google/leveldb#195).
+// in that case (google/leveldb#775). This is a live-namespace test only: it
+// checks replace semantics and visibility, not crash durability (google/
+// leveldb#195's durability question is not observable from a unit test).
 TEST_F(EnvWindowsTest, TestRenameFileReplacesExisting) {
   std::string test_dir;
   ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
@@ -213,12 +215,13 @@ static ::testing::AssertionResult ListDirViaFindFirstFile(
 
 // RenameFile must return only after the new name is fully visible in the
 // file system namespace, and must replace an existing target in one atomic
-// MOVEFILE_REPLACE_EXISTING step. The MOVEFILE_WRITE_THROUGH flag further
-// guarantees the rename is durable before returning, so a later
-// DeleteObsoleteFiles unlink cannot be persisted ahead of it
-// (google/leveldb#195). That durability contract itself is not observable
-// from inside the process (a unit test cannot stage a controlled power
-// loss), so this test pins down the observable side effects instead:
+// MOVEFILE_REPLACE_EXISTING step.  This test checks live namespace visibility,
+// replacement and independent reads/enumeration only.  It does NOT prove
+// crash durability: a unit test cannot stage a controlled power loss, and the
+// power-cut rig (docs/powercut/) is what measured post-crash behaviour.  In
+// particular, do not read a green result here as "the rename survives a power
+// cut"; that is E35/E36's subject, and even there the Windows API contract is
+// unconfirmed.  What this test pins down instead:
 //   a) immediately after RenameFile returns, a fresh handle opened directly
 //      with CreateFileW (not through Env) reads the new contents, and the
 //      metadata-only path (GetFileAttributesW) agrees the name exists;
@@ -268,8 +271,9 @@ TEST_F(EnvWindowsTest, TestRenameFileDurableSemantics) {
     delete f;
   }
 
-  // Target exists: one atomic MOVEFILE_REPLACE_EXISTING step, durable
-  // before returning (google/leveldb#195, google/leveldb#775).
+  // Target exists: one atomic MOVEFILE_REPLACE_EXISTING step (google/
+  // leveldb#775).  Durability across a power cut is not asserted here; see
+  // the file-header note on this test's scope.
   ASSERT_LEVELDB_OK(env_->RenameFile(from, to));
   ASSERT_FALSE(env_->FileExists(from));
 
@@ -325,6 +329,73 @@ static void LogToLogger(Logger* logger, const char* format, ...) {
   va_start(arguments, format);
   logger->Logv(format, arguments);
   va_end(arguments);
+}
+
+// Sync() on a MANIFEST file must flush the directory entry first, like the
+// POSIX side's SyncDirIfManifest(): the parent directory is opened with
+// GENERIC_WRITE | FILE_FLAG_BACKUP_SEMANTICS and flushed with
+// FlushFileBuffers().  Non-manifest files take the plain path.
+//
+// Regression guard: Sync() must NOT depend on opening the *volume root* with
+// GENERIC_WRITE.  That open fails with ERROR_ACCESS_DENIED for a non-elevated
+// user on a typical volume, and an earlier revision propagated the failure
+// into every MANIFEST Sync.  A green result on an elevated account proves
+// nothing, so this test verifies the token is unelevated and skips otherwise.
+// It does not claim to prove anything about ACLs on volumes where the
+// unelevated user happens to be granted GENERIC_WRITE.
+TEST_F(EnvWindowsTest, ManifestSyncDoesNotRequireVolumeRootWrite) {
+  HANDLE token = INVALID_HANDLE_VALUE;
+  if (!::OpenProcessToken(::GetCurrentProcess(), TOKEN_QUERY, &token)) {
+    GTEST_SKIP() << "OpenProcessToken failed; cannot verify elevation state";
+  }
+  TOKEN_ELEVATION elevation{};
+  DWORD returned = 0;
+  BOOL queried = ::GetTokenInformation(token, TokenElevation, &elevation,
+                                       sizeof(elevation), &returned);
+  ::CloseHandle(token);
+  if (!queried || returned != sizeof(elevation)) {
+    GTEST_SKIP() << "GetTokenInformation(TokenElevation) unavailable";
+  }
+  if (elevation.TokenIsElevated) {
+    GTEST_SKIP() << "test process is elevated; cannot assert non-elevated "
+                    "volume-root access";
+  }
+
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+
+  // Document the environment: on the tested non-elevated token the root open
+  // should be denied; if it is permitted, the Sync assertion still holds but
+  // the test no longer discriminates the original regression.
+  std::wstring root = Utf8ToWidePath(test_dir);
+  const std::wstring::size_type colon = root.find(L':');
+  if (colon != std::wstring::npos && colon + 1 < root.size() &&
+      root[colon + 1] == L'\\') {
+    const std::wstring drive = root.substr(0, colon + 2);
+    HANDLE h = ::CreateFileW(drive.c_str(), GENERIC_WRITE,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE |
+                                 FILE_SHARE_DELETE,
+                             nullptr, OPEN_EXISTING,
+                             FILE_FLAG_BACKUP_SEMANTICS, nullptr);
+    const bool root_openable = (h != INVALID_HANDLE_VALUE);
+    if (root_openable) {
+      ::CloseHandle(h);
+    }
+    std::fprintf(stderr,
+                 "ManifestSyncDoesNotRequireVolumeRootWrite: non-elevated "
+                 "token; volume root %s openable with GENERIC_WRITE\n",
+                 root_openable ? "IS" : "is NOT");
+  }
+
+  std::string manifest = test_dir + "/MANIFEST-000998";
+  WritableFile* f = nullptr;
+  ASSERT_LEVELDB_OK(env_->NewWritableFile(manifest, &f));
+  ASSERT_LEVELDB_OK(f->Append("manifest-data"));
+  // The assertion that matters: Sync() must succeed without elevation.
+  ASSERT_LEVELDB_OK(f->Sync());
+  ASSERT_LEVELDB_OK(f->Close());
+  delete f;
+  ASSERT_LEVELDB_OK(env_->RemoveFile(manifest));
 }
 
 // Sync() on a MANIFEST file must flush the directory entry first, like the

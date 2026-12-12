@@ -85,8 +85,10 @@ the fixed harness (`pe-e34N.iso`).
   "crash shortly after the API returned", not "crash inside the call";
 * **not run**: arm I, the arm K control, `rename`/`delete`, the small topology,
   and the secondary crash points of E34-PLAN §7;
-* **next (E35)**: the real LevelDB commit order — SST create + sync,
-  MANIFEST append + sync, CURRENT rename — instead of a bare file create.
+* **next (done)**: the real LevelDB commit order — SST create + sync,
+  MANIFEST append + sync, CURRENT rename — was run as **E35** (results:
+  [E35-RESULTS.md](E35-RESULTS.md); corrections in
+  [E36-RESULTS.md](E36-RESULTS.md)).
 
 ## What this does NOT establish
 

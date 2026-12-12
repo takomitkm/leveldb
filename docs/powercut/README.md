@@ -1,17 +1,22 @@
-# Power-cut / block-tracing test rig (E11–E34; master index below)
+# Power-cut / block-tracing test rig (E11–E36; master index below)
 
 This directory archives the measurement rigs behind the Windows
 parent-directory-flush fix (`SyncDirIfManifest()`, upstream PR #1388) and
 its README claims. Three generations, one question each:
 
-## Master index (E11–E34)
+## Master index (E11–E36)
 
 > **E1–E10:** no archived record in this repository. The power-cut series as
 > archived here starts at E11; do not infer results for earlier numbers from
 > this table. **E18** was reserved for a patch-body run that never happened;
-> **E20** was assessed as not executable; **E22** was inconclusive. The next
-> free number is **E36**.  (E33.1 is the evidence-closure follow-up to E33
-> and reuses the E33 number with a `.1` suffix; it does not consume a new one.)
+> **E20** was assessed as not executable; **E22** was inconclusive. E36 ran as
+> an audit follow-up and is the highest numbered experiment here; the next
+> free number is **E37** (the production-shape crash arm proposed in
+> [E36-RESULTS.md](E36-RESULTS.md), not yet run).  (E33.1 is
+> the evidence-closure follow-up to E33 and reuses the E33 number with a `.1`
+> suffix; it does not consume a new one.) The experiments below test a QEMU
+> crash model, not physical power loss; Windows API guarantees for namespace
+> durability remain unconfirmed pending Microsoft's response.
 
 | ID | What it tested | Environment | Result |
 |---|---|---|---|
@@ -40,7 +45,8 @@ its README claims. Three generations, one question each:
 | **E33** | Decode the exact `$LogFile` redo/undo records of a test directory's `$I30`, then attribute log-page writes and flush barriers to the handle/API | GitHub Actions `windows-latest` (build 26100), 12 arms ×20 reps ×3 ops, raw-volume `$LogFile` extraction, full-page RCRD decoder, wpr DiskIO ETW ByteOffset join | Every arm logs the test names (`AddIndexEntryAllocation`/`AddIndexEntryRoot`); the `$I30:$INDEX_ALLOCATION` stream **is openable with `FILE_FLAG_BACKUP_SEMANTICS`** (without it: `ERROR_ACCESS_DENIED`); `NtCreateFile` on the stream fails `STATUS_OBJECT_PATH_SYNTAX_BAD`. Target `$LogFile` pages reach the device behind barriers in B/C/D/E/F/G/H/K (L3), not in A/J/L; no arm writes the `$I30` home page (no L4). No power-cut test. Full report: [E33-RESULTS.md](E33-RESULTS.md), [E33-PLAN.md](E33-PLAN.md) |
 | **E33.1** | Close the E33 evidence chain: per-call barrier attribution, physical-page target matching, and a CI-verified ETW analysis | GitHub Actions `windows-latest` (build 26100), 15 arms ×20 reps ×3 ops, ETW DiskIo payload parsing from the tracerpt CSV, raw-volume `$LogFile` extraction, per-call FILETIME boundaries | The ETW analysis now runs **inside CI** (the E33 `E33-evidence.json` had `etw_xml_parsed=false`); target pages are matched by the **physical** RCRD page, not the LSN-derived one (a circular log can differ); barriers are per candidate call (`write ≤ FlushInit ≤ FlushBuffers ≤ API return`, thread-matched). L3 confirmed for B/C/D/E/F/G/H/I/K/M/N/O, L1 for A/J/L; no arm writes the `$I30` home page (no L4). Full report: [E33.1-RESULTS.md](E33.1-RESULTS.md) |
 | **E34** | Does NTFS log replay restore a confirmed directory-index change after a successful candidate flush is followed by a sudden power loss? | School-machine QEMU rig, `blklogwrites` journal replayed up to the last FLUSH barrier, WinPE probe with an external E34LOG manifest volume, immediate `TerminateProcess` trigger on a fixed-offset token (detect->kill 3 us / 9 ms p50), Windows' own log replay on a copy, R0-RX classification per trial | **create/large, 3 x 30 = 90 valid trials under the immediate trigger**: no flush **30/30 lost (R1)**; `FlushFileBuffers(target file)` **30/30 R4**; `FlushFileBuffers(parent directory)` **30/30 R4** (both bounds `p <= 9.5%`). The discrimination is absolute once the 0-6 s polling window is closed - the earlier 9/30 no-flush losses were writeback luck inside that window. The mechanism is the shared `$LogFile`: the parent-directory flush does not write the index page (consistent with E17/E21 and E33.1's "L3 but no L4"), it commits the log record and NTFS's own replay rebuilds the entry. A raw (no-replay) namespace dump of all 90 pre-recovery images shows the entry absent from the `$I30` home pages in **30/30 images of every arm**, with **all 60 recoveries replayed** - the flush is durable as a log record, not as an index page. 22 slow-kill trials quarantined; earlier 42- and 120-trial records superseded. Only create/large covered; E35 (LevelDB commit order) is next. Results: [E34-RESULTS.md](E34-RESULTS.md); status: [E34-STATUS.md](E34-STATUS.md); plan: [E34-PLAN.md](E34-PLAN.md) |
-| **E35** | Do the three commit steps of this repo's Windows env - SST sync, MANIFEST append+sync, CURRENT temp+fsync+rename - survive a power cut? | Same rig and immediate trigger as E34.2; `e35-probe.cpp` with `sst`/`append`/`publish` ops and content signatures, arms S0/S1, M0/M1, C1/C2/C3 | **C1/C2/C3 x 30 (90 valid trials)**: plain rename **30/30 P0** (rollback to the old CURRENT); rename + `FlushFileBuffers(CURRENT)` **30/30 P1** (`p <= 9.5%`); the shipped `MOVEFILE_WRITE_THROUGH` shape **20 P0 / 2 P1 / 8 with CURRENT absent** - i.e. about a quarter of the cuts leave no CURRENT at all and the database cannot be opened (Wilson 14.2%-44.5%). Pilot (1/arm): SST and MANIFEST publish with their flushes, not without. Results: [E35-RESULTS.md](E35-RESULTS.md); status: [E35-STATUS.md](E35-STATUS.md); plan: [E35-PLAN.md](E35-PLAN.md) |
+| **E35** | Do the three commit steps of this repo's Windows env - SST sync, MANIFEST append+sync, CURRENT temp+fsync+rename - survive a power cut? | Same rig and immediate trigger as E34.2; `e35-probe.cpp` with `sst`/`append`/`publish` ops and content signatures, arms S0/S1, M0/M1, C1/C2/C3 | **C1/C2/C3 x 30 (90 valid trials)**: plain rename **30/30 P0** (rollback to the old CURRENT); rename + `FlushFileBuffers(CURRENT)` **30/30 P1** (`p <= 9.5%`); the shipped `MOVEFILE_WRITE_THROUGH` shape **20 P0 / 2 P1 / 8 with CURRENT absent** - i.e. about a quarter of the cuts leave no CURRENT at all and the database cannot be opened (Wilson 14.2%-44.5%). Pilot (1/arm): SST and MANIFEST publish with their flushes, not without. E36 supersedes the old "replace removed the old name" mechanism; see [E35-RESULTS.md](E35-RESULTS.md), [E35-STATUS.md](E35-STATUS.md), [E35-PLAN.md](E35-PLAN.md). |
+| **E36** | Audit follow-up: separate cut artefacts, timing effects and the rename's internal phases; check file-content durability for the two real LevelDB write shapes | Offline replay/decoder passes on E34/E35 journals and images plus rig trials (BEST-cut, 100/1000 ms delay, new-name target, C3 phase walk, S/M 120 trials, T7 decoder) | **T3**: BEST replay still gives P3 in 8/8, so the missing `CURRENT` is not a LAST-cut artefact; **T4**: C2 published 20/20 delayed, C3 0/20 (delay does not rescue write-through; P0/P3 mix is not a stable rate); **T5-lite**: C2 published a brand-new target 20/20, C3 0/20; **T6**: phase labels match recovery outcome 30/30 (decoder-level, not an NTFS ordering contract); **S/M**: E36 S1 (SST + file flush) 30/30 and E34 B (create + target flush) 30/30; M1 (MANIFEST + dir + root + file flush) 30/30 as a superset control, **not** a file-only MANIFEST arm; no-flush left a right-sized zero-filled file in 7/30 each (file content, not namespace). PR #4's exact write-through+target-flush combination was not a separate arm; the Windows API namespace guarantee remains unconfirmed. **Production reconciliation (2026-12-12):** `SyncDirIfManifest()` now performs a parent-directory flush only (volume-root flush removed, `VolumeRootOf()` deleted); `RenameFile` reopens the target with `GENERIC_WRITE` and flushes it. The proposed **E37 / C4** arm (exact production shape) is PENDING, not run. Results: [E36-RESULTS.md](E36-RESULTS.md); audit: [E36-AUDIT.md](E36-AUDIT.md); plan: [E36-PLAN.md](E36-PLAN.md). |
 
 
 ## Detailed summaries
@@ -121,9 +127,9 @@ The same rigs in their original long-form entries:
 
 - E33.1 additions: `e33_etw_analyze.py` parses the typed DiskIo payload columns from the tracerpt CSV (no XML conversion); `e33_integrate.py` writes `decoded-index-records.{json,csv}`, `target-page-writes.csv` and `l3-attribution.json`; `e33_audit.py` re-checks the acceptance criteria against an artifact (`python e33_audit.py --artifacts <dir>`); `E33Marker.cs` + `e33-profile.wprp` are the rig's own ETW marker provider and trace profile.
 
-### E35 (LevelDB commit order, `docs/powercut/e35/`) - C matrix done, S/M pilot only
+### E35 (LevelDB commit order, `docs/powercut/e35/`) - C matrix done; S/M expanded in E36
 - `E35-PLAN.md` - the pre-registered design (S0/S1 SST, M0/M1 MANIFEST, C1/C2/C3 CURRENT, content-based P0/P1/P2 classes);
-- `E35-RESULTS.md` - the C1/C2/C3 x 30 matrix, the P3 (CURRENT absent) finding, the S/M pilot table and the limits;
+- `E35-RESULTS.md` - the C1/C2/C3 x 30 matrix, the P3 (CURRENT absent) finding, the S/M pilot table and the limits; the mechanism section points at [E36-RESULTS.md](E36-RESULTS.md) for the T3/T5-lite/T6 corrections;
 - `E35-STATUS.md` - what is built, the pilot table, and the ISO boot traps (missing `/BOOTMGR`, `-N -d`, an orphan QEMU holding the image);
 - `e35-probe.cpp` - the E34 probe plus `OP=sst|append|publish`, arms S0/S1/M0/M1/C1/C2/C3, a content signature in recovery mode and `MODE=prep` (builds the durable `/e35/db` baseline from inside the guest);
 - `.github/workflows/e35-probe.yml` - MSVC build of the probe plus `e35-selftest.py`;
@@ -132,6 +138,18 @@ The same rigs in their original long-form entries:
 - `build-iso.sh` - patches the probe into the WinPE tree (wimlib) and rebuilds `pe-e35.iso` with the proven genisoimage recipe; must run in a Linux environment because xorriso rebuilds here are not bootable;
 - `results/pilot/` - one trial per arm with both manifests, plus `aggregate.json` / `trials.csv`;
 - `results/c-matrix/` - the 90-trial C-arm aggregate and per-trial table.
+
+### E36 (audit follow-up, `docs/powercut/e36/`)
+- `E36-AUDIT.md` - what E33.1/E34/E35 measure and where the claims overreached;
+- `E36-PLAN.md` - pre-registered follow-up questions T0–T6;
+- `E36-RESULTS.md` - T0/T2/T3/T4/T5-lite/T6/S/M/T7 results, decoder-level mechanism caveats, PR #4 interpretation and API limits;
+- `e36-t3-bestcut.sh` - BEST-cut replay of the eight P3 journals;
+- `e36-t4.sh` / `e36-t4-matrix.sh` / `e36-t4-order.txt` - post-API delay sweep;
+- `e36-t5.sh` / `e36-t5-matrix.sh` / `e36-t5-order.txt` - new-name vs replace control;
+- `e36-logdump.py` / `e36-walk.py` - rename record-phase dump and 30-trial phase walk;
+- `e36-sm.sh` / `e36-sm-matrix.sh` / `e36-sm-order.txt` / `e36-sm-verify.py` - 120-trial S/M matrix and its checks;
+- `e36-sm-decode.py` / `e36-sm-decode-matrix.sh` / `e36-sm-decode-order.txt` - T7 decoder pass;
+- `results/` - trial tables, aggregate JSON and phase/decoder outputs kept with the reports.
 
 ### E21 (real hardware / CI, `run-tier1.ps1` + `.github/workflows/e21-tier1.yml`)
 - `run-tier1.ps1` — four cumulative arms with a flush-only measurement window; prefers wpr (its DiskIO profile emits `DiskIo/FlushBuffers`), logman as fallback; reports flush IRPs, writes, reads and per-call durations; verdict keys on writes (a dir flush that carries metadata would show writes)
@@ -172,8 +190,12 @@ images).
 ## Caveats (inherited from E14-RESULTS.md)
 
 - IDE/TCG stack: flush/FUA semantics may differ on real NVMe; arm 1 proves the
-  guest→device flush path exists and fires when the OS decides to flush.
+  guest→device flush path exists and fires when the OS decides to flush. No
+  physical power-cut validation was performed.
 - ntfs-3g replay ≠ `ntfs.sys` replay; the platter-level byte findings are
   OS-independent, but crash-recovery behavior on real Windows is untested.
 - Worst-case = "unbarriered writes may be lost"; best-case = everything the
   device received. Neither is a claim about real-hardware power loss.
+- These are observed behaviours under one NTFS build and one crash model. They
+  do not establish documented Windows API guarantees; the namespace-durability
+  contract remains unconfirmed pending Microsoft's response.

@@ -13,7 +13,7 @@
 | Baseline `e35-base.img` (`MODE=prep`, MSVC probe) | built; `/e35/db` = `MANIFEST-000002` (25 B, sig `cddc0f5798a7a2b5`) + `CURRENT` = `MANIFEST-000002\n` (16 B, sig `58b51b0d0e9a8a89`) |
 | Pilot, one trial per arm | **7/7 done**, table below |
 | Matrix, C1/C2/C3 x 30 (90 trials) | **done, 90/90 valid**; see [E35-RESULTS.md](E35-RESULTS.md) |
-| S0/S1/M0/M1 x 30 | not run |
+| S0/S1/M0/M1 x 30 | **done as E36 S/M** (120 trials): 30/30 published with file flush in both shapes; 23/30 old-or-absent + 7/30 right-sized zero-filled without flush. See [E36-RESULTS.md](E36-RESULTS.md) §S/M. |
 
 ## Matrix result (C1/C2/C3 x 30)
 

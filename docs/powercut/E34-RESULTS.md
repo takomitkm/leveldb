@@ -107,7 +107,8 @@ Per-trial detail: `e34/results/trials-e34.2.csv` (`recovery_source` column).
   equivalent in all conditions.
 * **Applicability to other workloads.** Only `create` on the large topology is
   covered. LevelDB's real commit order (SST create → MANIFEST append →
-  CURRENT rename) is the next experiment (E35).
+  CURRENT rename) was the next experiment, run as **E35** (see
+  [E35-RESULTS.md](E35-RESULTS.md)).
 * **Arm I, arm K, rename/delete, small topology, secondary crash points** —
   not run.
 * **Physical media.** The storage model is QEMU `blklogwrites` with an
@@ -143,7 +144,9 @@ Per-trial detail: `e34/results/trials-e34.2.csv` (`recovery_source` column).
 ## What is still open
 
 * **E35** — the real LevelDB commit order (SST create + sync → MANIFEST
-  append + sync → CURRENT rename), which is the actual engineering question.
+  append + sync → CURRENT rename), which is the actual engineering question;
+  **done** ([E35-RESULTS.md](E35-RESULTS.md), corrections in
+  [E36-RESULTS.md](E36-RESULTS.md)).
 * Arm I and the arm K control; `rename`/`delete`; the small topology; the
   secondary crash points of §7.
 * A same-instant kill (not yet achievable — the minimum measured delay is

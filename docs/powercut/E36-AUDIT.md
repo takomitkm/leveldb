@@ -328,6 +328,11 @@ page), and the removal happens during Windows' replay/mount. The *outcome*
 (no `CURRENT`) is robust to the cut; the *mechanism* is a replay-time effect
 whose exact record sequence is still open (E36-PLAN T5).
 
+**Still open:** whether the exact PR #4 combination (write-through rename plus
+target-flush) behaves the same as the C2 arm, and whether any documented Windows
+API contract backs the observed publication effect. See
+[E36-RESULTS.md](E36-RESULTS.md) §T3/§T5-lite for results and caveats.
+
 What this does **not** establish: that a real power cut would produce the same
 device state. BEST keeps every entry *submitted* to QEMU; a real device may
 have completed a different subset. It removes the cut-rule artefact from the
@@ -353,10 +358,14 @@ timing, is what makes C3 non-durable.  Details in
 
 C3 loses a brand-new name 20/20: the missing-target state is the general
 "rename add record did not land", not a consequence of replacing an existing
-entry.  The 4 P0 cases in the CURRENT control are the replace-specific half
-(old entry kept when neither half landed).  C2 publishes either name 20/20.
+entry. The 4 P0 cases in the CURRENT control are the replace-specific half
+(old entry kept when neither half landed). C2 publishes either name 20/20.
 This supersedes the "replace removed the old name" reading completely and
-sharpens E35's mechanism section.
+sharpens E35's mechanism section. These are small samples under one crash
+model, not universal probabilities. T6 later reconstructed the phase sequence
+for the rename records; that reconstruction is a decoder-level observation,
+not a documented NTFS ordering guarantee. See
+[E36-RESULTS.md](E36-RESULTS.md) §T5-lite and §T6.
 
 ## 4. Weakness summary
 
@@ -376,8 +385,13 @@ sharpens E35's mechanism section.
 ## 5. What this audit does **not** conclude
 
 * It does **not** say E34/E35 are invalid: the informative arms (B/C, C2) stand.
-* It does **not** say the missing `CURRENT` is an NTFS bug; that is hypothesis
-  (d) of four, and the cheapest discriminator is not yet run.
+* It does **not** say the missing `CURRENT` is an NTFS bug; T3–T6 localise the
+  observed state to a replay-time phase of the rename, but the NTFS-internal
+  replay behaviour remains a black box and is not an ordering contract.
 * It does **not** say the E33.1 L3 numbers are wrong; it says the rule printed
   in the report is not the rule in the code, and the audit that bridges them
   is not part of CI.
+* It does **not** establish a documented Windows namespace-durability
+  guarantee. The experiments support target-file flushing under the tested
+  model only; the API contract remains unconfirmed pending Microsoft's
+  response.
