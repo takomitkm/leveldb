@@ -3,6 +3,7 @@
 // found in the LICENSE file. See the AUTHORS file for names of contributors.
 
 #include "db/filename.h"
+#include "db/log_writer.h"
 #include "db/version_set.h"
 
 #include <memory>
@@ -476,11 +477,30 @@ TEST_F(CurrentPublishTest, NewNamePublicationFailureRetainsReferencedFile) {
 // Here we exercise the simpler variant: a fresh VersionSet whose SetCurrentFile
 // fails after rename, via the same PublishFaultEnv.
 TEST_F(CurrentPublishTest, LogAndApplyRetainsManifestAfterPublishAttempt) {
-  // LogAndApply creates MANIFEST-000002 (next_file_number_ == 2 after the
-  // initial edit).  Pre-create a CURRENT so the injected rename has a valid
-  // source; SetCurrentFile() writes CURRENT.tmp itself.
-  ASSERT_LEVELDB_OK(WriteStringToFile(&fault_env_, "MANIFEST-000002\n",
+  // Recover() is called first so manifest_file_number_ is valid (a fresh
+  // VersionSet has 0, which trips the DescriptorFileName() assert in Debug).
+  // reuse_logs=false makes Recover leave descriptor_log_ empty so the next
+  // LogAndApply creates a new MANIFEST and exercises the cleanup branch.
+  WritableFile* file = nullptr;
+  ASSERT_LEVELDB_OK(fault_env_.NewWritableFile(
+      dbname_ + "/MANIFEST-000001", &file));
+  log::Writer writer(file);
+  VersionEdit initial;
+  initial.SetComparatorName(icmp_.user_comparator()->Name());
+  initial.SetLogNumber(0);
+  initial.SetNextFile(2);
+  initial.SetLastSequence(0);
+  std::string record;
+  initial.EncodeTo(&record);
+  ASSERT_LEVELDB_OK(writer.AddRecord(record));
+  ASSERT_LEVELDB_OK(file->Sync());
+  delete file;
+  ASSERT_LEVELDB_OK(WriteStringToFile(&fault_env_, "MANIFEST-000001\n",
                                       CurrentFileName(dbname_)));
+  options_.reuse_logs = false;
+  bool save_manifest = false;
+  ASSERT_LEVELDB_OK(versions_->Recover(&save_manifest));
+
   fault_env_.set_fault(PublishFault::kCURRENTReplaced);
   Status s = ApplyWithNewManifest();
   ASSERT_TRUE(!s.ok()) << s.ToString();
