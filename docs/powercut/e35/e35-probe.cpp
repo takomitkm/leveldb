@@ -13,7 +13,9 @@
  *   OP=sst      alias of the E34 create path: create + write PAYLOAD bytes of
  *               'E'.  Arms A/S0 (no flush) / B/S1 (FlushFileBuffers(file)).
  *   OP=append   append PAYLOAD bytes of 'R' to an EXISTING file (the
- *               MANIFEST).  Arms A/M0 (no flush) / M/M1 (three-step control:
+ *               MANIFEST).  Arms A/M0 (no flush) / M2 (production shape:
+ *               parent-dir flush + file flush, no volume root) / M/M1
+ *               (three-step control:
  *               parent-dir flush + volume-root flush + FlushFileBuffers(file);
  *               the volume-root step is not in the E36 branch's shipped
  *               Sync(); GitHub main after PR #4 still has it).
@@ -23,6 +25,9 @@
  *                 A  plain MoveFileExW(REPLACE_EXISTING), no later flush
  *                 B  plain rename, then FlushFileBuffers(CURRENT)
  *                 W  MoveFileExW(REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)
+ *                 C3 same as W (shipped write-through alone)
+ *                 C4 production shape: W + reopen target GENERIC_WRITE
+ *                    with production sharing flags + FlushFileBuffers(target)
  *
  * Recovery mode additionally reports a content signature (FNV-1a over the
  * file, size, hex tail) so the classifier can tell "old content", "new
@@ -432,7 +437,7 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
     snprintf(buf, sizeof buf, "\"status\":\"no-flush\",\"ok\":true");
     return buf;
   }
-  if (arm == "B" || arm == "S1" || arm == "C2") {
+  if (arm == "B" || arm == "S1" || arm == "C2" || arm == "C4") {
     BOOL ok = FlushFileBuffers(file_handle);
     err = ok ? 0 : GetLastError();
     snprintf(buf, sizeof buf, "\"status\":\"win32-file\",\"ok\":%s,\"err\":%lu",
@@ -505,6 +510,33 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
     CloseHandle(r);
     snprintf(buf, sizeof buf, "\"status\":\"win32-root\",\"ok\":%s,\"err\":%lu",
              ok ? "true" : "false", err);
+    return buf;
+  }
+  if (arm == "M2") {
+    /* E37 MANIFEST production shape: parent-dir flush + file flush, with
+     * NO volume-root flush.  Mirrors the production SyncDirIfManifest()
+     * (parent-dir flush) + FlushFileBuffers(handle_.get()) sequence on this
+     * branch. */
+    char steps[128];
+    int n = 0;
+    DWORD derr = 0;
+    bool dok = false, fok = false;
+    HANDLE d = OpenDirectory(dir);
+    if (d == INVALID_HANDLE_VALUE) {
+      derr = GetLastError();
+    } else {
+      dok = FlushFileBuffers(d) != 0;
+      derr = dok ? 0 : GetLastError();
+      CloseHandle(d);
+    }
+    n += snprintf(steps + n, sizeof steps - (size_t)n,
+                  "\"dir_ok\":%s,\"dir_err\":%lu,",
+                  dok ? "true" : "false", derr);
+    fok = FlushFileBuffers(file_handle) != 0;
+    err = fok ? 0 : GetLastError();
+    snprintf(buf, sizeof buf,
+             "%s\"status\":\"win32-manifest-production\",\"ok\":%s,\"err\":%lu",
+             steps, (dok && fok) ? "true" : "false", err);
     return buf;
   }
   if (arm == "M" || arm == "M1") {
@@ -1001,7 +1033,9 @@ int main() {
            op_status == "ok" ? "temp-write-failed" : op_status.c_str(), op_err);
     } else {
       DWORD flags = MOVEFILE_REPLACE_EXISTING;
-      if (arm == "W" || arm == "C3") flags |= MOVEFILE_WRITE_THROUGH;
+      if (arm == "W" || arm == "C3" || arm == "C4") {
+        flags |= MOVEFILE_WRITE_THROUGH;
+      }
       BOOL rok = MoveFileExW(wtmp.c_str(), wpath.c_str(), flags);
       if (!rok) {
         op_err = GetLastError();
@@ -1019,6 +1053,15 @@ int main() {
           th = CreateFileW(wpath.c_str(), GENERIC_READ | GENERIC_WRITE,
                            FILE_SHARE_READ, nullptr, OPEN_EXISTING,
                            FILE_ATTRIBUTE_NORMAL, nullptr);
+        } else if (arm == "C4") {
+          /* Exact production shape: write-through rename followed by the
+           * GENERIC_WRITE reopen and file flush used by RenameFile(). */
+          th = CreateFileW(wpath.c_str(), GENERIC_WRITE,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE |
+                               FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING,
+                           FILE_ATTRIBUTE_NORMAL | FILE_FLAG_BACKUP_SEMANTICS,
+                           nullptr);
         }
         Emit("flush_start", "\"arm\":\"%s\"", arm.c_str());
         std::string st = CandidateFlush(
