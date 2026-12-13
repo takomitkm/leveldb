@@ -642,11 +642,15 @@ with a file-level flush. The MANIFEST arm that published 30/30 in E36 was M1,
 a *superset* control (parent-dir + volume-root + file flush); E36 did not
 isolate MANIFEST append + file-only flush. E34 B (create + target-file flush)
 and E36 S1 together support the hypothesis that file-level flush is sufficient
-for the tested new-file/file-content cases, but the MANIFEST production shape
-remains a separate E37/C4 follow-up. The production `Sync()` therefore performs a
+for the tested new-file/file-content cases; the MANIFEST production shape was
+measured separately in E37, which ran the shipped `Sync()` and `SetCurrentFile()`
+themselves inside the crash guest (see
+[docs/powercut/E37-RESULTS.md](docs/powercut/E37-RESULTS.md)). The production
+`Sync()` therefore performs a
 parent-directory flush only and no volume-root flush (a non-elevated user
 cannot reliably open the volume root with `GENERIC_WRITE`, and propagating that
-error broke every MANIFEST Sync). The mechanism statement still holds — the
+error broke every MANIFEST Sync; the non-elevated check is in the E37 report).
+The mechanism statement still holds — the
 flush is real, the metadata writeback is missing — but the durability outcome
 is crash-consistency through journal replay, not a metadata-on-platter
 guarantee. Measurements and the consistency table:

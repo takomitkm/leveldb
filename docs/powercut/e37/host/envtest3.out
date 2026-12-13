@@ -1,0 +1,103 @@
+==== 2026/12/13 周日  9:25:10.09 computer=WIN11-HV1 user=YiZhidi ==== 
+
+用户信息
+----------------
+
+用户名            SID                                           
+================= ==============================================
+win11-hv1\yizhidi S-1-5-21-3567303470-1614347750-3208076449-1004
+Mandatory Label\Medium Mandatory Level 标签   S-1-16-8192                                
+别名     Administrators
+注释     管理员对计算机/域有不受限制的完全访问权
+
+成员
+
+-------------------------------------------------------------------------------
+Administrator
+SuRongbin
+命令成功完成。
+
+==== rootopen probe (open only, no flush) ==== 
+C:\ -> OPEN FAILED GetLastError=5
+D:\ -> OPEN ok
+TokenIsElevated=0 queried=1 AdministratorsMember=0 IntegrityLabel=S-1-16-8192
+==== GREEN current env_windows.cc (bd940b5), TEST_TMPDIR on C: ==== 
+Note: Google Test filter = EnvWindowsTest.ManifestSync*
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from EnvWindowsTest
+[ RUN      ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite
+ManifestSyncDoesNotRequireVolumeRootWrite: non-elevated token; volume root is NOT openable with GENERIC_WRITE
+[       OK ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite (6 ms)
+[ RUN      ] EnvWindowsTest.ManifestSyncFlushesDirectory
+[       OK ] EnvWindowsTest.ManifestSyncFlushesDirectory (15 ms)
+[----------] 2 tests from EnvWindowsTest (1392 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (1478 ms total)
+[  PASSED  ] 2 tests.
+EXIT=0 
+==== RED pre-fix env_windows.cc (41d8199), TEST_TMPDIR on C: ==== 
+Note: Google Test filter = EnvWindowsTest.ManifestSync*
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from EnvWindowsTest
+[ RUN      ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite
+ManifestSyncDoesNotRequireVolumeRootWrite: non-elevated token; volume root is NOT openable with GENERIC_WRITE
+D:\yzd\e37-src-prefix2\util\env_windows_test.cc:395: Failure
+Value of: f->Sync()
+Expected: is o k
+  Actual: 8-byte object <E0-FD 40-B3 3C-02 00-00> (of type leveldb::Status)
+
+[  FAILED  ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite (970 ms)
+[ RUN      ] EnvWindowsTest.ManifestSyncFlushesDirectory
+D:\yzd\e37-src-prefix2\util\env_windows_test.cc:413: Failure
+Value of: f->Sync()
+Expected: is o k
+  Actual: 8-byte object <10-05 41-B3 3C-02 00-00> (of type leveldb::Status)
+
+[  FAILED  ] EnvWindowsTest.ManifestSyncFlushesDirectory (3 ms)
+[----------] 2 tests from EnvWindowsTest (973 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (973 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 2 tests, listed below:
+[  FAILED  ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite
+[  FAILED  ] EnvWindowsTest.ManifestSyncFlushesDirectory
+
+ 2 FAILED TESTS
+EXIT=1 
+==== pre-fix env_windows.cc (41d8199), TEST_TMPDIR on D: ==== 
+Note: Google Test filter = EnvWindowsTest.ManifestSync*
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from EnvWindowsTest
+[ RUN      ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite
+ManifestSyncDoesNotRequireVolumeRootWrite: non-elevated token; volume root IS openable with GENERIC_WRITE
+[       OK ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite (29813 ms)
+[ RUN      ] EnvWindowsTest.ManifestSyncFlushesDirectory
+[       OK ] EnvWindowsTest.ManifestSyncFlushesDirectory (4936 ms)
+[----------] 2 tests from EnvWindowsTest (34750 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (34750 ms total)
+[  PASSED  ] 2 tests.
+EXIT=0 
+==== current env_windows.cc (bd940b5), TEST_TMPDIR on D: ==== 
+Note: Google Test filter = EnvWindowsTest.ManifestSync*
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from EnvWindowsTest
+[ RUN      ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite
+ManifestSyncDoesNotRequireVolumeRootWrite: non-elevated token; volume root IS openable with GENERIC_WRITE
+[       OK ] EnvWindowsTest.ManifestSyncDoesNotRequireVolumeRootWrite (31 ms)
+[ RUN      ] EnvWindowsTest.ManifestSyncFlushesDirectory
+[       OK ] EnvWindowsTest.ManifestSyncFlushesDirectory (200 ms)
+[----------] 2 tests from EnvWindowsTest (232 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (232 ms total)
+[  PASSED  ] 2 tests.
+EXIT=0 
+ALLDONE 

@@ -1,0 +1,7 @@
+==== E37 arm=M2 op=append name=MANIFEST-000002 delay=0ms trial=52 port=4640 iso=pe-e37b.iso 09:52:40.545141100 ====
+vm-pid=14008
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,M2,52,1344160065626590070000000000000000000", "detected_mono_ns": 172546272262200, "kill_req_mono_ns": 172546272268200, "kill_done_mono_ns": 172546284185900, "kill_mechanism": "terminateprocess"}
+replay: total=36 selected=36 cut=LAST
+applied 118784 bytes -> e37/M2-MANIFEST-000002-d0-52/vm-prerecover.img size=4294967296
+==== DONE 10:00:59.338848700 ====

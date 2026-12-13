@@ -1,0 +1,7 @@
+==== E37 arm=C4 op=publish name=CURRENT delay=0ms trial=14 port=4640 09:21:18.704719100 ====
+vm-pid=5520
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,C4,14,1344159877175823690000000000000000000", "detected_mono_ns": 170661756630000, "kill_req_mono_ns": 170661756637400, "kill_done_mono_ns": 170661767289500, "kill_mechanism": "terminateprocess"}
+replay: total=46 selected=46 cut=LAST
+applied 143360 bytes -> e37/C4-CURRENT-d0-14/vm-prerecover.img size=4294967296
+==== DONE 09:32:13.151932600 ====

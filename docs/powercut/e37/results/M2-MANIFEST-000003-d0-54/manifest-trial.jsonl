@@ -1,0 +1,8 @@
+{"ev":"note","t":134416011896435374,"tid":1100,"pid":1096,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134416011896451462,"tid":1100,"pid":1096,"arm":"M2","op":"sst","name":"MANIFEST-000003","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134416011896473616,"tid":1100,"pid":1096,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134416011896478361,"tid":1100,"pid":1096,"op":"create"}
+{"ev":"presync_dir","t":134416011897474967,"tid":1100,"pid":1096,"arm":"M2","dir_ok":true,"dir_err":0}
+{"ev":"op_end","t":134416011897574025,"tid":1100,"pid":1096,"op":"create","status":"ok","file_record":281474976710696,"final_name":"MANIFEST-000003"}
+{"ev":"flush_start","t":134416011897574321,"tid":1100,"pid":1096,"arm":"M2"}
+{"ev":"flush_end","t":134416011898594834,"tid":1100,"pid":1096,"arm":"M2","dir_ok":true,"dir_err":0,"status":"win32-manifest-production","ok":true,"err":0}

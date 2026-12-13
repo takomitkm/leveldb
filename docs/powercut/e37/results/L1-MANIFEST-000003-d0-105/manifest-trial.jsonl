@@ -1,0 +1,7 @@
+{"ev":"note","t":134416260477209472,"tid":1080,"pid":1076,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134416260477225253,"tid":1080,"pid":1076,"arm":"L1","op":"lsync","name":"MANIFEST-000003","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134416260477243365,"tid":1080,"pid":1076,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134416260477398167,"tid":1080,"pid":1076,"op":"lsync","target":"MANIFEST-000003","payload":4096,"existed":false,"old_size":0}
+{"ev":"op_end","t":134416260477662753,"tid":1080,"pid":1076,"op":"lsync","status":"ok","final_name":"MANIFEST-000003"}
+{"ev":"flush_start","t":134416260477663487,"tid":1080,"pid":1076,"arm":"L1","op":"lsync"}
+{"ev":"flush_end","t":134416260478489396,"tid":1080,"pid":1076,"arm":"L1","op":"lsync","status":"leveldb-Sync","ok":true,"text":"OK"}

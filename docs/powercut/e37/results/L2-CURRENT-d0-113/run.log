@@ -1,0 +1,7 @@
+==== E37 arm=L2 op=lpub name=CURRENT delay=0ms trial=113 port=4640 iso=pe-e37d.iso 17:39:14.426523500 ====
+vm-pid=16532
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,L2,113,134416285741336367000000000000000000", "detected_mono_ns": 200462609288000, "kill_req_mono_ns": 200462609291100, "kill_done_mono_ns": 200462621131900, "kill_mechanism": "terminateprocess"}
+replay: total=45 selected=45 cut=LAST
+applied 139264 bytes -> e37/L2-CURRENT-d0-113/vm-prerecover.img size=4294967296
+==== DONE 17:45:30.909609600 ====

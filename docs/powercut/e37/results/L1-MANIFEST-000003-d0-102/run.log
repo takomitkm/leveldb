@@ -1,0 +1,7 @@
+==== E37 arm=L1 op=lsync name=MANIFEST-000003 delay=0ms trial=102 port=4650 iso=pe-e37d.iso 16:40:00.457766000 ====
+vm-pid=17880
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,L1,102,134416249504657155000000000000000000", "detected_mono_ns": 196839403988200, "kill_req_mono_ns": 196839403997100, "kill_done_mono_ns": 196839425874300, "kill_mechanism": "terminateprocess"}
+replay: total=43 selected=43 cut=LAST
+applied 135168 bytes -> e37/L1-MANIFEST-000003-d0-102/vm-prerecover.img size=4294967296
+==== DONE 16:45:58.259552500 ====

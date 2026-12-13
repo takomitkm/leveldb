@@ -1,0 +1,7 @@
+==== E37 arm=C4 op=publish name=XURRENT delay=1000ms trial=2 07:44:26.169561300 ====
+vm-pid=20288
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 1000, "token": "E34CUT,C4,2,13441592807148291400000000000000000000", "detected_mono_ns": 164696458863900, "kill_req_mono_ns": 164697459191000, "kill_done_mono_ns": 164697472712100, "kill_mechanism": "terminateprocess"}
+replay: total=45 selected=45 cut=LAST
+applied 139264 bytes -> e37/C4-XURRENT-d1000-2/vm-prerecover.img size=4294967296
+==== DONE 07:49:47.086582500 ====

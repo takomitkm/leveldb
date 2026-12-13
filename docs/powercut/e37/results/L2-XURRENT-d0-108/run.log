@@ -1,0 +1,7 @@
+==== E37 arm=L2 op=lpub name=XURRENT delay=0ms trial=108 port=4670 iso=pe-e37d.iso 17:20:18.003421500 ====
+vm-pid=16292
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,L2,108,134416274493318186000000000000000000", "detected_mono_ns": 199339017016000, "kill_req_mono_ns": 199339017019500, "kill_done_mono_ns": 199339029737400, "kill_mechanism": "terminateprocess"}
+replay: total=44 selected=44 cut=LAST
+applied 135168 bytes -> e37/L2-XURRENT-d0-108/vm-prerecover.img size=4294967296
+==== DONE 17:26:43.689362800 ====

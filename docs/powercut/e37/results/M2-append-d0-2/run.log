@@ -1,0 +1,7 @@
+==== E37 arm=M2 op=append name=append delay=0ms trial=2 08:00:25.122533300 ====
+vm-pid=11308
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,M2,2,13441593766303565200000000000000000000", "detected_mono_ns": 165656151903100, "kill_req_mono_ns": 165656151908200, "kill_done_mono_ns": 165656165030400, "kill_mechanism": "terminateprocess"}
+replay: total=37 selected=36 cut=LAST
+applied 114688 bytes -> e37/M2-append-d0-2/vm-prerecover.img size=4294967296
+==== DONE 08:05:47.410649300 ====

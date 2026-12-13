@@ -1,0 +1,7 @@
+==== E37 arm=C4 op=publish name=CURRENT delay=1000ms trial=3 07:01:44.676602500 ====
+vm-pid=14476
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 1000, "token": "E34CUT,C4,3,13441590250510379800000000000000000000", "detected_mono_ns": 162140424195100, "kill_req_mono_ns": 162141424677100, "kill_done_mono_ns": 162141439720700, "kill_mechanism": "terminateprocess"}
+replay: total=49 selected=49 cut=LAST
+applied 151552 bytes -> e37/C4-CURRENT-d1000-3/vm-prerecover.img size=4294967296
+==== DONE 07:07:02.074213900 ====

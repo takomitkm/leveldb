@@ -1,0 +1,7 @@
+{"ev":"note","t":134415921656458572,"tid":1092,"pid":1088,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134415921656471341,"tid":1092,"pid":1088,"arm":"C4","op":"publish","name":"XURRENT","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134415921656487925,"tid":1092,"pid":1088,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134415921656493427,"tid":1092,"pid":1088,"op":"publish","content":"MANIFEST-000003"}
+{"ev":"op_end","t":134415921657343717,"tid":1092,"pid":1088,"op":"publish","status":"ok","rename_flags":9,"final_name":"XURRENT"}
+{"ev":"flush_start","t":134415921657353944,"tid":1092,"pid":1088,"arm":"C4"}
+{"ev":"flush_end","t":134415921657582019,"tid":1092,"pid":1088,"arm":"C4","status":"win32-file","ok":true,"err":0}

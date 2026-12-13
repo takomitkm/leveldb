@@ -1,0 +1,7 @@
+probe_src=/d/yzd/e37-probe3-src.cpp
+probe_md5=fd0bd1365330ca4d6274ce60a90afa12
+iso=pe-e37c.iso
+iso_md5=713ef1b9429204e0b4cf3ab5dd73e404
+iso_bytes=785432576
+runner=e37-run4.sh
+started=2026-12-13 10:08:59

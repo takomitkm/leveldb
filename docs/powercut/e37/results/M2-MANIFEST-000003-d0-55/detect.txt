@@ -1,0 +1,1 @@
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,M2,55,1344160163124463200000000000000000000", "detected_mono_ns": 173520370064300, "kill_req_mono_ns": 173520370067900, "kill_done_mono_ns": 173520382216400, "kill_mechanism": "terminateprocess"}

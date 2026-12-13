@@ -1,0 +1,7 @@
+{"ev":"note","t":134416262425025110,"tid":1104,"pid":1100,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134416262425038993,"tid":1104,"pid":1100,"arm":"L2","op":"lpub","name":"XURRENT","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134416262425058632,"tid":1104,"pid":1100,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134416262425190390,"tid":1104,"pid":1100,"op":"lpub","content":"MANIFEST-000003","target":"XURRENT","existed":false,"old_size":0}
+{"ev":"op_end","t":134416262505367486,"tid":1104,"pid":1100,"op":"lpub","status":"ok","text":"OK"}
+{"ev":"flush_start","t":134416262505368115,"tid":1104,"pid":1100,"arm":"L2","op":"lpub"}
+{"ev":"flush_end","t":134416262505368405,"tid":1104,"pid":1100,"arm":"L2","op":"lpub","status":"leveldb-publish","ok":true,"final_name":"XURRENT"}

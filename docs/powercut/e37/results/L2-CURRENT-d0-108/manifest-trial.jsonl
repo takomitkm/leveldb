@@ -1,0 +1,7 @@
+{"ev":"note","t":134416271632264818,"tid":1104,"pid":1100,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134416271632279828,"tid":1104,"pid":1100,"arm":"L2","op":"lpub","name":"CURRENT","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134416271632308700,"tid":1104,"pid":1100,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134416271632455062,"tid":1104,"pid":1100,"op":"lpub","content":"MANIFEST-000003","target":"CURRENT","existed":true,"old_size":16}
+{"ev":"op_end","t":134416271633888714,"tid":1104,"pid":1100,"op":"lpub","status":"ok","text":"OK"}
+{"ev":"flush_start","t":134416271633889253,"tid":1104,"pid":1100,"arm":"L2","op":"lpub"}
+{"ev":"flush_end","t":134416271633889558,"tid":1104,"pid":1100,"arm":"L2","op":"lpub","status":"leveldb-publish","ok":true,"final_name":"CURRENT"}

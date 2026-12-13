@@ -1,0 +1,5 @@
+{"ev":"note","t":134415937662510583,"tid":1088,"pid":1084,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134415937662524853,"tid":1088,"pid":1084,"arm":"M2","op":"append","name":"append","dir":"C:\\e35\\db","payload":4096}
+{"ev":"dir_info","t":134415937662545542,"tid":1088,"pid":1084,"dir_record":281474976710693,"vol_serial":1917273911}
+{"ev":"op_start","t":134415937662551947,"tid":1088,"pid":1084,"op":"append"}
+{"ev":"op_end","t":134415937662558965,"tid":1088,"pid":1084,"op":"append","status":"append-open-failed","err":2}

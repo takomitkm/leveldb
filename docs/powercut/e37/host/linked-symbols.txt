@@ -1,0 +1,7 @@
+SetCurrentFile symbols: 1
+WriteStringToFileSync symbols: 1
+WindowsWritableFile symbols: 18
+SyncDirIfManifest symbols: 1
+WindowsEnv symbols: 141
+0000000140010040 T leveldb::SetCurrentFile(leveldb::Env*, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&, unsigned long long)
+0000000140024059 T leveldb::WriteStringToFileSync(leveldb::Env*, leveldb::Slice const&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > const&)

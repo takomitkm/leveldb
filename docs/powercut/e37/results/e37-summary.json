@@ -1,0 +1,310 @@
+{
+ "invalid": {
+  "L1-MANIFEST-000002-d0-99": "trial ran in C:\\e34\\large, not C:\\e35\\db; dir_record=281474976710722, baseline directory is 281474976710693; target MANIFEST-000002 before the op: existed=None size=None, want 25-byte seed",
+  "M2-append-d0-1": "op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)",
+  "M2-append-d0-2": "op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)",
+  "M2-append-d0-3": "op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)"
+ },
+ "note": "P2z = size durable, newly written bytes all zero; P2 = neither old nor new state; P3 = the published name is absent; PX = invalid trial (not counted); P1_wilson_95 = Wilson score interval on the P1 rate over valid trials",
+ "per_group": {
+  "C4 CURRENT d0 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 16,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.1707,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.8064,
+    1.0
+   ],
+   "trials": 16,
+   "valid_trials": 16
+  },
+  "C4 CURRENT d100 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "C4 CURRENT d1000 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "C4 XURRENT d0 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "C4 XURRENT d100 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "C4 XURRENT d1000 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "L1 MANIFEST-000002 d0 [probe r3]": {
+   "classes": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 1
+   },
+   "exact_upper_95_on_unobserved_outcome": null,
+   "invalid_trials": 1,
+   "p1_rate": null,
+   "p1_wilson_95": null,
+   "trials": 1,
+   "valid_trials": 0
+  },
+  "L1 MANIFEST-000002 d0 [probe r4]": {
+   "classes": {
+    "P0": 0,
+    "P1": 31,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.0921,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.8897,
+    1.0
+   ],
+   "trials": 31,
+   "valid_trials": 31
+  },
+  "L1 MANIFEST-000003 d0 [probe r4]": {
+   "classes": {
+    "P0": 0,
+    "P1": 10,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.2589,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.7225,
+    1.0
+   ],
+   "trials": 10,
+   "valid_trials": 10
+  },
+  "L2 CURRENT d0 [probe r4]": {
+   "classes": {
+    "P0": 0,
+    "P1": 31,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.0921,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.8897,
+    1.0
+   ],
+   "trials": 31,
+   "valid_trials": 31
+  },
+  "L2 XURRENT d0 [probe r4]": {
+   "classes": {
+    "P0": 0,
+    "P1": 10,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.2589,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.7225,
+    1.0
+   ],
+   "trials": 10,
+   "valid_trials": 10
+  },
+  "M2 MANIFEST-000002 d0 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 3,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.6316,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.4385,
+    1.0
+   ],
+   "trials": 3,
+   "valid_trials": 3
+  },
+  "M2 MANIFEST-000002 d0 [probe r2]": {
+   "classes": {
+    "P0": 0,
+    "P1": 9,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.2831,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.7009,
+    1.0
+   ],
+   "trials": 9,
+   "valid_trials": 9
+  },
+  "M2 MANIFEST-000003 d0 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 4,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.5271,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.5101,
+    1.0
+   ],
+   "trials": 4,
+   "valid_trials": 4
+  },
+  "M2 MANIFEST-000003 d0 [probe r2]": {
+   "classes": {
+    "P0": 0,
+    "P1": 7,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.3482,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.6457,
+    1.0
+   ],
+   "trials": 7,
+   "valid_trials": 7
+  },
+  "M2 append d0 [probe r1]": {
+   "classes": {
+    "P0": 0,
+    "P1": 0,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 3
+   },
+   "exact_upper_95_on_unobserved_outcome": null,
+   "invalid_trials": 3,
+   "p1_rate": null,
+   "p1_wilson_95": null,
+   "trials": 3,
+   "valid_trials": 0
+  }
+ },
+ "trials_total": 140
+}

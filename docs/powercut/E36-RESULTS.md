@@ -453,7 +453,7 @@ hazard without changing rename semantics.
   explicitly establish that guarantee; the C2 result is an observed outcome
   under the tested QEMU/NTFS crash model.
 
-## Proposed arm: E37 / C4 — the exact production shape (not yet run)
+## Proposed arm: E37 / C4 — the exact production shape (**run in E37**)
 
 E36 did **not** test the exact production sequence. C2 tested plain rename +
 target flush; the shipped code uses write-through rename + target flush. A
@@ -479,11 +479,13 @@ dedicated arm must run the real sequence rather than infer it from C2.
   Compare directly with the existing M1 superset control (dir + root + file
   flush), since E36 did not isolate MANIFEST append + file-only flush.
 
-**Status: PENDING — the power-cut rig was not run for this pass.** The result
-must not be claimed until it is actually measured. Until then, the correct
-statement is: the components are each supported under the tested model (C2
-publishes, C3 alone does not), and the combined production shape is
-*expected* to publish but has not been independently validated.
+**Status: run — see [E37-RESULTS.md](E37-RESULTS.md).** E37 executed this
+proposal on the same rig, with the C4 arm as specified above and, in addition,
+two arms that do not mirror the Win32 calls at all: the guest program links
+this repository's own Windows environment and calls `WritableFile::Sync()`
+(arm L1) and `leveldb::SetCurrentFile()` (arm L2). The E37 report also
+records which of the proposed variants were and were not run, the invalid
+trials, and the limits of the crash model.
 
 ## What became stronger
 
@@ -503,7 +505,9 @@ publishes, C3 alone does not), and the combined production shape is
 
 **Bottom line:** the experiments support target-file flushing as an effective
 publication mechanism under the tested model, but the Windows API guarantee for
-namespace durability remains unconfirmed pending Microsoft's response.
+namespace durability remains unconfirmed pending Microsoft's response. (E37
+measured the shipped combination itself; it does not change that the
+*documented* API guarantee is still unanswered.)
 
 ## What remains unresolved
 
@@ -524,4 +528,6 @@ namespace durability remains unconfirmed pending Microsoft's response.
   the file's metadata records and the absence of any non-resident data record;
   deciding the role of that one op needs the redo payloads decoded.
 * Whether the exact PR #4 sequence (write-through rename **plus** target
-  flush) survives this rig; no E36 arm tested that combination.
+  flush) survives this rig; no E36 arm tested that combination. **Answered in
+  E37** ([E37-RESULTS.md](E37-RESULTS.md)): the C4 arm ran it, and the linked
+  arms ran the shipped `RenameFile` and `Sync()` themselves.

@@ -13,8 +13,12 @@
  *   OP=sst      alias of the E34 create path: create + write PAYLOAD bytes of
  *               'E'.  Arms A/S0 (no flush) / B/S1 (FlushFileBuffers(file)).
  *   OP=append   append PAYLOAD bytes of 'R' to an EXISTING file (the
- *               MANIFEST).  Arms A/M0 (no flush) / M2 (production shape:
- *               parent-dir flush + file flush, no volume root) / M/M1
+ *               MANIFEST).  Arms A/M0 (no flush) / M2 (production shape of
+ *               this branch's MANIFEST Sync(), call for call: the parent
+ *               directory flushed with the GENERIC_WRITE handle of
+ *               SyncDirIfManifest(), then the data write, then the file
+ *               flush; no volume root.  OP=sst with arm M2 is the same
+ *               sequence for a brand-new file.) / M/M1
  *               (three-step control:
  *               parent-dir flush + volume-root flush + FlushFileBuffers(file);
  *               the volume-root step is not in the E36 branch's shipped
@@ -28,6 +32,17 @@
  *                 C3 same as W (shipped write-through alone)
  *                 C4 production shape: W + reopen target GENERIC_WRITE
  *                    with production sharing flags + FlushFileBuffers(target)
+ *
+ * E37 linked build (g++ -DE37_LINK_LEVELDB e35-probe.cpp libleveldb.a):
+ *   OP=lsync   arm L1.  The production MANIFEST Sync() done by this
+ *              repository's own Windows env: NAME=2 appends to the existing
+ *              MANIFEST-000002 (NewAppendableFile), NAME=3 creates
+ *              MANIFEST-000003 (NewWritableFile); then Append, Sync, Close.
+ *   OP=lpub    arm L2.  The production CURRENT publication: NAME=CURRENT
+ *              calls leveldb::SetCurrentFile() itself; another NAME makes
+ *              the same two calls publish a brand-new name.
+ *   These two ops mirror nothing; the arms above (C4, M2) are hand-mirrored
+ *   and are kept for comparison with E35/E36.
  *
  * Recovery mode additionally reports a content signature (FNV-1a over the
  * file, size, hex tail) so the classifier can tell "old content", "new
@@ -69,6 +84,21 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+
+#ifdef E37_LINK_LEVELDB
+/* E37 linked build only (see the E37 ops below): the guest program calls this
+ * repository's own Windows env instead of mirroring its Win32 calls.  The CI
+ * and rehearsal builds leave E37_LINK_LEVELDB undefined and get the plain
+ * probe. */
+#include "db/filename.h"
+#include "leveldb/env.h"
+
+namespace leveldb {
+// Defined in db/filename.cc; SetCurrentFile() uses it, no header exports it.
+Status WriteStringToFileSync(Env* env, const Slice& data,
+                             const std::string& fname);
+}  // namespace leveldb
+#endif
 
 #pragma comment(lib, "ws2_32.lib")
 
@@ -371,6 +401,39 @@ HANDLE OpenDirectory(const std::wstring& path) {
                      nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr);
 }
 
+/* Arm M2 mirrors the production MANIFEST Sync() of util/env_windows.cc call
+ * for call, so it must not reuse OpenDirectory() above: production's
+ * SyncDirIfManifest() opens the parent directory with GENERIC_WRITE (and
+ * share-all, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS), not with
+ * GENERIC_READ | FILE_APPEND_DATA.  Production order is
+ *   SyncDirIfManifest() -> FlushBuffer() -> FlushFileBuffers(file),
+ * i.e. the directory is flushed BEFORE the buffered record is written.  The
+ * M2 arm therefore flushes the directory here (before the data write) and
+ * CandidateFlush() then only flushes the file.  There is no volume-root
+ * flush anywhere in the arm. */
+static bool g_m2_dir_ok = false;
+static DWORD g_m2_dir_err = 0;
+
+static void PreSyncForM2(const std::string& arm, const std::wstring& dir) {
+  g_m2_dir_ok = false;
+  g_m2_dir_err = 0;
+  if (arm != "M2") return;
+  HANDLE d = CreateFileW(dir.c_str(), GENERIC_WRITE,
+                         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                         nullptr, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS,
+                         nullptr);
+  if (d == INVALID_HANDLE_VALUE) {
+    g_m2_dir_err = GetLastError();
+  } else {
+    g_m2_dir_ok = FlushFileBuffers(d) != 0;
+    g_m2_dir_err = g_m2_dir_ok ? 0 : GetLastError();
+    CloseHandle(d);
+  }
+  Emit("presync_dir",
+       "\"arm\":\"M2\",\"dir_ok\":%s,\"dir_err\":%lu",
+       g_m2_dir_ok ? "true" : "false", g_m2_dir_err);
+}
+
 /* The $I30:$INDEX_ALLOCATION stream.  E33.1 found that this needs
  * FILE_FLAG_BACKUP_SEMANTICS; without it the open fails with
  * ERROR_ACCESS_DENIED. */
@@ -513,30 +576,18 @@ std::string CandidateFlush(const std::string& arm, const std::wstring& dir,
     return buf;
   }
   if (arm == "M2") {
-    /* E37 MANIFEST production shape: parent-dir flush + file flush, with
-     * NO volume-root flush.  Mirrors the production SyncDirIfManifest()
-     * (parent-dir flush) + FlushFileBuffers(handle_.get()) sequence on this
-     * branch. */
-    char steps[128];
-    int n = 0;
-    DWORD derr = 0;
-    bool dok = false, fok = false;
-    HANDLE d = OpenDirectory(dir);
-    if (d == INVALID_HANDLE_VALUE) {
-      derr = GetLastError();
-    } else {
-      dok = FlushFileBuffers(d) != 0;
-      derr = dok ? 0 : GetLastError();
-      CloseHandle(d);
-    }
-    n += snprintf(steps + n, sizeof steps - (size_t)n,
-                  "\"dir_ok\":%s,\"dir_err\":%lu,",
-                  dok ? "true" : "false", derr);
-    fok = FlushFileBuffers(file_handle) != 0;
+    /* E37 MANIFEST production shape, second half of Sync(): the parent
+     * directory was flushed by PreSyncForM2() before the data was written
+     * (production order), so only the file flush is left.  NO volume-root
+     * flush.  Mirrors util/env_windows.cc SyncDirIfManifest() +
+     * FlushBuffer() + FlushFileBuffers(handle_) on this branch. */
+    BOOL fok = FlushFileBuffers(file_handle);
     err = fok ? 0 : GetLastError();
     snprintf(buf, sizeof buf,
-             "%s\"status\":\"win32-manifest-production\",\"ok\":%s,\"err\":%lu",
-             steps, (dok && fok) ? "true" : "false", err);
+             "\"dir_ok\":%s,\"dir_err\":%lu,"
+             "\"status\":\"win32-manifest-production\",\"ok\":%s,\"err\":%lu",
+             g_m2_dir_ok ? "true" : "false", g_m2_dir_err,
+             (g_m2_dir_ok && fok) ? "true" : "false", err);
     return buf;
   }
   if (arm == "M" || arm == "M1") {
@@ -654,7 +705,7 @@ int main() {
   /* Defaults keep the SMBIOS serial string short (see the name derivation
    * below): the E35 ops always live in /e35/db. */
   if (rel.empty() && (op == "sst" || op == "append" || op == "publish" ||
-                      op == "prep")) {
+                      op == "prep" || op == "lsync" || op == "lpub")) {
     rel = "e35/db";
   }
   if (op == "prep" && name.empty()) name = "prep";
@@ -710,6 +761,17 @@ int main() {
       name = "e34_" + arm + "_" + op + "_" + trial + ".bin";
     }
   }
+#ifdef E37_LINK_LEVELDB
+  /* OP=lsync takes a one-character target code so the SMBIOS serial string
+   * stays short: "2" = append to the existing MANIFEST-000002, "3" = create
+   * MANIFEST-000003.  Everything downstream (paths, recovery, the manifest
+   * volume) uses the full name. */
+  std::string lsync_code;
+  if (op == "lsync") {
+    lsync_code = name;
+    name = (lsync_code == "3") ? "MANIFEST-000003" : "MANIFEST-000002";
+  }
+#endif
   if (vol.empty()) {
     vol = std::string(1, dv ? dv : 'D') + ":";
   }
@@ -947,15 +1009,25 @@ int main() {
 
   if (op == "create" || op == "sst") {
     Emit("op_start", "\"op\":\"create\"");
-    HANDLE h = CreateFileW(wpath.c_str(), GENERIC_READ | GENERIC_WRITE,
-                           FILE_SHARE_READ, nullptr, CREATE_ALWAYS,
-                           FILE_ATTRIBUTE_NORMAL, nullptr);
+    HANDLE h = INVALID_HANDLE_VALUE;
+    if (arm == "M2") {
+      /* Production NewWritableFile(): GENERIC_WRITE, exclusive, CREATE_ALWAYS. */
+      h = CreateFileW(wpath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS,
+                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    } else {
+      h = CreateFileW(wpath.c_str(), GENERIC_READ | GENERIC_WRITE,
+                      FILE_SHARE_READ, nullptr, CREATE_ALWAYS,
+                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    }
     if (h == INVALID_HANDLE_VALUE) {
       op_err = GetLastError();
       op_status = "create-failed";
       Emit("op_end", "\"op\":\"create\",\"status\":\"%s\",\"err\":%lu",
            op_status.c_str(), op_err);
     } else {
+      /* M2 follows the production Sync() order: the parent-directory flush
+       * comes before the data write (which stands in for FlushBuffer()). */
+      PreSyncForM2(arm, wdir);
       std::string blob(payload, 'E');
       if (payload) WriteAll(h, blob.data(), payload);
       /* Do NOT flush the file here: arm A is the no-candidate-flush control
@@ -974,15 +1046,26 @@ int main() {
      * durable on the baseline image, so only the appended record is under
      * test. */
     Emit("op_start", "\"op\":\"append\"");
-    HANDLE h = CreateFileW(wpath.c_str(), GENERIC_READ | FILE_APPEND_DATA,
-                           FILE_SHARE_READ, nullptr, OPEN_EXISTING,
-                           FILE_ATTRIBUTE_NORMAL, nullptr);
+    HANDLE h = INVALID_HANDLE_VALUE;
+    if (arm == "M2") {
+      /* Production NewAppendableFile(): FILE_APPEND_DATA, exclusive,
+       * OPEN_ALWAYS. */
+      h = CreateFileW(wpath.c_str(), FILE_APPEND_DATA, 0, nullptr, OPEN_ALWAYS,
+                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    } else {
+      h = CreateFileW(wpath.c_str(), GENERIC_READ | FILE_APPEND_DATA,
+                      FILE_SHARE_READ, nullptr, OPEN_EXISTING,
+                      FILE_ATTRIBUTE_NORMAL, nullptr);
+    }
     if (h == INVALID_HANDLE_VALUE) {
       op_err = GetLastError();
       op_status = "append-open-failed";
       Emit("op_end", "\"op\":\"append\",\"status\":\"%s\",\"err\":%lu",
            op_status.c_str(), op_err);
     } else {
+      /* M2 follows the production Sync() order: the parent-directory flush
+       * comes before the data write (which stands in for FlushBuffer()). */
+      PreSyncForM2(arm, wdir);
       LARGE_INTEGER li;
       unsigned long long old_size = 0;
       if (GetFileSizeEx(h, &li)) old_size = (unsigned long long)li.QuadPart;
@@ -1112,6 +1195,108 @@ int main() {
       Emit("flush_end", "\"arm\":\"%s\",%s", arm.c_str(), st.c_str());
     }
     if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
+#ifdef E37_LINK_LEVELDB
+  } else if (op == "lsync") {
+    /* E37 linked arm L1: the production MANIFEST Sync(), performed by this
+     * repository's own Windows env (util/env_windows.cc).  Nothing is
+     * mirrored here - NewWritableFile / NewAppendableFile, Append, Sync and
+     * Close are LevelDB's calls, in LevelDB's order.  Sync() is the step
+     * under test; its Status is the flush result. */
+    leveldb::Env* env = leveldb::Env::Default();
+    const std::string npath = dir + "/" + name;
+    const bool is_new = lsync_code == "3";
+    /* Baseline facts for the classifier: the append target must be the
+     * 25-byte seed MANIFEST-000002, the new-file target must not exist. */
+    unsigned long long old_size = 0;
+    BOOL existed = FALSE;
+    {
+      HANDLE h = CreateFileW(wpath.c_str(), FILE_READ_ATTRIBUTES,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                             nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+      if (h != INVALID_HANDLE_VALUE) {
+        LARGE_INTEGER li;
+        existed = TRUE;
+        if (GetFileSizeEx(h, &li)) old_size = (unsigned long long)li.QuadPart;
+        CloseHandle(h);
+      }
+    }
+    Emit("op_start",
+         "\"op\":\"lsync\",\"target\":\"%s\",\"payload\":%lu,"
+         "\"existed\":%s,\"old_size\":%llu",
+         JsonEscape(name).c_str(), payload, existed ? "true" : "false", old_size);
+    leveldb::WritableFile* file = nullptr;
+    leveldb::Status s = is_new ? env->NewWritableFile(npath, &file)
+                               : env->NewAppendableFile(npath, &file);
+    if (!s.ok()) {
+      op_status = "leveldb-open-failed";
+      Emit("op_end", "\"op\":\"lsync\",\"status\":\"%s\",\"text\":\"%s\"",
+           op_status.c_str(), JsonEscape(s.ToString()).c_str());
+    } else {
+      s = file->Append(std::string(payload, is_new ? 'E' : 'R'));
+      if (!s.ok()) {
+        op_status = "leveldb-append-failed";
+        Emit("op_end", "\"op\":\"lsync\",\"status\":\"%s\",\"text\":\"%s\"",
+             op_status.c_str(), JsonEscape(s.ToString()).c_str());
+      } else {
+        Emit("op_end", "\"op\":\"lsync\",\"status\":\"ok\",\"final_name\":\"%s\"",
+             JsonEscape(final_name).c_str());
+        Emit("flush_start", "\"arm\":\"%s\",\"op\":\"lsync\"", arm.c_str());
+        s = file->Sync();
+        Emit("flush_end",
+             "\"arm\":\"%s\",\"op\":\"lsync\",\"status\":\"leveldb-Sync\","
+             "\"ok\":%s,\"text\":\"%s\"",
+             arm.c_str(), s.ok() ? "true" : "false",
+             JsonEscape(s.ToString()).c_str());
+      }
+      leveldb::Status c = file->Close();
+      if (!c.ok()) {
+        Emit("note", "\"reason\":\"Close failed\",\"text\":\"%s\"",
+             JsonEscape(c.ToString()).c_str());
+      }
+      delete file;
+    }
+  } else if (op == "lpub") {
+    /* E37 linked arm L2: the production CURRENT publication.  For CURRENT
+     * this is leveldb::SetCurrentFile() itself (write MANIFEST-000003\n to
+     * 000003.dbtmp with WriteStringToFileSync, then RenameFile to CURRENT).
+     * For another NAME it is the same two calls from SetCurrentFile's body
+     * with the brand-new target.  Nothing is mirrored. */
+    leveldb::Env* env = leveldb::Env::Default();
+    unsigned long long old_size = 0;
+    BOOL existed = FALSE;
+    {
+      HANDLE h = CreateFileW(wpath.c_str(), FILE_READ_ATTRIBUTES,
+                             FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                             nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+      if (h != INVALID_HANDLE_VALUE) {
+        LARGE_INTEGER li;
+        existed = TRUE;
+        if (GetFileSizeEx(h, &li)) old_size = (unsigned long long)li.QuadPart;
+        CloseHandle(h);
+      }
+    }
+    Emit("op_start",
+         "\"op\":\"lpub\",\"content\":\"MANIFEST-000003\",\"target\":\"%s\","
+         "\"existed\":%s,\"old_size\":%llu",
+         JsonEscape(name).c_str(), existed ? "true" : "false", old_size);
+    leveldb::Status s;
+    if (name == "CURRENT") {
+      s = leveldb::SetCurrentFile(env, dir, 3);
+    } else {
+      const std::string tmp = leveldb::TempFileName(dir, 3);
+      s = leveldb::WriteStringToFileSync(env, "MANIFEST-000003\n", tmp);
+      if (s.ok()) s = env->RenameFile(tmp, dir + "/" + name);
+    }
+    if (!s.ok()) op_status = "leveldb-publish-failed";
+    Emit("op_end", "\"op\":\"lpub\",\"status\":\"%s\",\"text\":\"%s\"",
+         (s.ok() ? "ok" : op_status.c_str()), JsonEscape(s.ToString()).c_str());
+    Emit("flush_start", "\"arm\":\"%s\",\"op\":\"lpub\"", arm.c_str());
+    Emit("flush_end",
+         "\"arm\":\"%s\",\"op\":\"lpub\",\"status\":\"leveldb-publish\","
+         "\"ok\":%s,\"final_name\":\"%s\"",
+         arm.c_str(), s.ok() ? "true" : "false",
+         JsonEscape(final_name).c_str());
+#endif
   } else {
     op_status = "unknown-op";
     Emit("op_end", "\"op\":\"%s\",\"status\":\"unknown-op\"", op.c_str());

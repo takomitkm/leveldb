@@ -1,0 +1,7 @@
+probe_src=/d/yzd/e37-probe2-src.cpp
+probe_md5=c68dc5a021328dd18e3d9a2c82a3085f
+iso=pe-e37b.iso
+iso_md5=370401e4e7117779b8d30d7193dfb2c1
+iso_bytes=783216640
+baseline_md5_doc=see E37-RESULTS.md (e35-base.img, E35 baseline)
+started=2026-12-13 09:47:18
