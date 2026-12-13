@@ -59,6 +59,7 @@ Windows environment and calls it.
 |---|---|---|
 | **L1** (`OP=lsync`) | `Env::NewAppendableFile()` (append to the existing `MANIFEST-000002`) or `Env::NewWritableFile()` (create `MANIFEST-000003`), then `Append()`, `Sync()`, `Close()` | the production MANIFEST `Sync()`, including `SyncDirIfManifest()` |
 | **L2** (`OP=lpub`) | `leveldb::SetCurrentFile(env, dir, 3)` for `CURRENT`; the same two calls (`WriteStringToFileSync` + `RenameFile`) for a brand-new name | the production CURRENT publication |
+| **L3** (`OP=lcommit`) | `NewWritableFile(MANIFEST-000003)` → `Append(4096 'E')` → `Sync()` → `Close()` → `leveldb::SetCurrentFile(env, dir, 3)`, back to back | the full production commit shape: the two steps above, run consecutively |
 | **C4** (`OP=publish`) | hand-mirrored: write `CURRENT.tmp`, flush it, `MoveFileExW(REPLACE_EXISTING\|WRITE_THROUGH)`, reopen the target `GENERIC_WRITE`, flush it | the PR #4 rename combination, for comparison with E35/E36 |
 | **M2** (`OP=append`/`OP=sst`) | hand-mirrored: parent-directory flush with a `GENERIC_WRITE` handle, then the data write, then the file flush | the production `Sync()` shape without LevelDB in the guest |
 
@@ -145,6 +146,7 @@ was not in its baseline state before the operation.
 | r2 | `pe-e37b.iso` | M2 in production order (`GENERIC_WRITE` directory handle, directory flush *before* the data write) | the M2 cross-check arm |
 | r3 | `pe-e37c.iso` | r2 + the linked arms L1/L2 | the first linked smoke trial only — **invalid**: the linked ops had no default directory and ran in `C:\e34\large`, where `NewAppendableFile` created a new file instead of appending to the seed. It was caught by reading the events, not by the classifier, which is why the classifier now checks the directory and the baseline size. |
 | r4 | `pe-e37d.iso` | r3 + the default directory for the linked ops + the baseline facts (`existed`, `old_size`) in the events | all reported L1/L2 trials |
+| r5 | `pe-e37e.iso` | r4 + the linked arm L3 (`OP=lcommit`: MANIFEST `Sync()` then `SetCurrentFile()` back to back, verified as a pair) | all reported L3 trials |
 
 The invalid trials are kept in the evidence (they are part of the record) and
 are reported as invalid, not counted.
@@ -192,12 +194,26 @@ with the wrong bytes cannot pass.
 | M2 MANIFEST-000003 d0 | r1 | 4 | 4 | 0 | 4 | 0 | 0 | 0 | 0 | 1.000 | 0.510-1.000 |
 | M2 MANIFEST-000003 d0 | r2 | 7 | 7 | 0 | 7 | 0 | 0 | 0 | 0 | 1.000 | 0.646-1.000 |
 | M2 append d0 | r1 | 3 | 0 | 0 | 0 | 0 | 0 | 0 | 3 | n/a | n/a |
+| L3 MANIFEST-000003 d0 | r5 | 31 | 31 | 0 | 31 | 0 | 0 | 0 | 0 | 1.000 | 0.890-1.000 |
 
 Invalid trials (not counted):
 * `L1-MANIFEST-000002-d0-99` - trial ran in C:\e34\large, not C:\e35\db; dir_record=281474976710722, baseline directory is 281474976710693; target MANIFEST-000002 before the op: existed=None size=None, want 25-byte seed
 * `M2-append-d0-1` - op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)
 * `M2-append-d0-2` - op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)
 * `M2-append-d0-3` - op_end status=append-open-failed err=2; no flush_end (candidate flush never ran)
+
+### Arm L3: the full commit shape, back to back
+
+Arm L3 ran the two steps E37 had measured separately as one consecutive
+sequence in the guest: `NewWritableFile(MANIFEST-000003)` ->
+`Append(4096 'E')` -> `Sync()` -> `Close()` ->
+`leveldb::SetCurrentFile(env, dir, 3)`. Recovery checks **both** files:
+the new MANIFEST must carry the full 4096-byte record *and* CURRENT must
+name `MANIFEST-000003`; only then is a trial counted P1. This closes the
+gap between the L1 and L2 measurements (each step alone) and the actual
+commit sequence.
+
+**31 trials, 31 valid: 31/31 P1** (Wilson 95% on the P1 rate: 0.890-1.000).
 
 ### One worked example per linked arm
 
@@ -324,6 +340,12 @@ here can answer.
    documentation does not state one. The experiments raise confidence in the
    shipped sequence; they do not close the documentation question.
 
+6. **Full commit shape (L3).** The two production steps run consecutively
+   also survived in every valid trial (31/31 P1); recovery verified the
+   MANIFEST content and the CURRENT target as a pair. The limitation is
+   unchanged: this is the QEMU process-kill model with Windows NTFS
+   replay, not a physical power cut or a documented API contract.
+
 ## What this pass does not show
 
 * Nothing here is evidence about a physical power cut. The rig kills the QEMU
@@ -356,6 +378,7 @@ pe-e37.iso    md5 f7b64e0947b86dfb5c39e12dadc6e684  (probe r1)
 pe-e37b.iso   md5 370401e4e7117779b8d30d7193dfb2c1  (probe r2)
 pe-e37c.iso   md5 713ef1b9429204e0b4cf3ab5dd73e404  (probe r3)
 pe-e37d.iso   md5 019c561344b22bb9c9c37d9f883acf3e  (probe r4)
+pe-e37e.iso   md5 7e6b9da8464a59f94f69c37d0db86029  (probe r5)
 ```
 
 Every trial directory carries `probe.txt` with the probe source's md5, the

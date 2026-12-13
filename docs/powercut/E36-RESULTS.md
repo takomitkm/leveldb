@@ -545,5 +545,7 @@ measured the shipped combination itself; it does not change that the
   deciding the role of that one op needs the redo payloads decoded.
 * Whether the exact PR #4 sequence (write-through rename **plus** target
   flush) survives this rig; no E36 arm tested that combination. **Answered in
-  E37** ([E37-RESULTS.md](E37-RESULTS.md)): the C4 arm ran it, and the linked
-  arms ran the shipped `RenameFile` and `Sync()` themselves.
+  E37** ([E37-RESULTS.md](E37-RESULTS.md)): the C4 arm ran it, the linked
+  arms ran the shipped `RenameFile` and `Sync()` themselves, and arm L3 ran
+  `Sync()` + `SetCurrentFile()` back to back (31/31 P1) — the complete commit
+  shape, verified as a MANIFEST-content + CURRENT-target pair.

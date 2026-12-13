@@ -113,6 +113,37 @@ L2-XURRENT-d0-106,L2 XURRENT d0 [probe r4],r4,P1,XURRENT holds new name,,leveldb
 L2-XURRENT-d0-107,L2 XURRENT d0 [probe r4],r4,P1,XURRENT holds new name,,leveldb-publish,True,2646.63,13.8,0,16.0,16,58b1c10d0e97bbc4,3
 L2-XURRENT-d0-108,L2 XURRENT d0 [probe r4],r4,P1,XURRENT holds new name,,leveldb-publish,True,29.37,12.7,0,9.9,16,58b1c10d0e97bbc4,3
 L2-XURRENT-d0-109,L2 XURRENT d0 [probe r4],r4,P1,XURRENT holds new name,,leveldb-publish,True,170.77,15.5,0,12.7,16,58b1c10d0e97bbc4,3
+L3-MANIFEST-000003-d0-199,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,27.82,8.4,0,8.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-200,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,21.81,9.2,0,8.8,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-201,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,29.13,8.3,0,10.0,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-202,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,41.11,8.9,0,9.9,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-203,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,4276.2,8.8,0,10.1,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-204,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,1701.5,10.7,0,8.4,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-205,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,39.59,8.9,0,10.3,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-206,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,56.91,8.4,0,9.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-207,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,28.62,9.3,0,9.0,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-208,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,726.72,10.0,0,8.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-209,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,83.22,8.8,0,9.5,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-210,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,23.56,8.7,0,10.4,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-211,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,38.41,8.9,0,9.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-212,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,545.71,10.7,0,9.5,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-213,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,25.09,10.0,0,10.3,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-214,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,43.19,9.1,0,10.9,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-215,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,23.59,9.1,0,10.5,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-216,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,375.68,11.6,0,9.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-217,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,30.96,11.2,0,10.2,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-218,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,22.77,9.3,0,10.1,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-219,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,38.32,9.7,0,10.1,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-220,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,993.33,10.5,0,9.5,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-221,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,111.4,9.3,0,10.2,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-222,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,33.03,9.2,0,10.2,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-223,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,23.2,8.6,0,9.8,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-224,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,1008.69,10.7,0,9.0,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-225,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,41.77,8.9,0,10.7,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-226,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,23.11,9.5,0,9.6,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-227,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,24.13,9.1,0,9.5,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-228,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,27.57,10.5,0,9.0,4096,c0add2a5a72c7325,3
+L3-MANIFEST-000003-d0-229,L3 MANIFEST-000003 d0 [probe r5],r5,P1,new MANIFEST and CURRENT both intact,,leveldb-commit,True,47.63,9.6,0,9.1,4096,c0add2a5a72c7325,3
 M2-MANIFEST-000002-d0-10,M2 MANIFEST-000002 d0 [probe r1],r1,P1,append durable,,win32-manifest-production,True,31.51,11.6,0,15.6,4121,97b2e3146bd0a2b5,2
 M2-MANIFEST-000002-d0-11,M2 MANIFEST-000002 d0 [probe r1],r1,P1,append durable,,win32-manifest-production,True,43.78,14.3,0,12.4,4121,97b2e3146bd0a2b5,2
 M2-MANIFEST-000002-d0-12,M2 MANIFEST-000002 d0 [probe r1],r1,P1,append durable,,win32-manifest-production,True,405.92,20.8,0,14.6,4121,97b2e3146bd0a2b5,2

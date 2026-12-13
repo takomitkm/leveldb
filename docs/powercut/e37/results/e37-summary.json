@@ -213,6 +213,25 @@
    "trials": 10,
    "valid_trials": 10
   },
+  "L3 MANIFEST-000003 d0 [probe r5]": {
+   "classes": {
+    "P0": 0,
+    "P1": 31,
+    "P2": 0,
+    "P2z": 0,
+    "P3": 0,
+    "PX": 0
+   },
+   "exact_upper_95_on_unobserved_outcome": 0.0921,
+   "invalid_trials": 0,
+   "p1_rate": 1.0,
+   "p1_wilson_95": [
+    0.8897,
+    1.0
+   ],
+   "trials": 31,
+   "valid_trials": 31
+  },
   "M2 MANIFEST-000002 d0 [probe r1]": {
    "classes": {
     "P0": 0,
@@ -306,5 +325,5 @@
    "valid_trials": 0
   }
  },
- "trials_total": 140
+ "trials_total": 171
 }

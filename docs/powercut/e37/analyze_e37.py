@@ -39,6 +39,7 @@ FLUSH_STATUS = {
     # linked arms (probe r3): the Status of LevelDB's own Sync() / publication
     "lsync": "leveldb-Sync",
     "lpub": "leveldb-publish",
+    "lcommit": "leveldb-commit",
 }
 
 
@@ -85,7 +86,7 @@ def one(events, ev):
 
 def parse_tag(tag):
     """C4-CURRENT-d0-12 -> (arm, target, delay, trial); None if not a tag."""
-    m = re.match(r"^(C4|M2|L1|L2)-(.+)-d(\d+)-(\d+)$", tag)
+    m = re.match(r"^(C4|M2|L1|L2|L3)-(.+)-d(\d+)-(\d+)$", tag)
     if not m:
         return None
     return m.group(1), m.group(2), int(m.group(3)), int(m.group(4))
@@ -214,7 +215,7 @@ def judge(tag, d):
     # back to r1.
     probe = "r1"
     ptxt = read_text(os.path.join(d, "probe.txt"))
-    for rev, iso in (("r2", "pe-e37b.iso"), ("r3", "pe-e37c.iso"), ("r4", "pe-e37d.iso")):
+    for rev, iso in (("r2", "pe-e37b.iso"), ("r3", "pe-e37c.iso"), ("r4", "pe-e37d.iso"), ("r5", "pe-e37e.iso")):
         if ptxt and re.search(r"^iso=%s$" % re.escape(iso), ptxt, re.M):
             probe = rev
     row["probe"] = probe
@@ -291,6 +292,25 @@ def judge(tag, d):
     if klass is None:
         row["reason"] = "recover_result not ok"
         return row
+    if op == "lcommit":
+        payload = int(start.get("payload") or 0)
+        pair = one(rec, "recover_pair")
+        if pair is None:
+            row["class"] = "PX"
+            row["reason"] = "lcommit but no recover_pair event"
+            return row
+        row["pair"] = "%s/%s" % (pair.get("manifest_sig"), pair.get("current_tail"))
+        m_ok = (pair.get("manifest_size") == payload and
+                pair.get("manifest_sig") == fnv1a(b"E" * payload))
+        c_ok = (pair.get("current_size") == 16 and
+                pair.get("current_sig") == fnv1a(b"MANIFEST-000003\n"))
+        if not (m_ok and c_ok):
+            row["class"] = "P2"
+            row["reason"] = "lcommit pair wrong: manifest_ok=%s current_ok=%s" % (m_ok, c_ok)
+            return row
+        # The pair check decides L3; classify() only looked at the MANIFEST.
+        klass = "P1"
+        reason = "new MANIFEST and CURRENT both intact"
     row["class"] = klass
     row["reason"] = reason
     return row

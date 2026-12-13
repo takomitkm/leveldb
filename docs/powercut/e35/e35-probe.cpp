@@ -41,7 +41,13 @@
  *   OP=lpub    arm L2.  The production CURRENT publication: NAME=CURRENT
  *              calls leveldb::SetCurrentFile() itself; another NAME makes
  *              the same two calls publish a brand-new name.
- *   These two ops mirror nothing; the arms above (C4, M2) are hand-mirrored
+ *   OP=lcommit arm L3.  One full production commit shape, back to back:
+ *              NewWritableFile(MANIFEST-000003) -> Append(4096 'E') ->
+ *              Sync() (the real WindowsWritableFile::Sync()) -> Close() ->
+ *              leveldb::SetCurrentFile(env, dir, 3).  Recovery checks BOTH
+ *              files: the new MANIFEST must carry the full 4096-byte record
+ *              and CURRENT must name MANIFEST-000003.
+ *   These linked ops mirror nothing; the arms above (C4, M2) are hand-mirrored
  *   and are kept for comparison with E35/E36.
  *
  * Recovery mode additionally reports a content signature (FNV-1a over the
@@ -705,7 +711,8 @@ int main() {
   /* Defaults keep the SMBIOS serial string short (see the name derivation
    * below): the E35 ops always live in /e35/db. */
   if (rel.empty() && (op == "sst" || op == "append" || op == "publish" ||
-                      op == "prep" || op == "lsync" || op == "lpub")) {
+                      op == "prep" || op == "lsync" || op == "lpub" ||
+                      op == "lcommit")) {
     rel = "e35/db";
   }
   if (op == "prep" && name.empty()) name = "prep";
@@ -762,14 +769,15 @@ int main() {
     }
   }
 #ifdef E37_LINK_LEVELDB
-  /* OP=lsync takes a one-character target code so the SMBIOS serial string
-   * stays short: "2" = append to the existing MANIFEST-000002, "3" = create
-   * MANIFEST-000003.  Everything downstream (paths, recovery, the manifest
-   * volume) uses the full name. */
+  /* The linked ops take a one-character target code where needed so the
+   * SMBIOS serial string stays short: lsync "2"/"3", lcommit "C". */
   std::string lsync_code;
   if (op == "lsync") {
     lsync_code = name;
     name = (lsync_code == "3") ? "MANIFEST-000003" : "MANIFEST-000002";
+  }
+  if (op == "lcommit") {
+    name = "MANIFEST-000003";  /* both files are inspected in recovery */
   }
 #endif
   if (vol.empty()) {
@@ -923,6 +931,21 @@ int main() {
       unsigned long long ffnv = 0;
       std::string ftail;
       FileSignature(wpath, &fsize, &ffnv, &ftail);
+#ifdef E37_LINK_LEVELDB
+      /* L3 checks the *pair*: the new MANIFEST's content and the name CURRENT
+       * actually points at after replay (not just that CURRENT exists). */
+      if (op == "lcommit") {
+        std::wstring cw = wdir + L"\\CURRENT";
+        unsigned long long csz = 0, cfnv = 0;
+        std::string ctail;
+        FileSignature(cw, &csz, &cfnv, &ctail);
+        Emit("recover_pair",
+             "\"manifest_size\":%llu,\"manifest_sig\":\"%016llx\","
+             "\"current_size\":%llu,\"current_sig\":\"%016llx\","
+             "\"current_tail\":\"%s\"",
+             fsize, ffnv, csz, cfnv, ctail.c_str());
+      }
+#endif
       Emit("recover_result",
            "\"ok\":true,\"present\":%d,\"entries\":%d,\"size\":%llu,"
            "\"sig\":\"%016llx\",\"tail\":\"%s\"",
@@ -1296,6 +1319,32 @@ int main() {
          "\"ok\":%s,\"final_name\":\"%s\"",
          arm.c_str(), s.ok() ? "true" : "false",
          JsonEscape(final_name).c_str());
+  } else if (op == "lcommit") {
+    /* E37 linked arm L3: one full production commit shape, back to back,
+     * with nothing between the two steps except SetCurrentFile's own work.
+     * The cut happens after the second step returns. */
+    leveldb::Env* env = leveldb::Env::Default();
+    const std::string mpath = dir + "/MANIFEST-000003";
+    Emit("op_start", "\"op\":\"lcommit\",\"manifest\":\"MANIFEST-000003\","
+         "\"payload\":%lu", payload);
+    leveldb::WritableFile* file = nullptr;
+    leveldb::Status s = env->NewWritableFile(mpath, &file);
+    if (s.ok()) s = file->Append(std::string(payload, 'E'));
+    if (s.ok()) s = file->Sync();
+    if (s.ok()) s = file->Close();
+    delete file;
+    Emit("sync_end", "\"op\":\"lcommit\",\"status\":\"leveldb-Sync\","
+         "\"ok\":%s,\"text\":\"%s\"",
+         s.ok() ? "true" : "false", JsonEscape(s.ToString()).c_str());
+    if (s.ok()) s = leveldb::SetCurrentFile(env, dir, 3);
+    if (!s.ok()) op_status = "leveldb-commit-failed";
+    Emit("op_end", "\"op\":\"lcommit\",\"status\":\"%s\",\"text\":\"%s\"",
+         (s.ok() ? "ok" : op_status.c_str()), JsonEscape(s.ToString()).c_str());
+    Emit("flush_start", "\"arm\":\"%s\",\"op\":\"lcommit\"", arm.c_str());
+    Emit("flush_end",
+         "\"arm\":\"%s\",\"op\":\"lcommit\",\"status\":\"leveldb-commit\","
+         "\"ok\":%s,\"final_name\":\"CURRENT\"",
+         arm.c_str(), s.ok() ? "true" : "false");
 #endif
   } else {
     op_status = "unknown-op";

@@ -644,7 +644,8 @@ isolate MANIFEST append + file-only flush. E34 B (create + target-file flush)
 and E36 S1 together support the hypothesis that file-level flush is sufficient
 for the tested new-file/file-content cases; the MANIFEST production shape was
 measured separately in E37, which ran the shipped `Sync()` and `SetCurrentFile()`
-themselves inside the crash guest (see
+themselves inside the crash guest, both separately and as one back-to-back
+commit sequence (arm L3, 31/31 P1; see
 [docs/powercut/E37-RESULTS.md](docs/powercut/E37-RESULTS.md)). The production
 `Sync()` therefore performs a
 parent-directory flush only and no volume-root flush (a non-elevated user

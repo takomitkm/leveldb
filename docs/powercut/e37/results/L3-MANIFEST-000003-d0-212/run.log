@@ -1,0 +1,7 @@
+==== E37 arm=L3 op=lcommit name=MANIFEST-000003 delay=0ms trial=212 port=4640 iso=pe-e37e.iso 02:22:51.115517000 ====
+vm-pid=8144
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,L3,212,134416599630403341000000000000000000", "detected_mono_ns": 231850219128300, "kill_req_mono_ns": 231850219139800, "kill_done_mono_ns": 231850229876500, "kill_mechanism": "terminateprocess"}
+replay: total=64 selected=64 cut=LAST
+applied 201216 bytes -> e37/L3-MANIFEST-000003-d0-212/vm-prerecover.img size=4294967296
+==== DONE 02:27:56.431239200 ====
