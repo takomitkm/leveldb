@@ -74,7 +74,13 @@ fork on 2026-11-04 (see table A). Upstream still has both gaps.
 **Checked and found consistent** (so nobody has to audit them again): file
 mapping (both use mmap — `CreateFileMappingW`/`MapViewOfFile` on Windows),
 `SleepForMicroseconds` (both `std::this_thread::sleep_for`), `GetChildren`
-(both non-recursive), `LockFile` (both exclusive — `LockFile` region locks vs `fcntl`),
+(both non-recursive; **both also return the `.` and `..` entries — POSIX
+`readdir` yields them and the Windows `FindFirstFileW`/`_wsplitpath_s` loop
+records them; `env.h` promises nothing about them, upstream's
+`DestroyEmptyDir` test pins the two-entry behaviour as intended, and callers
+enumerate-and-skip on every platform — this was once suspected as a
+Windows/POSIX split and verified to be none), `LockFile` (both exclusive —
+`LockFile` region locks vs `fcntl`),
 and handle inheritance (`NewLogger` already uses `"wN"`, and `CreateFileW`
 handles are not inheritable by default).
 

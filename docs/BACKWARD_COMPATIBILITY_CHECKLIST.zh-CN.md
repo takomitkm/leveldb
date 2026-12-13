@@ -204,7 +204,7 @@ D:/yzd/leveldb-compat/
 
 - [ ] **目标/必要性：高，避免只修 CreateFile 却留下恢复/删除路径。**
 - **怎么测：**①每种路径模式下依次测 CreateDir、NewWritableFile、AppendableFile、SequentialFile、RandomAccessFile、FileExists、GetFileSize、GetChildren、RenameFile、LockFile、UnlockFile、RemoveFile、RemoveDir；②文件名含中文、空格、共同前缀；③GetChildren 返回的字节必须能直接交回同一 Env，访问同一文件；④覆盖相对/绝对路径、正反斜杠、根目录/盘符根和尾部分隔符；⑤最后执行完整 DB 开、写、关、重开、compact 和只在副本上的 DestroyDB。
-- **预期：**所有操作一致地解释路径，无遗漏文件、误删其他目录或恢复时转码两次。
+- **预期：**所有操作一致地解释路径，无遗漏文件、误删其他目录或恢复时转码两次。**已核实并锁定（2026-11-18 误报撤回）：GetChildren 在所有平台都返回 `.` 和 `..`（POSIX `readdir` 与 Windows `FindFirstFileW` 路径都不过滤），`env.h` 对点条目无承诺，上游 `DestroyEmptyDir` 测试把"两条目"行为固化为有意设计（Chromium 的 env 是唯一故意过滤的例外，crbug 1428746）；下游枚举须自行跳过，勿再当 win/posix 分歧排查。**
 - **怎么修：**集中使用同一转换策略，区分字节路径与宽路径的边界；修复根目录/UNC 的 dirname 处理时加入相应用例，不用字符串拼接猜根目录。
 - **是否值得：**必须在支持的路径范围内兼容；长路径等额外范围交给 BC-13 明确评估。
 
