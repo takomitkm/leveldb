@@ -158,7 +158,10 @@ five sampled preimages decode into a single, consistent phase sequence.
 The rename's record sequence in this NTFS build (all LSNs in the log):
 
 1. `DeleteIndexEntryRoot` for the old `CURRENT`
-2. `DeleteIndexEntryRoot` for `CURRENT.tmp`
+2. `DeleteIndexEntryRoot` for `CURRENT.tmp` (the probe's synthetic source
+   name; a real LevelDB publication renames `000003.dbtmp` — see the
+   correction in the failure-semantics section below. The record pattern does
+   not depend on the source name.)
 3. `CreateAttribute` with the new `FILE_NAME` (CURRENT)
 4. `UpdateFileNameRoot` (index-root update; in one trial an
    `AddIndexEntryRoot(CURRENT)` appears instead)
@@ -405,13 +408,26 @@ is still intact. The caller-visible states are:
 * reopen/flush fails → the new name exists (the rename committed) but its
   durability is unconfirmed; the old name is gone.
 
-`SetCurrentFile` (`db/filename.cc`) wraps this as: write `CURRENT.tmp`, flush
-it, `RenameFile(tmp, CURRENT)`; on any error it calls `env->RemoveFile(tmp)`,
+`SetCurrentFile` (`db/filename.cc`) wraps this as: write `000003.dbtmp`
+(`TempFileName` = `<db>/<number>.dbtmp`), flush it via `WriteStringToFileSync`,
+then `RenameFile(tmp, CURRENT)`; on any error it calls `env->RemoveFile(tmp)`,
 which fails harmlessly (the tmp name no longer exists after a successful
 rename) and the error propagates. `LogAndApply` (`db/version_set.cc`) used to
 treat every failed `SetCurrentFile` as a failed install and delete
 `new_manifest_file`, which could leave `CURRENT` pointing at a deleted
 MANIFEST after a post-rename error.
+
+**Correction (2026-12-13, found while building the E37 linked probe):** the
+source name in the rename is `000003.dbtmp`, not `CURRENT.tmp` — this document
+and the T6 decoder text used the probe's synthetic name. The records in step 2
+above are for that probe's rename; a real LevelDB publication renames
+`000003.dbtmp`. The phase sequence is unchanged (the rename's record pattern
+does not depend on the source name), but any statement that the published
+sequence "renames CURRENT.tmp" is wrong. The temp file's base name does not
+start with `MANIFEST`, so its `Sync()` performs **no** parent-directory flush
+(`IsManifest()` only matches the `MANIFEST` prefix) — the production CURRENT
+publication contains no directory flush at all, which is why the E37/L2 arm
+(`SetCurrentFile` called directly) is the authoritative measurement.
 
 **Fixed on this branch:** `LogAndApply` now tracks whether `SetCurrentFile()`
 was entered. Cleanup behaviour is unchanged for failures before that point;
