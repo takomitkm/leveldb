@@ -465,6 +465,44 @@ checklist were settled:
 The BC-40 release-gate decision (when to soften the warning at the top of this
 file) is still open.
 
+**Next-session handoff (2026-12-13).** The checklist is a shelf of tests, not a
+release gate; nothing below is an unfinished obligation from the audit itself.
+Start a fresh session from these entry points:
+
+1. **BC-40 (release warning).** Trigger line I proposed, not yet decided by the
+   owner: soften the top-of-file warning only after **BC-37** and the **BC-39**
+   documentation land. BC-39's "format unchanged, rollback is safe" note is
+   already in the decisions block above; the broken agg.1/2/3 Windows assets
+   were deleted and agg.1/2 were annotated (option B) on 2026-11-18, so only
+   BC-37 (real downstream) remains on that line.
+2. **BC-37 (real downstream / librime).** The highest-value unrun item: take a
+   real librime build, replace its vendored leveldb with this source tree (or
+   the agg.4 binary), move a real user database across, and check source/build/
+   data paths. This is the missing half of "drop-in" evidence; all the CI cells
+   only prove the library builds and its own tests pass.
+3. **Unrun one-shot experiments** (all optional, pick by real need, not as a
+   gate): BC-19's three-way fault injection (directory open / directory flush /
+   file flush — the restricted-directory precondition and the fail-closed vs
+   env-var-degrade paths are already covered by
+   `EnvWindowsTest.ManifestSyncRestrictedDirectory`); BC-16/17/18 recovery
+   matrix (confirmed WAL write, torn WAL tail then write then reopen, torn
+   MANIFEST then reopen); BC-20 rename ACL/lock/error matrix; BC-21 filesystem
+   matrix (ReFS/exFAT/SMB/redirected/sync placeholders); BC-33 multi-process
+   lock/reopen boundary. All fixtures, expected results and repair options are
+   already written in the checklist; no design work is needed before running.
+4. **Historical baselines and evidence** (what to pin first in a new session):
+   upstream U=`bb74ef7`, fork F0=`bf583d0`, review F1=`f11fe16`, hardening
+   W=`dc2fe63`. CI result that merged this work: fork run **49094640441**
+   (ci 14/14 green, win-quick `ManifestSyncRestrictedDirectory` 7/7 with no
+   skips), plus compatibility/fuzz/arm64 all green on merge commit `d3881c4`.
+   The old 24 broken Windows ZIPs were deleted after byte-level verification;
+   the per-asset ids/sha256 and local copies are in
+   `.tmp/leveldb-release-cleanup-20261113/`. The full audit narrative lives in
+   `C:\Users\takomi\.zcode\cli\memories\projects\agentwork-08d21e92501d8b83\memory\librime-userdb-recovery-patch.md`
+   (sections 11-18 and 12-13); the channel/credential pitfalls are in
+   `github-access-from-local.md` (GCM 403, gho_ token + git data API with
+   base64 blobs for CRLF files).
+
 
 ### F. Windows directory flush: who does it, who skips, and what it costs (2026-11-14)
 
