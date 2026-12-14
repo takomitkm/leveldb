@@ -1,0 +1,10 @@
+{"ev":"trial_start","t":134417492104227070,"arm":"E","workload":3,"wname":"rename_before_write_to_another_file","dir":"C:\\e38\\w3","step":1,"cut":1,"trial":"26"}
+{"ev":"dir_info","t":134417492104272602,"dir_record":281474976710704}
+{"ev":"snapshot_entry","t":134417492104397555,"set":"pre_snapshot","name":"0","records":[2]}
+{"ev":"snapshot_entry","t":134417492104410023,"set":"pre_snapshot","name":"1","records":[1]}
+{"ev":"pre_snapshot","t":134417492104410224,"ok":true,"entries":2}
+{"ev":"setup_step","t":134417492105501047,"step":0,"ok":true,"err":"OK"}
+{"ev":"sub_plan","t":134417492105503146,"subs":6,"cut":1}
+{"ev":"sub_end","t":134417492106804083,"sub":0,"name":"rename","ok":true,"err":"OK"}
+{"ev":"sub_end","t":134417492106804945,"sub":1,"name":"sync-dir","ok":true,"err":"OK"}
+{"ev":"op_end","t":134417492106805109,"status":"ok"}

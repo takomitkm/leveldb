@@ -1,0 +1,5 @@
+{"ev":"recover_start","t":134417497083001992,"arm":"E","workload":6,"wname":"create_before_write_to_log","dir":"C:\\e38\\w6"}
+{"ev":"snapshot_entry","t":134417497179412664,"set":"recover_snapshot","name":"0","records":[1,2]}
+{"ev":"snapshot_entry","t":134417497179424807,"set":"recover_snapshot","name":"3","records":[]}
+{"ev":"recover_snapshot","t":134417497179425049,"ok":true,"entries":2}
+{"ev":"recover_verify","t":134417497179473787,"ok":true,"readable":true,"failures":""}

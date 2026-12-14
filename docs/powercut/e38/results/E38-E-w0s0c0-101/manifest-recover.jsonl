@@ -1,0 +1,4 @@
+{"ev":"recover_start","t":134417475937654904,"arm":"E","workload":0,"wname":"create_before_delete","dir":"C:\\e38\\w0"}
+{"ev":"snapshot_entry","t":134417475937780046,"set":"recover_snapshot","name":"0","records":[]}
+{"ev":"recover_snapshot","t":134417475937781062,"ok":true,"entries":1}
+{"ev":"recover_verify","t":134417475937818205,"ok":true,"readable":true,"failures":""}

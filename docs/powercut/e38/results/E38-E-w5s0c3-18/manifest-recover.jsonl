@@ -1,0 +1,5 @@
+{"ev":"recover_start","t":134417488263651922,"arm":"E","workload":5,"wname":"delete_before_write_to_log","dir":"C:\\e38\\w5"}
+{"ev":"snapshot_entry","t":134417488263806096,"set":"recover_snapshot","name":"0","records":[0]}
+{"ev":"snapshot_entry","t":134417488263823366,"set":"recover_snapshot","name":"1","records":[]}
+{"ev":"recover_snapshot","t":134417488263823657,"ok":true,"entries":2}
+{"ev":"recover_verify","t":134417488263871074,"ok":true,"readable":true,"failures":""}

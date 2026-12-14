@@ -1,0 +1,7 @@
+==== E38 arm=E w=2 step=0 cut=1 trial=8 port=4730 02:47:59.233772000 ====
+vm-pid=20156
+watch rc=0
+{"mode": "token", "result": "detected", "delay_ms": 0, "token": "E34CUT,E,8,134417478362235035000000000000000000000", "detected_mono_ns": 319720936560900, "kill_req_mono_ns": 319720936564100, "kill_done_mono_ns": 319720944898500, "kill_mechanism": "terminateprocess"}
+replay: total=29 selected=29 cut=LAST
+applied 98304 bytes -> e38/E38-E-w2s0c1-8/vm-prerecover.img size=4294967296
+==== DONE 02:53:07.341471900 ====

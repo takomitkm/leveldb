@@ -150,10 +150,37 @@ These match the original tool's allowed old/new/intermediate states; the
   `recover_verify ok=true`; `analyze_e38.py` independently re-derived the
   invariant from the snapshot and agreed (PASS, not BADG/INVALID). The raw
   evidence (both manifests, both kill receipts, `run.log`, `probe.txt`) is in
-  `docs/powercut/e38/results/E38-E-w0s0c0-1/` with `pilot.csv`/`pilot.json`.
-  This proves the probe/classifier chain on a real VM; it is one trial, not a
-  reliability claim.
-- Full trial matrix: **pending** (see the matrix-size note below).
+  `docs/powercut/e38/results/E38-E-w0s0c0-1/`; it is also row 1 of the final
+  `results/all.csv` / `all.json`. This proves the probe/classifier chain on a
+  real VM; it is one trial, not a reliability claim.
+- Full trial matrix (production-Env arm E, 4 lanes): **36/36 valid, 0
+  invalid, 0 FAIL, 0 BADG, all PASS**. The matrix ran 35 trials (the pilot
+  makes 36 counted rows) spanning all seven workloads at their create /
+  sync-dir / rename / log-write sub-operation cut points, with a second pass
+  over the rename/log workloads at step 1. Every trial's evidence is archived
+  under `docs/powercut/e38/results/E38-*` (both manifests, both kill receipts,
+  `run.log`, `probe.txt`). The classifier re-derived each invariant
+  independently in Python and agreed with the guest's `recover_verify` in all
+  36 (no BADG), and no trial was rejected on the harness chain (no INVALID).
+  Aggregate PASS rate 36/36 = 1.000; Wilson 95% 0.904–1.000; exact 95% upper
+  bound on an unobserved anomaly at n=36 is 0.080. Per-group breakdown is in
+  `docs/powercut/e38/results/all.json` / `all.csv` / `classify.txt`.
+
+#### Provenance note: the probe-source md5 recorded in the trial evidence
+
+Each trial's `probe.txt` records `probe_src=/d/yzd/e38-probe-src.cpp` and its
+md5. That file on the rig was overwritten **after** the final ISO was built, so
+the md5 stored in the trial directories (`7ad83968...`) is the **pre-fix source
+copy**, not the source of the running binary. The binary that actually ran is
+verified independently and unambiguously: the final `pe-e38.iso` (md5
+`543a5ae33f58c1792442956e946a8321`) has `ec5b2f15...` injected into both WIM
+indexes, and that binary contains `E34TRIG` and **not** `TRIGGER.TXT` — i.e. it
+is the fixed probe. The trigger evidence corroborates it: every trial's kill
+receipt carries `E34CUT,<arm>,<trial>,...` written to `E34TRIG` at the watched
+offset, which the pre-fix binary (writing `TRIGGER.TXT` at offset 6232064)
+could not produce. The historical `probe.txt` files are left unmodified; this
+note is the correction of record. (The source copy on the rig was re-uploaded
+and now md5-matches the tree: `be86e7d0...`.)
 - CI integration: new suites run in the Windows quick gate and full matrix; the
   production-Env crash result is rig-only (hosted runners cannot power-cycle a
   VM).
@@ -161,3 +188,65 @@ These match the original tool's allowed old/new/intermediate states; the
 Nothing here claims a physical power cut or a documented Windows
 namespace-durability guarantee. The Windows API contract remains unconfirmed
 pending Microsoft's response (see E36/E37).
+
+## Final deliverables (and the evidence boundary)
+
+**Code changes** (commit SHAs are the local fork's `e34-ntfs-index-crash-replay`
+history): `81e76b5` portable workload library + three adapters + the Sync
+sub-step seam + all CI unit tests + workflow wiring; `987ab44` the macOS
+`fdatasync` build fix; `1ea9199` the E38 rig probe/runner/classifier/self-test
+and the audit-and-invariant report; `3161c24` the real-rig trigger fix + the
+first pilot result; `693ca47` the reproducible 35-trial matrix definition.
+
+**Design / architecture**: workload logic (`util/fs_order_workload.*`) is
+platform-neutral; `FileSystem` abstracts create/append/rename/delete/list/read;
+three adapters (POSIX `util/fs_order_posix.cc`, raw Win32
+`util/fs_order_windows.cc`, production `util/fs_order_leveldb_env.cc`) plug in
+below it; `StepSession` splits a step into named sub-operations for sub-step
+crash cuts; `Verify()` plus the independent `analyze_e38.py` re-derive the
+state. The five evidence layers (in-process Env, POSIX/Win32 call-order tests,
+raw-Win32 crash arms, production-Env crash arms, physical power-cut) are kept
+separate and never substituted for one another.
+
+**Seven-workload transition/invariant table**: see "Seven workloads" above;
+every original invariant is re-audited and given an explicit test.
+
+**POSIX ↔ Windows API mapping**: `open(O_CREAT|O_EXCL)` ↔ `CreateFileW(CREATE_NEW)`;
+`write`/`pwrite` ↔ `WriteFile` with `SetFilePointerEx` (append-only records
+because Env has no positional write); `fsync`/`fdatasync(fd)` ↔
+`FlushFileBuffers(file)`; `open(dir,O_RDONLY)+fsync(fd)` ↔
+`CreateFileW(dir,GENERIC_WRITE,FILE_FLAG_BACKUP_SEMANTICS)+FlushFileBuffers(dir)`;
+`rename` ↔ `MoveFileExW(REPLACE_EXISTING|WRITE_THROUGH)` + target reopen/flush
+in the production adapter; `unlink`/`rmdir` ↔ `DeleteFileW`/`RemoveDirectoryW`;
+`readdir` ↔ `FindFirstFileW`/`FindNextFileW`. Windows has no `fdatasync`
+equivalent; the POSIX mode is kept separate and degrades to fsync only where
+the symbol is absent.
+
+**Tests added**: `fs_order_test` (6), `fs_order_posix_test` (4),
+`fs_order_windows_test` (5), plus five new cases in each of `env_posix_test`
+and `env_windows_test` (order / non-manifest skip / repeat / injected failures
+at all four sub-steps / fd-and-handle leak). Current-publish fault injection
+(`CurrentPublishTest`, 5 pre-existing cases) was re-verified 5/5 on Linux.
+
+**Linux CI actual result**: fork CI on `987ab44` / `693ca47` — all 17 check-runs
+success; WSL local full run: `leveldb_tests` 272/272, ctest 5/5,
+`fs_order_test` 6/6, `fs_order_posix_test` 4/4, `env_posix_test` 32/32.
+**Windows CI actual result**: `win-quick` passed with `fs_order_test` 6/6,
+`fs_order_windows_test` 5/5, `env_windows_test` 11 passed + 1 skipped,
+`FileNameTest+Logging` 7/7; both `CI windows-2025 msvc debug/release` passed
+via ctest. The skipped case is the non-elevated permission test on an elevated
+runner — reported as skip, never counted as pass.
+
+**E37/E38 trial detail and statistics**: 36/36 PASS (Wilson 95% 0.904–1.000,
+exact 5% upper bound on an unobserved anomaly 0.080); every invalid-trial
+category is defined in `analyze_e38.py` and none fired in this matrix. Raw
+artifacts and checksums are in `docs/powercut/e38/results/` and this report.
+
+**Not completed / not verifiable here**: a physical power cut; a documented
+Windows API namespace-durability contract (still pending Microsoft's reply);
+non-NTFS filesystems and other Windows/NTFS builds; other sync-policy arms
+(Z/Y/R/D/O) at 30+ trials each (the matrix deliberately ran only the production
+Env arm E — a hand-mirrored raw-Win32 arm cannot substitute for the product
+path); a database-level reopen-and-read-all-tables check after crash (the
+verifier inspects files/namespace, not full DB recovery). None of these gaps is
+papered over by the passing results above.

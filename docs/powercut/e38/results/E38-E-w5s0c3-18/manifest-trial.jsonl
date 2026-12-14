@@ -1,0 +1,10 @@
+{"ev":"trial_start","t":134417486744478876,"arm":"E","workload":5,"wname":"delete_before_write_to_log","dir":"C:\\e38\\w5","step":0,"cut":3,"trial":"18"}
+{"ev":"dir_info","t":134417486744529676,"dir_record":281474976710710}
+{"ev":"snapshot_entry","t":134417486744666043,"set":"pre_snapshot","name":"0","records":[0]}
+{"ev":"pre_snapshot","t":134417486744666811,"ok":true,"entries":1}
+{"ev":"sub_plan","t":134417486744692533,"subs":9,"cut":3}
+{"ev":"sub_end","t":134417486744793282,"sub":0,"name":"create","ok":true,"err":"OK"}
+{"ev":"sub_end","t":134417486746186946,"sub":1,"name":"sync-create","ok":true,"err":"OK"}
+{"ev":"sub_end","t":134417486746196574,"sub":2,"name":"close","ok":true,"err":"OK"}
+{"ev":"sub_end","t":134417486746266824,"sub":3,"name":"delete","ok":true,"err":"OK"}
+{"ev":"op_end","t":134417486746267055,"status":"ok"}

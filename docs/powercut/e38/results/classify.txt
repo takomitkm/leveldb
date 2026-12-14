@@ -1,0 +1,74 @@
+E w0 (create_before_delete) step0 cut0 valid=2   {'PASS': 2}
+    E38-E-w0s0c0-1                 PASS    invariant holds after replay
+    E38-E-w0s0c0-101               PASS    invariant holds after replay
+E w0 (create_before_delete) step0 cut2 valid=1   {'PASS': 1}
+    E38-E-w0s0c2-2                 PASS    invariant holds after replay
+E w0 (create_before_delete) step0 cut4 valid=1   {'PASS': 1}
+    E38-E-w0s0c4-3                 PASS    invariant holds after replay
+E w0 (create_before_delete) step1 cut1 valid=1   {'PASS': 1}
+    E38-E-w0s1c1-34                PASS    invariant holds after replay
+E w1 (delete_before_create) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w1s0c0-4                 PASS    invariant holds after replay
+E w1 (delete_before_create) step0 cut2 valid=1   {'PASS': 1}
+    E38-E-w1s0c2-5                 PASS    invariant holds after replay
+E w1 (delete_before_create) step0 cut4 valid=1   {'PASS': 1}
+    E38-E-w1s0c4-6                 PASS    invariant holds after replay
+E w1 (delete_before_create) step1 cut1 valid=1   {'PASS': 1}
+    E38-E-w1s1c1-35                PASS    invariant holds after replay
+E w2 (rename_before_rename) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w2s0c0-7                 PASS    invariant holds after replay
+E w2 (rename_before_rename) step0 cut1 valid=1   {'PASS': 1}
+    E38-E-w2s0c1-8                 PASS    invariant holds after replay
+E w2 (rename_before_rename) step1 cut0 valid=1   {'PASS': 1}
+    E38-E-w2s1c0-33                PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w3s0c0-9                 PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step0 cut1 valid=1   {'PASS': 1}
+    E38-E-w3s0c1-10                PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step0 cut3 valid=1   {'PASS': 1}
+    E38-E-w3s0c3-11                PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step0 cut5 valid=1   {'PASS': 1}
+    E38-E-w3s0c5-12                PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step1 cut0 valid=1   {'PASS': 1}
+    E38-E-w3s1c0-25                PASS    invariant holds after replay
+E w3 (rename_before_write_to_another_file) step1 cut1 valid=1   {'PASS': 1}
+    E38-E-w3s1c1-26                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w4s0c0-13                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step0 cut1 valid=1   {'PASS': 1}
+    E38-E-w4s0c1-14                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step0 cut3 valid=1   {'PASS': 1}
+    E38-E-w4s0c3-15                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step0 cut5 valid=1   {'PASS': 1}
+    E38-E-w4s0c5-16                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step1 cut0 valid=1   {'PASS': 1}
+    E38-E-w4s1c0-27                PASS    invariant holds after replay
+E w4 (rename_before_write_to_log) step1 cut1 valid=1   {'PASS': 1}
+    E38-E-w4s1c1-28                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w5s0c0-17                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step0 cut3 valid=1   {'PASS': 1}
+    E38-E-w5s0c3-18                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step0 cut5 valid=1   {'PASS': 1}
+    E38-E-w5s0c5-19                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step0 cut8 valid=1   {'PASS': 1}
+    E38-E-w5s0c8-20                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step1 cut0 valid=1   {'PASS': 1}
+    E38-E-w5s1c0-29                PASS    invariant holds after replay
+E w5 (delete_before_write_to_log) step1 cut4 valid=1   {'PASS': 1}
+    E38-E-w5s1c4-30                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step0 cut0 valid=1   {'PASS': 1}
+    E38-E-w6s0c0-21                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step0 cut3 valid=1   {'PASS': 1}
+    E38-E-w6s0c3-22                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step0 cut5 valid=1   {'PASS': 1}
+    E38-E-w6s0c5-23                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step0 cut8 valid=1   {'PASS': 1}
+    E38-E-w6s0c8-24                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step1 cut0 valid=1   {'PASS': 1}
+    E38-E-w6s1c0-31                PASS    invariant holds after replay
+E w6 (create_before_write_to_log) step1 cut4 valid=1   {'PASS': 1}
+    E38-E-w6s1c4-32                PASS    invariant holds after replay
+
+wrote S:/apps/llm/agentwork/_tmp/e36-wt/.tmp/e38/results-matrix/all.csv 36 rows
+wrote S:/apps/llm/agentwork/_tmp/e36-wt/.tmp/e38/results-matrix/all.json

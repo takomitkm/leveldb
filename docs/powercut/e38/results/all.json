@@ -1,0 +1,568 @@
+{
+ "disagreement": {},
+ "invalid": {},
+ "note": "PASS = recovered directory satisfies the workload invariant (guest Verify and this independent re-check agree); FAIL = invariant violated; BADG = guest and re-check disagree; INVALID = harness evidence incomplete (not counted).",
+ "per_group": {
+  "E w0 (create_before_delete) step0 cut0": {
+   "attempted": 2,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 2
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.3424,
+    1.0
+   ],
+   "valid": 2
+  },
+  "E w0 (create_before_delete) step0 cut2": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w0 (create_before_delete) step0 cut4": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w0 (create_before_delete) step1 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w1 (delete_before_create) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w1 (delete_before_create) step0 cut2": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w1 (delete_before_create) step0 cut4": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w1 (delete_before_create) step1 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w2 (rename_before_rename) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w2 (rename_before_rename) step0 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w2 (rename_before_rename) step1 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step0 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step0 cut3": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step0 cut5": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step1 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w3 (rename_before_write_to_another_file) step1 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step0 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step0 cut3": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step0 cut5": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step1 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w4 (rename_before_write_to_log) step1 cut1": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step0 cut3": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step0 cut5": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step0 cut8": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step1 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w5 (delete_before_write_to_log) step1 cut4": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step0 cut3": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step0 cut5": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step0 cut8": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step1 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  },
+  "E w6 (create_before_write_to_log) step1 cut4": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  }
+ },
+ "trials_total": 36
+}

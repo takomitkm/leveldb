@@ -1,0 +1,10 @@
+probe_src=/d/yzd/e38-probe-src.cpp
+probe_md5=7ad83968bcdc13afc3e63cc88188f3af
+iso=pe-e38.iso
+iso_md5=543a5ae33f58c1792442956e946a8321
+iso_bytes=783671296
+base=e38-base.img
+base_md5=d179d03f416a3176f8a74721b24339ef
+runner=e38-run.sh
+arm=E workload=0 step=1 cut=1 trial=34
+started=2026-12-15 03:20:33

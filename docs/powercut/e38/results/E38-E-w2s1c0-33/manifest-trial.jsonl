@@ -1,0 +1,9 @@
+{"ev":"trial_start","t":134417497888290669,"arm":"E","workload":2,"wname":"rename_before_rename","dir":"C:\\e38\\w2","step":1,"cut":0,"trial":"33"}
+{"ev":"dir_info","t":134417497888334115,"dir_record":281474976710701}
+{"ev":"snapshot_entry","t":134417497888436951,"set":"pre_snapshot","name":"0","records":[]}
+{"ev":"snapshot_entry","t":134417497888444801,"set":"pre_snapshot","name":"1","records":[]}
+{"ev":"pre_snapshot","t":134417497888445077,"ok":true,"entries":2}
+{"ev":"setup_step","t":134417497889204545,"step":0,"ok":true,"err":"OK"}
+{"ev":"sub_plan","t":134417497889205590,"subs":2,"cut":0}
+{"ev":"sub_end","t":134417497889404515,"sub":0,"name":"rename","ok":true,"err":"OK"}
+{"ev":"op_end","t":134417497889404989,"status":"ok"}

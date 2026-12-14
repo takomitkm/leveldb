@@ -1,0 +1,5 @@
+{"ev":"recover_start","t":134417498849656030,"arm":"E","workload":2,"wname":"rename_before_rename","dir":"C:\\e38\\w2"}
+{"ev":"snapshot_entry","t":134417498849789941,"set":"recover_snapshot","name":"2","records":[]}
+{"ev":"snapshot_entry","t":134417498849798119,"set":"recover_snapshot","name":"3","records":[]}
+{"ev":"recover_snapshot","t":134417498849798467,"ok":true,"entries":2}
+{"ev":"recover_verify","t":134417498849842742,"ok":true,"readable":true,"failures":""}
