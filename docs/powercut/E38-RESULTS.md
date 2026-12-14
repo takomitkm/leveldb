@@ -250,3 +250,14 @@ Env arm E — a hand-mirrored raw-Win32 arm cannot substitute for the product
 path); a database-level reopen-and-read-all-tables check after crash (the
 verifier inspects files/namespace, not full DB recovery). None of these gaps is
 papered over by the passing results above.
+
+**CI check record**: the code under test is verified on fork tip `987ab44`,
+where all 17 check-runs (quick, win-quick, the full Linux/macOS/Windows matrix,
+fuzz, arm64, no-exceptions, optional-deps) completed `success`. The later
+data/evidence-only tips (`2027567`, `9d7fe62`) changed no compiled code; on
+`2027567` the `CI macos-26 clang debug` cell was `cancelled` by a GitHub runner
+queue event (its sibling `macos-26 clang release` was `success`, and the same
+debug cell passed on `987ab44`), which is a scheduler cancellation, not a test
+failure. Empty commit `9d7fe62` did not create a new workflow run (GitHub does
+not always trigger on empty pushes), so `987ab44` remains the authoritative
+all-green CI signal for the compiled changes.

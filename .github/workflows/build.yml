@@ -154,8 +154,9 @@ jobs:
 
     # E38 fs-order suites on real Windows/NTFS: the seven workloads through
     # the production leveldb::Env, and the raw Win32 adapter across every
-    # sync policy.  These run on the hosted runner; they prove the code and
-    # the in-process semantics, not power-cut durability (see E38-RESULTS.md).
+    # sync policy.  These are the CI half of the E38 evidence: they prove code
+    # and in-process semantics, not power-cut durability (see E38-RESULTS.md;
+    # the crash-rig half runs off-CI on the school machine).
     - name: Run fs-order suites (Windows)
       shell: bash
       working-directory: ${{ github.workspace }}/build
