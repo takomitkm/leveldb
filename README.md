@@ -33,7 +33,7 @@ compatibility audit** and links the detailed execution checklist; earlier
 platform-parity conclusions are not a guarantee that downstream applications
 can directly replace their library.
 
-**Experiment index (E11–E36).** The power-cut and durability experiments behind the Windows directory-flush work are indexed in [docs/powercut/README.md](docs/powercut/README.md#master-index-e11e36). The evidence separates observed QEMU/NTFS crash-model behaviour from documented Windows API guarantees; the namespace-durability guarantee remains unconfirmed pending Microsoft's response.
+**Experiment index (E11–E38).** The power-cut and durability experiments behind the Windows directory-flush work are indexed in [docs/powercut/README.md](docs/powercut/README.md#master-index-e11e38). The evidence separates observed QEMU/NTFS crash-model behaviour from documented Windows API guarantees; the namespace-durability guarantee remains unconfirmed pending Microsoft's response. **E38** adds a portable implementation of the MySQL PR #895 fs-order scenarios (seven crash-consistency workloads with their invariants), CI-tested through the production `leveldb::Env` on Linux and Windows, plus the MANIFEST `Sync()` sub-step order as an executable regression; its crash-rig arms are scheduled on the E37 rig. See [docs/powercut/E38-RESULTS.md](docs/powercut/E38-RESULTS.md).
 
 **How to tell what is original here.** When the *Change* title is a link — e.g.
 [Durable `RenameFile`](https://github.com/takomitkm/leveldb/commit/3951ee8) — the row is this fork's own work and the link points at the

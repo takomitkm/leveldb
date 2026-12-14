@@ -1,18 +1,20 @@
-# Power-cut / block-tracing test rig (E11–E37; master index below)
+# Power-cut / block-tracing test rig (E11–E38; master index below)
 
 This directory archives the measurement rigs behind the Windows
 parent-directory-flush fix (`SyncDirIfManifest()`, upstream PR #1388) and
 its README claims. Three generations, one question each:
 
-## Master index (E11–E37)
+## Master index (E11–E38)
 
 > **E1–E10:** no archived record in this repository. The power-cut series as
 > archived here starts at E11; do not infer results for earlier numbers from
 > this table. **E18** was reserved for a patch-body run that never happened;
 > **E20** was assessed as not executable; **E22** was inconclusive. E36 ran as
 > an audit follow-up; **E37** ran the production-shape crash arm that E36
-> proposed and is the highest numbered experiment here; the next free number
-> is **E38**.  (E33.1 is
+> proposed; **E38** ports the MySQL PR #895 fs-order scenarios to a portable
+> workload library (CI-tested on both platforms) and schedules them, and the
+> production Env path, on the E37 crash rig — see the E38 row and
+> [E38-RESULTS.md](E38-RESULTS.md); the next free number is **E39**.  (E33.1 is
 > the evidence-closure follow-up to E33 and reuses the E33 number with a `.1`
 > suffix; it does not consume a new one.) The experiments below test a QEMU
 > crash model, not physical power loss; Windows API guarantees for namespace
@@ -48,6 +50,7 @@ its README claims. Three generations, one question each:
 | **E35** | Do the three commit steps of this repo's Windows env - SST sync, MANIFEST append+sync, CURRENT temp+fsync+rename - survive a power cut? | Same rig and immediate trigger as E34.2; `e35-probe.cpp` with `sst`/`append`/`publish` ops and content signatures, arms S0/S1, M0/M1, C1/C2/C3 | **C1/C2/C3 x 30 (90 valid trials)**: plain rename **30/30 P0** (rollback to the old CURRENT); rename + `FlushFileBuffers(CURRENT)` **30/30 P1** (`p <= 9.5%`); the shipped `MOVEFILE_WRITE_THROUGH` shape **20 P0 / 2 P1 / 8 with CURRENT absent** - i.e. about a quarter of the cuts leave no CURRENT at all and the database cannot be opened (Wilson 14.2%-44.5%). Pilot (1/arm): SST and MANIFEST publish with their flushes, not without. E36 supersedes the old "replace removed the old name" mechanism; see [E35-RESULTS.md](E35-RESULTS.md), [E35-STATUS.md](E35-STATUS.md), [E35-PLAN.md](E35-PLAN.md). |
 | **E36** | Audit follow-up: separate cut artefacts, timing effects and the rename's internal phases; check file-content durability for the two real LevelDB write shapes | Offline replay/decoder passes on E34/E35 journals and images plus rig trials (BEST-cut, 100/1000 ms delay, new-name target, C3 phase walk, S/M 120 trials, T7 decoder) | **T3**: BEST replay still gives P3 in 8/8, so the missing `CURRENT` is not a LAST-cut artefact; **T4**: C2 published 20/20 delayed, C3 0/20 (delay does not rescue write-through; P0/P3 mix is not a stable rate); **T5-lite**: C2 published a brand-new target 20/20, C3 0/20; **T6**: phase labels match recovery outcome 30/30 (decoder-level, not an NTFS ordering contract); **S/M**: E36 S1 (SST + file flush) 30/30 and E34 B (create + target flush) 30/30; M1 (MANIFEST + dir + root + file flush) 30/30 as a superset control, **not** a file-only MANIFEST arm; no-flush left a right-sized zero-filled file in 7/30 each (file content, not namespace). PR #4's exact write-through+target-flush combination was not a separate arm; the Windows API namespace guarantee remains unconfirmed. **Production reconciliation (2026-12-12):** `SyncDirIfManifest()` now performs a parent-directory flush only (volume-root flush removed, `VolumeRootOf()` deleted); `RenameFile` reopens the target with `GENERIC_WRITE` and flushes it. The proposed **E37 / C4** arm (exact production shape) was run in E37; see the E37 row below. Results: [E36-RESULTS.md](E36-RESULTS.md); audit: [E36-AUDIT.md](E36-AUDIT.md); plan: [E36-PLAN.md](E36-PLAN.md). |
 | **E37** | The production shapes themselves: the shipped `Sync()` and `RenameFile()` executed by this repository's own Windows environment inside the guest, plus the hand-mirrored C4 rename combination E36 left unmeasured and the linked arm L3 (the two steps back to back) | School-machine QEMU rig (`blklogwrites`, QEMU process kill, WinPE 19041), 4 lanes; the guest links `libleveldb.a` and calls `WritableFile::Sync()` / `leveldb::SetCurrentFile()`; plus a non-elevated host check of `ManifestSyncDoesNotRequireVolumeRootWrite` | 167/171 valid trials P1 across all arms (L3: 31/31); see [E37-RESULTS.md](E37-RESULTS.md) for the counts, the invalid trials and the limits. |
+| **E38** | Do the seven MySQL-PR#895 fs-order crash-consistency scenarios hold under LevelDB's production `Env` on Windows/NTFS, and can a crash cut between two filesystem sub-operations be caught? Plus the MANIFEST `Sync()` sub-step order as an executable regression on both platforms | Portable workload library (`util/fs_order_*`, no Oracle code copied) with POSIX/Win32/Env back ends; CI unit tests on Linux and Windows; a crash-rig arm set (`docs/powercut/e38/`) reusing the E37 runner: guest links `libleveldb.a` and drives the real workloads, cutting at a (workload, step, sub) point, then verifies the recovered directory against an independently re-derived invariant | Unit tests green on Linux (272 `leveldb_tests` + `fs_order` + Sync-order/fault/leak cases); Windows files cross-compile clean under MinGW; probe links with the shipped `SyncDirIfManifest`/`WindowsEnv::RenameFile` symbols present. Crash-rig trials: **pending** on the school machine (the probe/classifier/runner are implemented and self-tested but no new trials were cut this pass). No physical power-cut and no documented Windows namespace guarantee is claimed. Results + method + limits: [E38-RESULTS.md](E38-RESULTS.md) |
 
 
 ## Detailed summaries
@@ -159,6 +162,32 @@ The same rigs in their original long-form entries:
 - `render_e37_tables.py` - renders the report's tables from the classifier's output;
 - `results/` - the per-trial evidence (`manifest-trial.jsonl`, `manifest-recover.jsonl`, `run.log`, kill receipts, `probe.txt` with the probe and ISO checksums);
 - `host/` - the non-elevated green/red matrix and the volume-root open probe.
+
+### E38 (portable fs-order workloads + production Env on the rig, `docs/powercut/e38/`)
+- The workload code itself is **not** under `e38/` — it is the production tree:
+  `util/fs_order_workload.{h,cc}` (seven scenarios, per-sub-step `StepSession`,
+  `Verify()`), the three back ends `util/fs_order_{posix,windows,leveldb_env}.cc`,
+  and the CI tests `util/fs_order_test.cc`, `util/fs_order_{posix,windows}_test.cc`
+  plus the MANIFEST Sync-order cases in `util/env_posix_test.cc` /
+  `util/env_windows_test.cc`. The `Sync()` sub-step seam is `util/env_test_hooks.{h,cc}`
+  consulted by `util/env_posix.cc` / `util/env_windows.cc`.
+- `e38-prep.sh` - boots MODE=prep once to create `C:\e38\w0..w6` (the seven
+  initial states) on a copy of the E35 base; the image left behind is `e38-base.img`;
+- `e38-run.sh` / `e38-matrix.sh` - the per-trial runner and the lane matrix; a trial
+  cuts at a (workload, step, sub) triple and refuses to overwrite an existing tag;
+- `e38-probe.cpp` - the guest program; linked against `libleveldb.a` it drives the
+  real workloads through the production `leveldb::Env` (arms E/Z/Y) or the raw
+  Win32 adapter (arms R/D/O), leaks the step session so the handle stays open across
+  the kill, and re-runs `Verify()` on the recovery boot;
+- `analyze_e38.py` - the classifier; it re-derives each workload invariant
+  **independently in Python** from the recovery snapshot (a second implementation,
+  not the guest's), cross-checks it against the guest's own `recover_verify`, and
+  reports `PASS`/`FAIL`/`BADG`(disagreement)/`INVALID`(incomplete evidence);
+- `e38-selftest.py` - exercises the classifier against hand-built recoverable and
+  invalid directories plus the evidence gate, with no rig required;
+- `E38-RESULTS.md` - the audit table, the seven-workload transition/invariant table,
+  the evidence-layer boundaries, and the current status (unit tests green on Linux,
+  Windows cross-compiled clean, crash-rig trials pending).
 
 ### E21 (real hardware / CI, `run-tier1.ps1` + `.github/workflows/e21-tier1.yml`)
 - `run-tier1.ps1` — four cumulative arms with a flush-only measurement window; prefers wpr (its DiskIO profile emits `DiskIo/FlushBuffers`), logman as fallback; reports flush IRPs, writes, reads and per-call durations; verdict keys on writes (a dir flush that carries metadata would show writes)
