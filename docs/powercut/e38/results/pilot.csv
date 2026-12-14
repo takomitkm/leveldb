@@ -1,0 +1,2 @@
+tag,group,driver,class,reason,guest_ok,py_ok,entries,kill_latency_ms,recovery_latency_ms
+E38-E-w0s0c0-1,E w0 (create_before_delete) step0 cut0,env-production,PASS,invariant holds after replay,True,True,1,8.8,9.1

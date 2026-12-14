@@ -115,10 +115,45 @@ These match the original tool's allowed old/new/intermediate states; the
 ## Status
 
 - Portable workload library + POSIX/Env Windows/CI tests: **implemented, built
-  and green on Linux** (272 leveldb_tests + 6 fs_order + 4 fs_order_posix +
-  env_posix Sync-order tests). Windows files compile clean under MinGW.
-- E38 crash rig: probe links against the tree's own `libleveldb.a`; trials
-  **pending** on the school rig (`docs/powercut/e38/`).
+  and green** — Linux WSL full run: `leveldb_tests` 272/272, `env_posix_test`
+  32/32, ctest 5/5 (including `fs_order_test`, `fs_order_posix_test`); Windows
+  files cross-compile clean under MinGW and the guest probe links against the
+  tree's own `libleveldb.a` with the production `SyncDirIfManifest` /
+  `WindowsEnv::RenameFile` / `WriteStringToFileSync` symbols present.
+- Fork CI on `987ab44`: **17/17 check-runs success**, including `win-quick`
+  (`fs_order_test` 6/6, `fs_order_windows_test` 5/5, `env_windows_test`
+  11 passed + 1 skipped — the non-elevated case honestly skipped because the
+  hosted runner is elevated, not counted as a pass) and the full macOS 26
+  clang debug/release matrix (an initial macOS build failure from referencing
+  `fdatasync` on a platform without it was found by CI and fixed by guarding
+  the call under `HAVE_FDATASYNC`, matching `env_posix.cc`).
+- E38 crash rig on the school machine: `pe-e38.iso` built with the E37 recipe
+  (probe injected into both WIM indexes; extracted copy md5-matches the local
+  probe) and md5-verified on the rig. Two real-rig defects were found and fixed
+  during the prep/pilot bring-up, both recorded here rather than hidden:
+  (1) the first probe revision wrote the crash trigger to a newly created
+  `TRIGGER.TXT` seeked to offset 3114496, but the host watcher polls the
+  **pre-baked `E34TRIG` file at that fixed volume offset** — the token landed
+  at volume offset 6232064 and the watcher timed out; the probe now opens
+  `E34TRIG` with `OPEN_EXISTING` and writes from offset 0, byte-for-byte like
+  `e35-probe.cpp`. (2) `e38-run.sh` used `mkdir` for the per-trial directory,
+  which fails when the `e38/` parent does not exist yet; changed to `mkdir -p`.
+  With both fixes, `e38-prep.sh` completed successfully: `prep_result ok=true`,
+  `e38-base.img` sha256 `0e4d4769...` and a `detected` kill receipt carrying
+  `E34CUT,PREP,0,...`.
+- First production-Env pilot trial (`E38-E-w0s0c0-1`, arm E / workload
+  `create_before_delete` / step 0 / cut 0 = crash right after `create`):
+  **completed end to end and classified PASS**. The guest ran the real
+  `leveldb::Env` create through the linked workload, the host kill receipt
+  (`E34CUT,E,1,...`) shows a detected/terminated QEMU, the journal was replayed
+  to `LAST`, and the recovery boot reported a readable snapshot with
+  `recover_verify ok=true`; `analyze_e38.py` independently re-derived the
+  invariant from the snapshot and agreed (PASS, not BADG/INVALID). The raw
+  evidence (both manifests, both kill receipts, `run.log`, `probe.txt`) is in
+  `docs/powercut/e38/results/E38-E-w0s0c0-1/` with `pilot.csv`/`pilot.json`.
+  This proves the probe/classifier chain on a real VM; it is one trial, not a
+  reliability claim.
+- Full trial matrix: **pending** (see the matrix-size note below).
 - CI integration: new suites run in the Windows quick gate and full matrix; the
   production-Env crash result is rig-only (hosted runners cannot power-cycle a
   VM).

@@ -1,0 +1,24 @@
+{
+ "disagreement": {},
+ "invalid": {},
+ "note": "PASS = recovered directory satisfies the workload invariant (guest Verify and this independent re-check agree); FAIL = invariant violated; BADG = guest and re-check disagree; INVALID = harness evidence incomplete (not counted).",
+ "per_group": {
+  "E w0 (create_before_delete) step0 cut0": {
+   "attempted": 1,
+   "classes": {
+    "BADG": 0,
+    "FAIL": 0,
+    "INVALID": 0,
+    "PASS": 1
+   },
+   "invalid": 0,
+   "pass_rate": 1.0,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ],
+   "valid": 1
+  }
+ },
+ "trials_total": 1
+}

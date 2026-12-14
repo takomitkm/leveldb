@@ -230,12 +230,17 @@ static bool WriteExternal(const std::string& path, const std::string& data) {
 static bool WriteTrigger(char lv, const std::string& arm,
                          const std::string& trial, unsigned long long ticks) {
   if (!lv) return false;
-  std::string path = std::string(1, lv) + ":\\TRIGGER.TXT";
+  /* E34TRIG is a pre-existing file baked into the E34LOG baseline image at a
+   * fixed volume offset (3114496); the host watcher polls that offset.  Write
+   * from offset 0 with OPEN_EXISTING exactly like e35-probe.cpp does - do not
+   * create a new file and do not seek, or the token lands at a different
+   * volume offset and the watcher times out. */
+  std::string path = std::string(1, lv) + ":\\E34TRIG";
   HANDLE th = CreateFileA(path.c_str(), GENERIC_WRITE, FILE_SHARE_READ,
-                          nullptr, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL,
+                          nullptr, OPEN_EXISTING,
+                          FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH,
                           nullptr);
   if (th == INVALID_HANDLE_VALUE) return false;
-  SetFilePointer(th, 3114496, nullptr, FILE_BEGIN);
   char buf[51];
   memset(buf, ' ', sizeof buf);
   int n = snprintf(buf, sizeof buf, "E34CUT,%s,%s,%llu", arm.c_str(),

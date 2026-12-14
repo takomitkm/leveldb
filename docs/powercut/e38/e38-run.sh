@@ -17,7 +17,7 @@ NAME2="${WIDX}${CUT}"          # probe reads NAME as two digits: workload+cut
 TAG="E38-$ARM-w${WIDX}s${STEP}c${CUT}-$N"
 D="e38/$TAG"
 if [ -e "$D" ]; then echo "EXISTS $D (refusing to overwrite)"; exit 9; fi
-mkdir "$D" || exit 3
+mkdir -p "$D" || exit 3
 exec > "$D/run.log" 2>&1
 echo "==== E38 arm=$ARM w=$WIDX step=$STEP cut=$CUT trial=$N port=$PB $(date '+%H:%M:%S.%N') ===="
 {
