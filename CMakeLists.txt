@@ -241,7 +241,12 @@ target_sources(leveldb
     "util/crc32c.cc"
     "util/crc32c.h"
     "util/env.cc"
+    "util/env_test_hooks.cc"
+    "util/env_test_hooks.h"
     "util/filter_policy.cc"
+    "util/fs_order_leveldb_env.cc"
+    "util/fs_order_workload.cc"
+    "util/fs_order_workload.h"
     "util/hash.cc"
     "util/hash.h"
     "util/logging.cc"
@@ -277,12 +282,14 @@ if (WIN32)
   target_sources(leveldb
     PRIVATE
       "util/env_windows.cc"
+      "util/fs_order_windows.cc"
       "util/windows_logger.h"
   )
 else (WIN32)
   target_sources(leveldb
     PRIVATE
       "util/env_posix.cc"
+      "util/fs_order_posix.cc"
       "util/posix_logger.h"
   )
 endif (WIN32)
@@ -476,7 +483,20 @@ if(LEVELDB_BUILD_TESTS)
       LEVELDB_WINDOWS_UTF8_PATHS=$<BOOL:${LEVELDB_WINDOWS_UTF8_PATHS}>)
   endif(WIN32)
 
+  # The fs_order workload symbols are internal to the static leveldb library
+  # (not LEVELDB_EXPORT), so these tests build only against the static library,
+  # alongside the env_{posix,windows}_tests that share the same constraint.
   if(NOT BUILD_SHARED_LIBS)
+    # Portable fs-order workload and verifier tests.  These run on every
+    # platform and through the real leveldb::Env where the workload can be
+    # expressed with Env primitives.
+    leveldb_test("util/fs_order_test.cc")
+    if(WIN32)
+      leveldb_test("util/fs_order_windows_test.cc")
+    else(WIN32)
+      leveldb_test("util/fs_order_posix_test.cc")
+    endif(WIN32)
+
     # TODO(costan): This test also uses
     #               "util/env_{posix|windows}_test_helper.h"
     if (WIN32)

@@ -34,6 +34,7 @@
 #include "port/port.h"
 #include "port/thread_annotations.h"
 #include "util/env_posix_test_helper.h"
+#include "util/env_test_hooks.h"
 #include "util/posix_logger.h"
 
 namespace leveldb {
@@ -352,11 +353,23 @@ class PosixWritableFile final : public WritableFile {
       return status;
     }
 
+    const unsigned long write_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kFileWrite,
+                                  filename_);
+    if (write_injected != 0) {
+      return PosixError(filename_, static_cast<int>(write_injected));
+    }
     status = FlushBuffer();
     if (!status.ok()) {
       return status;
     }
 
+    const unsigned long flush_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kFileFlush,
+                                  filename_);
+    if (flush_injected != 0) {
+      return PosixError(filename_, static_cast<int>(flush_injected));
+    }
     return SyncFd(fd_, filename_);
   }
 
@@ -388,11 +401,24 @@ class PosixWritableFile final : public WritableFile {
       return status;
     }
 
+    const unsigned long open_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kDirOpen, dirname_);
+    if (open_injected != 0) {
+      return PosixError(dirname_, static_cast<int>(open_injected));
+    }
+
     int fd = ::open(dirname_.c_str(), O_RDONLY | kOpenBaseFlags);
     if (fd < 0) {
       status = PosixError(dirname_, errno);
     } else {
-      status = SyncFd(fd, dirname_);
+      const unsigned long flush_injected =
+          env_internal::RunSyncHook(env_internal::SyncStep::kDirFlush,
+                                    dirname_);
+      if (flush_injected != 0) {
+        status = PosixError(dirname_, static_cast<int>(flush_injected));
+      } else {
+        status = SyncFd(fd, dirname_);
+      }
       ::close(fd);
     }
     return status;

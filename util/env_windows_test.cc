@@ -18,6 +18,7 @@
 #include "gtest/gtest.h"
 #include "leveldb/env.h"
 #include "port/port.h"
+#include "util/env_test_hooks.h"
 #include "util/env_windows_test_helper.h"
 #include "util/testutil.h"
 
@@ -504,6 +505,176 @@ TEST_F(EnvWindowsTest, HugeReadRequestServedInChunks) {
     delete files[i];
   }
   ASSERT_LEVELDB_OK(env_->RemoveFile(test_file));
+}
+
+namespace {
+
+struct SyncTrace {
+  std::vector<std::string> steps;
+  std::vector<std::string> paths;
+  int fail_step = -1;
+  unsigned long fail_code = 0;
+};
+
+SyncTrace* g_trace = nullptr;
+
+const char* SyncStepName(env_internal::SyncStep step) {
+  switch (step) {
+    case env_internal::SyncStep::kDirOpen:
+      return "dir-open";
+    case env_internal::SyncStep::kDirFlush:
+      return "dir-flush";
+    case env_internal::SyncStep::kFileWrite:
+      return "file-write";
+    case env_internal::SyncStep::kFileFlush:
+      return "file-flush";
+  }
+  return "unknown";
+}
+
+unsigned long TraceSyncHook(env_internal::SyncStep step,
+                            const std::string& path) {
+  if (g_trace == nullptr) return 0;
+  g_trace->steps.push_back(SyncStepName(step));
+  g_trace->paths.push_back(path);
+  if (static_cast<int>(g_trace->steps.size()) - 1 == g_trace->fail_step) {
+    return g_trace->fail_code;
+  }
+  return 0;
+}
+
+class ScopedSyncHook {
+ public:
+  explicit ScopedSyncHook(SyncTrace* trace) {
+    g_trace = trace;
+    env_internal::g_sync_hook = TraceSyncHook;
+  }
+  ~ScopedSyncHook() {
+    env_internal::g_sync_hook = nullptr;
+    g_trace = nullptr;
+  }
+};
+
+void SyncExistingFile(Env* env, const std::string& path, SyncTrace* trace) {
+  WritableFile* file = nullptr;
+  ASSERT_LEVELDB_OK(env->NewWritableFile(path, &file));
+  ASSERT_LEVELDB_OK(file->Append("manifest-data"));
+  {
+    ScopedSyncHook hook(trace);
+    ASSERT_LEVELDB_OK(file->Sync());
+  }
+  ASSERT_LEVELDB_OK(file->Close());
+  delete file;
+}
+
+}  // namespace
+
+TEST_F(EnvWindowsTest, ManifestSyncOrder) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  const std::string manifest = test_dir + "/MANIFEST-000777";
+  SyncTrace trace;
+  SyncExistingFile(env_, manifest, &trace);
+  ASSERT_EQ(trace.steps.size(), 4u);
+  ASSERT_EQ(trace.steps[0], "dir-open");
+  ASSERT_EQ(trace.steps[1], "dir-flush");
+  ASSERT_EQ(trace.steps[2], "file-write");
+  ASSERT_EQ(trace.steps[3], "file-flush");
+  ASSERT_EQ(trace.paths[0], test_dir);
+  ASSERT_EQ(trace.paths[1], test_dir);
+  ASSERT_EQ(trace.paths[2], manifest);
+  ASSERT_EQ(trace.paths[3], manifest);
+  ASSERT_LEVELDB_OK(env_->RemoveFile(manifest));
+}
+
+TEST_F(EnvWindowsTest, NonManifestSyncSkipsDirectory) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  const std::string log = test_dir + "/000777.log";
+  SyncTrace trace;
+  SyncExistingFile(env_, log, &trace);
+  ASSERT_EQ(trace.steps.size(), 2u);
+  ASSERT_EQ(trace.steps[0], "file-write");
+  ASSERT_EQ(trace.steps[1], "file-flush");
+  ASSERT_LEVELDB_OK(env_->RemoveFile(log));
+}
+
+TEST_F(EnvWindowsTest, ManifestSyncRepeatedCallsRepeatTheOrder) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  const std::string manifest = test_dir + "/MANIFEST-000778";
+  WritableFile* file = nullptr;
+  ASSERT_LEVELDB_OK(env_->NewWritableFile(manifest, &file));
+  ASSERT_LEVELDB_OK(file->Append("first"));
+  SyncTrace trace;
+  {
+    ScopedSyncHook hook(&trace);
+    ASSERT_LEVELDB_OK(file->Sync());
+    ASSERT_LEVELDB_OK(file->Append("second"));
+    ASSERT_LEVELDB_OK(file->Sync());
+  }
+  ASSERT_EQ(trace.steps.size(), 8u);
+  for (int call = 0; call < 2; ++call) {
+    ASSERT_EQ(trace.steps[call * 4 + 0], "dir-open");
+    ASSERT_EQ(trace.steps[call * 4 + 1], "dir-flush");
+    ASSERT_EQ(trace.steps[call * 4 + 2], "file-write");
+    ASSERT_EQ(trace.steps[call * 4 + 3], "file-flush");
+  }
+  ASSERT_LEVELDB_OK(file->Close());
+  delete file;
+  ASSERT_LEVELDB_OK(env_->RemoveFile(manifest));
+}
+
+TEST_F(EnvWindowsTest, ManifestSyncFailuresAreReturned) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  const std::string manifest = test_dir + "/MANIFEST-000779";
+  WritableFile* file = nullptr;
+  ASSERT_LEVELDB_OK(env_->NewWritableFile(manifest, &file));
+  ASSERT_LEVELDB_OK(file->Append("data"));
+  const unsigned long codes[] = {ERROR_ACCESS_DENIED, ERROR_IO_DEVICE,
+                                 ERROR_WRITE_FAULT, ERROR_IO_DEVICE};
+  for (int fail_step = 0; fail_step < 4; ++fail_step) {
+    SyncTrace trace;
+    trace.fail_step = fail_step;
+    trace.fail_code = codes[fail_step];
+    ScopedSyncHook hook(&trace);
+    ASSERT_FALSE(file->Sync().ok()) << "fail_step=" << fail_step;
+  }
+  ASSERT_LEVELDB_OK(file->Sync());
+  ASSERT_LEVELDB_OK(file->Close());
+  delete file;
+  ASSERT_LEVELDB_OK(env_->RemoveFile(manifest));
+}
+
+TEST_F(EnvWindowsTest, ManifestSyncFailureDoesNotLeakHandles) {
+  std::string test_dir;
+  ASSERT_LEVELDB_OK(env_->GetTestDirectory(&test_dir));
+  const std::string manifest = test_dir + "/MANIFEST-000780";
+  WritableFile* file = nullptr;
+  ASSERT_LEVELDB_OK(env_->NewWritableFile(manifest, &file));
+  ASSERT_LEVELDB_OK(file->Append("data"));
+  DWORD before = 0;
+  ASSERT_TRUE(::GetProcessHandleCount(::GetCurrentProcess(), &before) != 0);
+  {
+    SyncTrace trace;
+    trace.fail_step = 1;  // directory flush: the directory handle is open
+    trace.fail_code = ERROR_IO_DEVICE;
+    ScopedSyncHook hook(&trace);
+    for (int i = 0; i < 200; ++i) {
+      trace.steps.clear();
+      trace.paths.clear();
+      EXPECT_FALSE(file->Sync().ok());
+    }
+  }
+  DWORD after = 0;
+  ASSERT_TRUE(::GetProcessHandleCount(::GetCurrentProcess(), &after) != 0);
+  EXPECT_LE(after, before + 4)
+      << "handle count grew from " << before << " to " << after;
+  ASSERT_LEVELDB_OK(file->Sync());
+  ASSERT_LEVELDB_OK(file->Close());
+  delete file;
+  ASSERT_LEVELDB_OK(env_->RemoveFile(manifest));
 }
 
 }  // namespace leveldb

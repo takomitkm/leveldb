@@ -31,6 +31,7 @@
 #include "port/port.h"
 #include "port/thread_annotations.h"
 #include "util/env_windows_test_helper.h"
+#include "util/env_test_hooks.h"
 #include "util/logging.h"
 #include "util/mutexlock.h"
 #include "util/windows_logger.h"
@@ -439,11 +440,24 @@ class WindowsWritableFile : public WritableFile {
       return status;
     }
 
+    const unsigned long write_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kFileWrite,
+                                  filename_);
+    if (write_injected != 0) {
+      return Status::IOError(filename_,
+                             GetWindowsErrorMessage(write_injected));
+    }
     status = FlushBuffer();
     if (!status.ok()) {
       return status;
     }
 
+    const unsigned long flush_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kFileFlush,
+                                  filename_);
+    if (flush_injected != 0) {
+      return Status::IOError(filename_, GetWindowsErrorMessage(flush_injected));
+    }
     if (!::FlushFileBuffers(handle_.get())) {
       return Status::IOError(filename_,
                              GetWindowsErrorMessage(::GetLastError()));
@@ -478,12 +492,25 @@ class WindowsWritableFile : public WritableFile {
       return status;
     }
 
+    const unsigned long open_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kDirOpen, dirname_);
+    if (open_injected != 0) {
+      return Status::IOError(dirname_,
+                             GetWindowsErrorMessage(open_injected));
+    }
+
     ScopedHandle dir(::CreateFileW(
         WideCharPathFromNarrow(dirname_).c_str(), GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
         OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, nullptr));
     if (!dir.is_valid()) {
       return WindowsError(dirname_, ::GetLastError());
+    }
+    const unsigned long flush_injected =
+        env_internal::RunSyncHook(env_internal::SyncStep::kDirFlush, dirname_);
+    if (flush_injected != 0) {
+      return Status::IOError(dirname_,
+                             GetWindowsErrorMessage(flush_injected));
     }
     if (!::FlushFileBuffers(dir.get())) {
       return WindowsError(dirname_, ::GetLastError());

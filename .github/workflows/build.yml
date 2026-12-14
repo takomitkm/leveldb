@@ -55,6 +55,26 @@ jobs:
         ./leveldb_tests
         --gtest_filter='ArenaTest.*:BloomTest.*:CRC.*:CacheTest.*:Coding.*:FileNameTest.*:FormatTest.*:HASH.*:Logging.*:SkipTest.*:VersionEditTest.*:WriteBatchTest.*'
 
+    # E38 fs-order workload suites (portable core + POSIX adapter).  The
+    # standalone binaries fail loudly if the selection goes empty, same
+    # discipline as win-quick below.
+    - name: Run fs-order workload suites
+      working-directory: ${{ github.workspace }}/build
+      run: |
+        set -o pipefail
+        ./fs_order_test 2>&1 | tee fs_order_linux.log
+        ./fs_order_posix_test 2>&1 | tee fs_order_posix_linux.log
+        p1=$(grep -oE '\[  PASSED  \] [0-9]+ tests?' fs_order_linux.log | grep -oE '[0-9]+' | head -1)
+        p2=$(grep -oE '\[  PASSED  \] [0-9]+ tests?' fs_order_posix_linux.log | grep -oE '[0-9]+' | head -1)
+        if [ "${p1:-0}" -lt 6 ]; then
+          echo "::error::fs_order_test passed ${p1:-0} cases, expected at least 6"
+          exit 1
+        fi
+        if [ "${p2:-0}" -lt 4 ]; then
+          echo "::error::fs_order_posix_test passed ${p2:-0} cases, expected at least 4"
+          exit 1
+        fi
+
     - name: Upload test logs on failure
       if: failure()
       uses: actions/upload-artifact@v4
@@ -104,7 +124,7 @@ jobs:
       shell: bash
       run: >-
         cmake --build build --config Debug --parallel
-        --target env_windows_test leveldb_tests
+        --target env_windows_test leveldb_tests fs_order_test fs_order_windows_test
 
     # ctest -R selects the standalone env_windows_test ctest entry, which
     # carries all four EnvWindowsTest cases. The FileNameTest/Logging cases
@@ -121,8 +141,36 @@ jobs:
         # A filter that silently matches nothing must not pass: the gtest
         # summary has to report every case the suite is supposed to contain.
         passed=$(grep -oE '\[  PASSED  \] [0-9]+ tests?' win_quick_env_ctest.log | grep -oE '[0-9]+' | head -1)
-        if [ "${passed:-0}" -lt 4 ]; then
-          echo "::error::env_windows_test reported ${passed:-0} passing gtest cases, expected at least 4 (selection went empty or the suite shrank)"
+        # env_windows_test now has twelve cases (seven original + five E38
+        # Sync-order/fault-injection cases).  On GitHub's elevated runner,
+        # ManifestSyncDoesNotRequireVolumeRootWrite skips, and
+        # HugeReadRequestServedInChunks skips if it cannot commit 4 GiB, so at
+        # most two are not counted as PASSED.  Floor at 9: a genuinely dropped
+        # or empty-selection failure trips it, a legitimate skip does not.
+        if [ "${passed:-0}" -lt 9 ]; then
+          echo "::error::env_windows_test reported ${passed:-0} passing gtest cases, expected at least 9 (selection went empty or the suite shrank)"
+          exit 1
+        fi
+
+    # E38 fs-order suites on real Windows/NTFS: the seven workloads through
+    # the production leveldb::Env, and the raw Win32 adapter across every
+    # sync policy.  These run on the hosted runner; they prove the code and
+    # the in-process semantics, not power-cut durability (see E38-RESULTS.md).
+    - name: Run fs-order suites (Windows)
+      shell: bash
+      working-directory: ${{ github.workspace }}/build
+      run: |
+        set -o pipefail
+        ./Debug/fs_order_test.exe 2>&1 | tee win_quick_fs_order.log
+        ./Debug/fs_order_windows_test.exe 2>&1 | tee win_quick_fs_order_windows.log
+        p1=$(grep -oE '\[  PASSED  \] [0-9]+ tests?' win_quick_fs_order.log | grep -oE '[0-9]+' | head -1)
+        p2=$(grep -oE '\[  PASSED  \] [0-9]+ tests?' win_quick_fs_order_windows.log | grep -oE '[0-9]+' | head -1)
+        if [ "${p1:-0}" -lt 6 ]; then
+          echo "::error::fs_order_test passed ${p1:-0} cases, expected at least 6"
+          exit 1
+        fi
+        if [ "${p2:-0}" -lt 4 ]; then
+          echo "::error::fs_order_windows_test passed ${p2:-0} cases, expected at least 4 (experimental-volume-root may skip)"
           exit 1
         fi
 
