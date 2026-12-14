@@ -1,0 +1,44 @@
+# E38 production-Env arm E order file.
+# Each line: ARM WIDX CUT STEP trial (cut = sub-operation index to crash after).
+# Seven workloads x five crash cut points = 35 trials.  Sub counts per workload:
+# w0 create_before_delete 5 subs (0..4); w1 delete_before_create 5; w2
+# rename_before_rename 2; w3 rename_before_write_to_another_file 6; w4
+# rename_before_write_to_log 6; w5 delete_before_write_to_log 9;
+# w6 create_before_write_to_log 9.  Cuts chosen to span create/write/sync-dir,
+# rename, and the log write - the points the fs-order tool's invariants target.
+E 0 0 0 101
+E 0 2 0 2
+E 0 4 0 3
+E 1 0 0 4
+E 1 2 0 5
+E 1 4 0 6
+E 2 0 0 7
+E 2 1 0 8
+E 3 0 0 9
+E 3 1 0 10
+E 3 3 0 11
+E 3 5 0 12
+E 4 0 0 13
+E 4 1 0 14
+E 4 3 0 15
+E 4 5 0 16
+E 5 0 0 17
+E 5 3 0 18
+E 5 5 0 19
+E 5 8 0 20
+E 6 0 0 21
+E 6 3 0 22
+E 6 5 0 23
+E 6 8 0 24
+# second pass over the rename/log workloads at step 1 (state advanced once)
+E 3 0 1 25
+E 3 1 1 26
+E 4 0 1 27
+E 4 1 1 28
+E 5 0 1 29
+E 5 4 1 30
+E 6 0 1 31
+E 6 4 1 32
+E 2 0 1 33
+E 0 1 1 34
+E 1 1 1 35
