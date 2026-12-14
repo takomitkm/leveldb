@@ -259,5 +259,9 @@ data/evidence-only tips (`2027567`, `9d7fe62`) changed no compiled code; on
 queue event (its sibling `macos-26 clang release` was `success`, and the same
 debug cell passed on `987ab44`), which is a scheduler cancellation, not a test
 failure. Empty commit `9d7fe62` did not create a new workflow run (GitHub does
-not always trigger on empty pushes), so `987ab44` remains the authoritative
-all-green CI signal for the compiled changes.
+not always trigger on empty pushes). Tip `54c78af` retriggered the workflows:
+all cells except `CI macos-26 clang debug` completed `success`, and that cell
+was again `cancelled` by the runner queue - a repeatable scheduler cancellation
+on this fork's macos-26 debug cell, not a test failure (its release sibling and
+the same debug cell on `987ab44` are green). `987ab44` therefore remains the
+authoritative all-green CI signal for the compiled changes.
