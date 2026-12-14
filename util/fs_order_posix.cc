@@ -41,19 +41,22 @@ Status PosixError(const std::string& path, int err) {
 
 Status SyncFd(int fd, const std::string& path, PosixSyncMode mode) {
 #if HAVE_FULLFSYNC
-  // Match env_posix.cc: on macOS fsync()/fdatasync() alone do not survive a
-  // power failure; fcntl(F_FULLFSYNC) does, with a fallback when unsupported.
+  // Match env_posix.cc: on macOS fsync() alone does not survive a power
+  // failure; fcntl(F_FULLFSYNC) does, with a fallback when unsupported.
   if (::fcntl(fd, F_FULLFSYNC) == 0) return Status::OK();
 #endif  // HAVE_FULLFSYNC
 #if HAVE_FDATASYNC
-  const bool want_fdatasync = (mode == PosixSyncMode::kFdatasync);
+  // fdatasync() must only be referenced where it exists (a C++ ternary
+  // requires both operands to compile, even the untaken one, and macOS has no
+  // fdatasync).  env_posix.cc guards it the same way.
+  const int result =
+      (mode == PosixSyncMode::kFdatasync) ? ::fdatasync(fd) : ::fsync(fd);
 #else
-  // No fdatasync() on this platform: PosixSyncMode::kFdatasync degrades to
-  // fsync() (the same fallback env_posix.cc uses), never a compile error.
-  const bool want_fdatasync = false;
+  // No fdatasync() on this platform: kFdatasync degrades to fsync() (the same
+  // fallback env_posix.cc uses), never a compile error.
   (void)mode;
+  const int result = ::fsync(fd);
 #endif  // HAVE_FDATASYNC
-  const int result = want_fdatasync ? ::fdatasync(fd) : ::fsync(fd);
   if (result != 0) return PosixError(path, errno);
   return Status::OK();
 }
