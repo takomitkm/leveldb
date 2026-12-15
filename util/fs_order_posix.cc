@@ -232,7 +232,15 @@ class PosixFileSystem : public FileSystem {
 
 std::unique_ptr<FileSystem> NewPosixFileSystem(SyncPolicy policy,
                                                PosixSyncMode sync_mode) {
-  if (policy == SyncPolicy::kExperimentalVolumeRoot) return nullptr;
+  // These are Win32-only controls (they name MOVEFILE_WRITE_THROUGH / target
+  // reopen steps that have no POSIX equivalent).  Refuse them rather than
+  // silently degrading to a policy that means something else.
+  if (policy == SyncPolicy::kExperimentalVolumeRoot ||
+      policy == SyncPolicy::kWriteThroughNoTarget ||
+      policy == SyncPolicy::kPlainRenameTargetFlush ||
+      policy == SyncPolicy::kPlainRenameOnly) {
+    return nullptr;
+  }
   return std::unique_ptr<FileSystem>(new PosixFileSystem(policy, sync_mode));
 }
 

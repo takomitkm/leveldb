@@ -238,14 +238,19 @@ TEST_F(FsOrderTest, EnvPoliciesThatNeedDirectorySyncAreRejected) {
   ASSERT_EQ(NewEnvFileSystem(env_, SyncPolicy::kProductionWithDir), nullptr);
   ASSERT_EQ(NewEnvFileSystem(env_, SyncPolicy::kExperimentalVolumeRoot),
             nullptr);
+  // E39 Win32-only dimension controls have no Env/POSIX equivalent.
+  ASSERT_EQ(NewEnvFileSystem(env_, SyncPolicy::kWriteThroughNoTarget), nullptr);
+  ASSERT_EQ(NewEnvFileSystem(env_, SyncPolicy::kPlainRenameTargetFlush), nullptr);
+  ASSERT_EQ(NewEnvFileSystem(env_, SyncPolicy::kPlainRenameOnly), nullptr);
 }
 
 TEST_F(FsOrderTest, PolicyNamesRoundTrip) {
   const SyncPolicy policies[] = {
-      SyncPolicy::kNoSync,    SyncPolicy::kFileOnly,
-      SyncPolicy::kParentDir, SyncPolicy::kProduction,
-      SyncPolicy::kProductionWithDir,
-      SyncPolicy::kExperimentalVolumeRoot,
+      SyncPolicy::kNoSync,             SyncPolicy::kFileOnly,
+      SyncPolicy::kParentDir,          SyncPolicy::kProduction,
+      SyncPolicy::kProductionWithDir,  SyncPolicy::kExperimentalVolumeRoot,
+      SyncPolicy::kWriteThroughNoTarget, SyncPolicy::kPlainRenameTargetFlush,
+      SyncPolicy::kPlainRenameOnly,
   };
   for (SyncPolicy policy : policies) {
     SyncPolicy parsed = SyncPolicy::kNoSync;

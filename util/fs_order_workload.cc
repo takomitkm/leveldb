@@ -580,6 +580,12 @@ const char* SyncPolicyName(SyncPolicy policy) {
       return "production+dir";
     case SyncPolicy::kExperimentalVolumeRoot:
       return "experimental-volume-root";
+    case SyncPolicy::kWriteThroughNoTarget:
+      return "wt-no-target";
+    case SyncPolicy::kPlainRenameTargetFlush:
+      return "plain-rename-target-flush";
+    case SyncPolicy::kPlainRenameOnly:
+      return "plain-rename-only";
   }
   return "unknown";
 }
@@ -597,6 +603,12 @@ bool ParseSyncPolicy(const std::string& name, SyncPolicy* policy) {
     *policy = SyncPolicy::kProductionWithDir;
   } else if (name == "experimental-volume-root") {
     *policy = SyncPolicy::kExperimentalVolumeRoot;
+  } else if (name == "wt-no-target") {
+    *policy = SyncPolicy::kWriteThroughNoTarget;
+  } else if (name == "plain-rename-target-flush") {
+    *policy = SyncPolicy::kPlainRenameTargetFlush;
+  } else if (name == "plain-rename-only") {
+    *policy = SyncPolicy::kPlainRenameOnly;
   } else {
     return false;
   }

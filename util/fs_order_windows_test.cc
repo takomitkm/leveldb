@@ -127,9 +127,10 @@ class FsOrderWindowsTest : public testing::Test {
 
 TEST_F(FsOrderWindowsTest, AllWorkloadsAllPolicies) {
   const SyncPolicy policies[] = {
-      SyncPolicy::kNoSync,    SyncPolicy::kFileOnly,
-      SyncPolicy::kParentDir, SyncPolicy::kProduction,
-      SyncPolicy::kProductionWithDir,
+      SyncPolicy::kNoSync,            SyncPolicy::kFileOnly,
+      SyncPolicy::kParentDir,         SyncPolicy::kProduction,
+      SyncPolicy::kProductionWithDir, SyncPolicy::kWriteThroughNoTarget,
+      SyncPolicy::kPlainRenameTargetFlush, SyncPolicy::kPlainRenameOnly,
   };
   for (int index = 0; index < kNumWorkloads; ++index) {
     for (SyncPolicy policy : policies) {

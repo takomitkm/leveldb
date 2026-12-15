@@ -185,6 +185,18 @@ def judge(tag, d, legacy=False):
                             (status.get("status"), status.get("rc")))
 
     start = one_strict(trial, "trial_start", problems, "trial")
+    if not legacy:
+        # B3: E39 guests must announce the build-id compiled into their
+        # binary; a mismatch with the provenance manifest invalidates.  E38
+        # evidence predates this event and is checked in --legacy mode only.
+        identity = one_strict(trial, "runtime_identity", problems, "trial")
+        if identity:
+            if not identity.get("build_id") or identity["build_id"] == "UNSET":
+                problems.append("runtime_identity build_id missing/UNSET")
+            prov = load_json(os.path.join(d, "build.provenance.json"))
+            if prov and identity["build_id"] != prov.get("build_id"):
+                problems.append("runtime build_id %r != provenance %r" %
+                                (identity["build_id"], prov.get("build_id")))
     plan = one_strict(trial, "sub_plan", problems, "trial")
     op_end = one_strict(trial, "op_end", problems, "trial")
     if start:

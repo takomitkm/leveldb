@@ -173,3 +173,29 @@ CI 接线：`.github/workflows/e39-selftests.yml`（Linux + Windows hosted runne
 
 **阶段 1 门槛判定**：审计缺陷已修、self-test 全绿、CI 已接线 —— 满足进入
 阶段 2（GitHub Actions 能力探测）的条件。大规模 crash matrix 仍未开始。
+
+## 8. 阶段 2：hosted runner 能力探测结果（真实 runner artifact）
+
+`.github/workflows/e39-capability-probe.yml` 在真实 GHA runner 上运行
+（run `49634904306`，success），artifact 中的实测输出：
+
+**Ubuntu 24.04 runner（`e39-linux-capability.txt`）**：
+`qemu=MISSING`、`qemu_img=MISSING`、`blklogwrites_in_qemu_img=0`、
+`kvm_dev=absent`；有 `/boot/vmlinuz-*`、`mkfs.ext4`。
+→ **判定：Linux QEMU crash/replay 在 GHA 受阻**。runner 没有 QEMU/KVM；
+即便 `apt install qemu-system-x86` 可行，也没有经过验证的 guest 启动 +
+外部控制通道 + `blklogwrites` LAST replay 流程，按任务书"不得用较弱进程
+kill 冒充"，正式 Linux ext4 crash 实验移到校机（本机 WSL 有 QEMU 10.2.1
+且 `qemu-img --help` 列出 `blklogwrites`，可作为校机方案的能力旁证）。
+
+**Windows 2025 runner（`e39-windows-capability.txt`）**：
+`qemu=空`、`qemu_img=空`、`wimlib=空`（MSYS2 目录存在但无工具）。
+→ **判定：Windows QEMU crash/replay 在 GHA 受阻**，正式 Windows NTFS
+crash 矩阵必须用校机（沿用 E34–E38 已验证的 QEMU + blklogwrites rig）。
+
+CI 能做的部分已完成并全绿：E39 self-tests（Linux + Windows 两平台 success）、
+既有 fs_order/manager/Sync-order 单测在 quick/win-quick/full matrix 中编译运行。
+一个 `CI ubuntu-24.04 gcc release` cell 因 `packages.microsoft.com 403
+Forbidden`（apt 源基础设施）失败，与代码无关；macOS debug/release 在
+fork 上反复被 runner 队列 cancelled/queued（同代码在 E38 tip 曾 success），
+均如实记录为 runner 事件，不删记录、不拿其他平台替代。

@@ -170,11 +170,11 @@ class WindowsFileSystem : public FileSystem {
     const std::wstring wfrom = Utf8ToWide(from);
     const std::wstring wto = Utf8ToWide(to);
     DWORD flags = MOVEFILE_REPLACE_EXISTING;
-    if (ProductionRename()) flags |= MOVEFILE_WRITE_THROUGH;
+    if (WriteThroughRename()) flags |= MOVEFILE_WRITE_THROUGH;
     if (!::MoveFileExW(wfrom.c_str(), wto.c_str(), flags)) {
       return WindowsError(from, ::GetLastError());
     }
-    if (!ProductionRename()) return Status::OK();
+    if (!TargetFlushAfterRename()) return Status::OK();
     // Shipped env_windows.cc: reopen the renamed target and flush it.
     ScopedHandle target(::CreateFileW(
         wto.c_str(), GENERIC_WRITE, kShareAll, nullptr, OPEN_EXISTING,
@@ -263,9 +263,28 @@ class WindowsFileSystem : public FileSystem {
   static constexpr DWORD kShareAll =
       FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
 
-  bool ProductionRename() const {
-    return policy_ == SyncPolicy::kProduction ||
-           policy_ == SyncPolicy::kProductionWithDir;
+  // E39 dimension predicates - each policy name maps to an explicit choice
+  // for every dimension instead of a single opaque "production" label.
+  bool WriteThroughRename() const {
+    switch (policy_) {
+      case SyncPolicy::kProduction:
+      case SyncPolicy::kProductionWithDir:
+      case SyncPolicy::kWriteThroughNoTarget:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  bool TargetFlushAfterRename() const {
+    switch (policy_) {
+      case SyncPolicy::kProduction:
+      case SyncPolicy::kProductionWithDir:
+      case SyncPolicy::kPlainRenameTargetFlush:
+        return true;
+      default:
+        return false;
+    }
   }
 
   bool DirectorySyncEnabled() const {

@@ -60,6 +60,13 @@ enum class SyncPolicy {
   kProduction = 3,
   kProductionWithDir = 4,
   kExperimentalVolumeRoot = 5,
+  // E39 fine-grained controls: each isolates ONE dimension so the crash
+  // matrix can attribute a difference to a specific call.  Values are
+  // appended so E38's serialized policy numbers stay valid.
+  kWriteThroughNoTarget = 6,  // file flush + MOVEFILE_WRITE_THROUGH rename,
+                              // NO reopen/target flush (the E36 C3 shape)
+  kPlainRenameTargetFlush = 7,  // file flush + plain rename + reopen/target flush
+  kPlainRenameOnly = 8,         // file flush + plain rename, no target flush
 };
 
 const char* SyncPolicyName(SyncPolicy policy);

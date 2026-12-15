@@ -25,6 +25,7 @@ TICKS0 = 134417466156976200  # plausible FILETIME magnitude (2026-ish)
 BASE_TRIAL = [
     {"ev": "trial_start", "arm": "E", "workload": 0, "step": 0, "cut": 0,
      "trial": "1", "dir": "C:\\e39\\w0"},
+    {"ev": "runtime_identity", "build_id": "TESTBUILD", "arm": "E"},
     {"ev": "pre_snapshot", "ok": True},
     {"ev": "sub_plan", "subs": 5, "cut": 0},
     {"ev": "sub_end", "sub": 0, "name": "create", "ok": True, "err": "OK", "t": TICKS0},

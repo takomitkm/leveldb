@@ -46,6 +46,7 @@ jobs:
           set -euo pipefail
           python e39_state_table.py
           python e39-matrix-selftest.py
+          python e39-order-selftest.py
           python e39-provenance-selftest.py
           python e39-classifier-selftest.py
           python e38-reclassify.py
