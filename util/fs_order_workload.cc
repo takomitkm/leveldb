@@ -4,6 +4,8 @@
 
 #include "util/fs_order_workload.h"
 
+#include "docs/powercut/e39/e39_state_table_generated.h"
+
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -668,6 +670,79 @@ Status Runner::Step(uint64_t step) { return workload_->Step(dir_, fs_, step); }
 
 Status Runner::Verify(std::vector<std::string>* failures) const {
   return workload_->Verify(dir_, fs_, failures);
+}
+
+// --------------------------------------------------------- E39 strict verify
+//
+// The E38 per-workload Verify() functions check only coarse shape (file count,
+// consecutive names, last record) and cannot reject, e.g., a file "999" in
+// step 0 or a wrong record value.  VerifyStrict() loads the actual directory
+// into a canonical {name -> [records]} state and requires an exact match with
+// one of the generated allowed states for (workload, step).  The allowed-state
+// table is GENERATED from the same declarative model the Python classifier
+// uses, so neither side can drift from the other (E38's failure mode).
+Status VerifyStrict(int widx, uint64_t step, const std::string& dir,
+                    FileSystem* fs, std::vector<std::string>* failures) {
+  if (widx < 0 || widx >= kNumWorkloads) {
+    return Status::InvalidArgument("VerifyStrict: workload out of range");
+  }
+  std::vector<std::string> names;
+  Status status = fs->ListDir(dir, &names);
+  if (!status.ok()) return status;
+
+  std::map<std::string, std::vector<uint64_t>> observed;
+  for (const std::string& name : names) {
+    std::vector<uint64_t> records;
+    Status rs = fs->ReadFileRecords(dir + "/" + name, &records);
+    if (!rs.ok()) return rs;
+    observed[name] = std::move(records);
+  }
+
+  const std::vector<e39_generated::State> allowed =
+      e39_generated::AllowedStates(widx, step);
+  if (allowed.empty()) {
+    return Status::InvalidArgument("VerifyStrict: no model for w/step");
+  }
+
+  for (const e39_generated::State& candidate : allowed) {
+    if (candidate.size() != observed.size()) continue;
+    bool match = true;
+    for (const e39_generated::FileState& fs_entry : candidate) {
+      const auto it = observed.find(fs_entry.name);
+      if (it == observed.end() ||
+          it->second.size() != fs_entry.records.size()) {
+        match = false;
+        break;
+      }
+      size_t i = 0;
+      for (uint64_t expected : fs_entry.records) {
+        if (it->second[i++] != expected) {
+          match = false;
+          break;
+        }
+      }
+      if (!match) break;
+    }
+    if (match) return Status::OK();
+  }
+
+  if (failures != nullptr) {
+    std::string observed_str = "{";
+    for (const auto& entry : observed) {
+      observed_str += entry.first + ":[";
+      for (size_t i = 0; i < entry.second.size(); ++i) {
+        if (i) observed_str += ",";
+        observed_str += std::to_string(entry.second[i]);
+      }
+      observed_str += "],";
+    }
+    observed_str += "}";
+    failures->push_back("state " + observed_str +
+                        " is not an allowed state for workload " +
+                        std::to_string(widx) + " step " +
+                        std::to_string(step));
+  }
+  return Status::OK();  // an invariant violation is a failure message, not an IO error
 }
 
 }  // namespace fs_order

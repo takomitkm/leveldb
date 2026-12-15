@@ -1,0 +1,7 @@
+{
+ "note": "STRICT_FAIL = the archived recovery state is NOT in the exact allowed-state set for its (workload, step, cut); original E38 all.csv is untouched.",
+ "total": 36,
+ "verdicts": {
+  "PASS": 36
+ }
+}

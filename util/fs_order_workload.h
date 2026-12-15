@@ -166,6 +166,16 @@ class Workload {
                         std::vector<std::string>* failures) const = 0;
 };
 
+// E39 strict verifier: checks the directory state against the EXACT allowed
+// state set for (workload index, step), generated from the declarative model
+// in docs/powercut/e39/e39_state_table.py (see e39_state_table_generated.h).
+// Unlike the E38 per-workload Verify(), this rejects wrong names, wrong record
+// values, stray files and step-shape confusion.  |step| is required because
+// "is file k/value v legal" cannot be decided without knowing which step the
+// crash interrupted.
+Status VerifyStrict(int workload_index, uint64_t step, const std::string& dir,
+                    FileSystem* fs, std::vector<std::string>* failures);
+
 constexpr int kNumWorkloads = 7;
 
 // Index and name mapping (stable, used by the crash-rig probe):

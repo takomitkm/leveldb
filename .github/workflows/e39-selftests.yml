@@ -1,0 +1,67 @@
+name: e39-selftests
+
+# E39 stage-1 self-tests: the strict state table, strict classifier, provenance
+# recorder, matrix generator, and the E38 strict reclassification.  These run
+# on hosted runners (no QEMU, no rig); crash-replay stays on the school rig.
+on:
+  push:
+    paths:
+      - '.github/workflows/e39-selftests.yml'
+      - 'docs/powercut/e39/**'
+      - 'docs/powercut/e38/analyze_e38.py'
+      - 'util/fs_order_workload.*'
+      - 'util/fs_order_test.cc'
+  pull_request:
+    paths:
+      - '.github/workflows/e39-selftests.yml'
+      - 'docs/powercut/e39/**'
+      - 'docs/powercut/e38/analyze_e38.py'
+      - 'util/fs_order_workload.*'
+      - 'util/fs_order_test.cc'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftests:
+    name: E39 self-tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+
+      - name: Run E39 Python self-tests
+        shell: bash
+        working-directory: docs/powercut/e39
+        run: |
+          set -euo pipefail
+          python e39_state_table.py
+          python e39-matrix-selftest.py
+          python e39-provenance-selftest.py
+          python e39-classifier-selftest.py
+          python e38-reclassify.py
+
+      - name: Assert strict reclassification result
+        shell: bash
+        working-directory: docs/powercut/e39
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          d = json.load(open('e38-reclassified.json', encoding='utf-8'))
+          # E38's 36 archived snapshots must ALL be legal under the strict
+          # state table; a STRICT_FAIL here means the audit/verifier diverged.
+          assert d['total'] == 36, d
+          assert d['verdicts'].get('PASS') == 36, d
+          assert 'STRICT_FAIL' not in d['verdicts'], d
+          print('strict E38 reclassification: 36/36 PASS')
+          PY

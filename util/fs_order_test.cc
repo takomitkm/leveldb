@@ -256,6 +256,94 @@ TEST_F(FsOrderTest, PolicyNamesRoundTrip) {
   ASSERT_FALSE(ParseSyncPolicy("fsync", &parsed));
 }
 
+// E39 strict verifier: it must accept every legal state and reject the
+// E38 shape-verifier false positives (wrong name, wrong value, stray file,
+// step-shape confusion).  States are written directly to a fresh directory
+// with the production Env; VerifyStrict loads them back and checks against
+// the generated exact-state table.
+class StrictVerifyTest : public testing::Test {
+ protected:
+  void SetUp() override {
+    env_ = Env::Default();
+    std::string base;
+    ASSERT_LEVELDB_OK(env_->GetTestDirectory(&base));
+    static std::atomic<int> counter{0};
+    root_ = base + "/fs_strict_" + std::to_string(::getpid()) + "_" +
+            std::to_string(counter.fetch_add(1));
+    Clear();
+    ASSERT_LEVELDB_OK(env_->CreateDir(root_));
+  }
+  void TearDown() override {
+    if (!root_.empty()) Clear();
+  }
+  void Clear() {
+    std::vector<std::string> names;
+    if (env_->GetChildren(root_, &names).ok()) {
+      for (const std::string& n : names) {
+        if (n == "." || n == "..") continue;
+        const std::string p = root_ + "/" + n;
+        std::vector<std::string> sub;
+        if (env_->GetChildren(p, &sub).ok()) {
+          for (const std::string& g : sub) {
+            if (g == "." || g == "..") continue;
+            env_->RemoveFile(p + "/" + g);
+          }
+          env_->RemoveDir(p);
+        } else {
+          env_->RemoveFile(p);
+        }
+      }
+    }
+    env_->RemoveDir(root_);
+  }
+  void WriteState(const std::map<std::string, std::vector<uint64_t>>& state) {
+    for (const auto& entry : state) {
+      WritableFile* f = nullptr;
+      ASSERT_LEVELDB_OK(env_->NewWritableFile(root_ + "/" + entry.first, &f));
+      std::string bytes;
+      EncodeRecords(entry.second, &bytes);
+      if (!bytes.empty()) ASSERT_LEVELDB_OK(f->Append(bytes));
+      ASSERT_LEVELDB_OK(f->Close());
+      delete f;
+    }
+  }
+  bool StrictOk(int w, uint64_t step,
+                const std::map<std::string, std::vector<uint64_t>>& state) {
+    Clear();
+    if (!env_->CreateDir(root_).ok()) return false;
+    WriteState(state);
+    std::unique_ptr<FileSystem> fs = NewEnvFileSystem(env_, SyncPolicy::kProduction);
+    if (fs == nullptr) return false;
+    std::vector<std::string> failures;
+    Status s = VerifyStrict(w, step, root_, fs.get(), &failures);
+    return s.ok() && failures.empty();
+  }
+
+  Env* env_ = nullptr;
+  std::string root_;
+};
+
+TEST_F(StrictVerifyTest, AcceptsExactLegalStates) {
+  ASSERT_TRUE(StrictOk(0, 0, {{"0", {}}}));
+  ASSERT_TRUE(StrictOk(0, 0, {{"0", {}}, {"1", {}}}));
+  ASSERT_TRUE(StrictOk(2, 0, {{"1", {}}, {"2", {}}}));
+  ASSERT_TRUE(StrictOk(3, 0, {{"1", {1, 3}}, {"2", {2}}}));
+  ASSERT_TRUE(StrictOk(5, 0, {{"0", {0, 1}}}));
+  ASSERT_TRUE(StrictOk(6, 1, {{"0", {1, 2, 3}}, {"3", {}}}));
+}
+
+TEST_F(StrictVerifyTest, RejectsE38FalsePositives) {
+  // The exact counterexamples the E38 shape-verifiers accepted.
+  ASSERT_FALSE(StrictOk(0, 0, {{"999", {}}}));            // wrong name
+  ASSERT_FALSE(StrictOk(0, 0, {{"0", {999}}}));           // wrong record value
+  ASSERT_FALSE(StrictOk(1, 0, {{"999", {42}}}));          // wrong name+value
+  ASSERT_FALSE(StrictOk(2, 0, {{"5", {}}, {"6", {}}}));   // step-shape confusion
+  ASSERT_FALSE(StrictOk(3, 0, {{"1", {99, 3}}, {"2", {2}}}));  // impossible history
+  ASSERT_FALSE(StrictOk(4, 0, {{"0", {1, 2}}, {"2", {999}}}));  // stray value
+  ASSERT_FALSE(StrictOk(5, 0, {{"0", {999}}}));           // log value never written
+  ASSERT_FALSE(StrictOk(6, 0, {{"0", {7}}}));             // log value never written
+}
+
 }  // namespace
 }  // namespace fs_order
 }  // namespace leveldb
