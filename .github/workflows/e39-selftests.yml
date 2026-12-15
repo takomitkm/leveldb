@@ -55,6 +55,7 @@ jobs:
       - name: Build and run DB-core self-test (Linux only)
         if: runner.os == 'Linux'
         shell: bash
+        working-directory: docs/powercut/e39
         run: python e39-db-selftest.py
 
       - name: Assert strict reclassification result
