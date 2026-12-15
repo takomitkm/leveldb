@@ -145,10 +145,23 @@ LAST replay 真实、Wilson 分母正确、capability 结论与 artifact 一致�
 ## J. 阶段 6（校机正式 crash 矩阵）状态
 
 校机 `WIN11-HV1` 在线（SSH `school-guest`），E38 的 36 个 trial 证据仍在。
-E39 的 `e39-prep.sh` / `e39-run.sh` / probe / ISO 构建流程已就绪，
-`pe-e39.iso` 构建与上传**尚未执行**（等矩阵规模决定）。
-时间估算（4 车道，单 trial ~3.5 min）：pilot 90 ≈ 1.3h；breadth 1080 ≈ 15.8h；
-confirmation 1050 ≈ 15.3h。**任何 trial 都未启动**，以免在规模未定前独占校机。
+E39 构建完成并部署：`pe-e39.iso`（md5 `630fed09…`，probe md5 `0a576c11…`
+两 WIM index 一致，binary sha256 `980423bd…`，build_id `499ff5b9…`）；
+`e39-base.img` sha256 `f0977518…`（prep 7/7 workload ok）。
+
+**已跑的 trial**：
+- `E39-A-w0s0c0-1`（arm A 生产 Env / w0 / cut0）：**PASS**——status OK、build_id
+  与 provenance 一致、pre baseline 正确、cut-aware VerifyStrict 通过、LAST replay、
+  recovery verify ok。（该 trial 首次运行时 provenance 尚未上传，故其
+  `build.provenance.json` 为事后补入；正式 pilot 的 trial 在运行时自动携带，
+  见下。该 trial 保留为"链路 smoke"证据。）
+- **Pilot 矩阵**（`e39-order-pilot-rig.txt`，arms A–K × 6 主 workload = 66 trial，
+  4 车道，cut0）**运行中**；lane 汇总输出 ok/fail/skip（audit A3/A6）。
+  POSIX 臂 L–O 不在本 Windows rig（走 e39-posix-probe.cpp 的 Linux guest 路径，
+  本轮未搭 Linux guest，如实记录）。
+
+时间估算（4 车道，单 trial ~3.5 min）：pilot 66 ≈ 1 h；breadth 1080 ≈ 16h；
+confirmation 1050 ≈ 15h。用户选定 **A（pilot）**；breadth/confirmation 未启动。
 
 ## 最终工作纪律声明
 

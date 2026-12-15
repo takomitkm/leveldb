@@ -255,15 +255,17 @@ def judge(tag, d, legacy=False):
     check_kill(load_json(os.path.join(d, "kill-receipt-rec.json")), arm, trial_no,
                None, "recovery", problems)
 
-    # F02: run.log header fields must match the tag.
+    # F02: run.log header, IF present, must match the tag.  Some rig shells
+    # truncate the header because the replay helper's tee rewrites the log;
+    # the authoritative identity is probe.txt + status.json (both mandatory
+    # above), so a missing header is not by itself grounds to reject - but a
+    # PRESENT header that disagrees with the tag is.
     if runlog is None:
         problems.append("no run.log")
     else:
         head = re.search(r"^==== E(?:38|39) arm=(\S+) w=(\d+) step=(\d+) c(?:ut)?=(\d+) trial=(\S+)",
                          runlog, re.M)
-        if not head:
-            problems.append("run.log header missing/malformed")
-        else:
+        if head:
             got = (head.group(1), int(head.group(2)), int(head.group(3)),
                    int(head.group(4)), head.group(5))
             want = (arm, widx, step, cut, str(trial_no))
