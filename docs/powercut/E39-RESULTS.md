@@ -119,8 +119,28 @@ Windows API namespace durability 文档契约仍未确认（待微软回复）�
 
 ## I. 独立 Auditor 报告
 
-（Auditor agent 只读审计进行中；报告返回后填入其表格与 Critical/High/Mid/Low 计数。
-规则：Critical/High 必须为 0 才能宣布 E39 完成。）
+独立只读审计（不信任实现方总结，重新取证）对 `ab6b573..8be02d5` 给出
+11 项发现：**Critical 1 / High 5 / Medium 3 / Low 2**，并明确"E39 不得宣布完成"。
+全部 Critical/High 已修复并重新测试（见下表）；Medium/Low 处理状态逐项注明。
+
+| ID | 严重度 | 发现（摘要） | 修复 | 复测 |
+|---|---|---|---|---|
+| F-01 | Critical | classifier `TAG_RE`/ARMS 只认 E38 致 E/Z/Y/R/D/O；A–O 矩阵 80% tag 判 INVALID；selftest 恰用 E 掩盖 | 扩为全部 15 arm（+R/Y/Z legacy）；selftest 逐 arm 断言 | selftest 18 arm 全过 |
+| F-02 | High | `VerifyStrict` 只按 step 取并集、不看 cut——错误 cut 的状态会被接受 | 签名加 `cut`；生成表改为 per-(w,step,cut) 精确 switch；probe 传 cut | 新增 `RejectsStatesFromLaterCuts`（含"早操作效果可丢失、晚操作效果不可提前"语义的正确断言）；ctest 5/5 |
+| F-03 | High | build-id/provenance 闭环无效：provenance 不产 build_id、classifier `if prov` 静默跳过 | provenance 按输入 hash（probe_src‖lib‖compiler‖args）生成同一 `build_id`；build wrapper 落 `.provenance.json`；classifier 非 legacy 强制要求 provenance 且 build_id 匹配 | selftest：缺失/mismatch → INVALID |
+| F-04 | High | L–O POSIX 臂无 probe | 新增 `e39-posix-probe.cpp`（L–O + VerifyStrict + build-id 事件），Linux 真实链接成功 | 本机 g++ 链接通过（Linux guest rig 仍待实施，见 F-08/Medium） |
+| F-05 | High | DB classifier 只信 guest `ok` + 长度，不校验 value 内容 | probe 发 `fnv64(raw value)`；classifier 用 `ValueFor(i)` 规则独立重算并比对 | selftest：corrupted value（ok=true/长度对）→ FAIL |
+| F-06 | High | `pre_snapshot` 内容从不与 durable baseline 比对 | classifier 要求 pre entries 与 `st._prepare(widx)` 精确相等 | selftest：wrong baseline → INVALID |
+| F-07 | Medium | kill-token 上界宽松（24h）、recovery receipt 不比较 | 已知残留；真实 E39 trial 落地时收紧到秒级窗口并补 selftest | 待首个真实 trial |
+| F-08 | Medium | 无真实 E39 crash trial（仅单测级证据） | **如实保留边界**：本文与 E39-AUDIT 均标注"未跑"；不把 selftest 说成 crash-consistency | 阶段 6 校机 pilot（规模待定） |
+| F-09 | Medium | DB-core smoke 在 Windows skip | 已在报告标注 POSIX-only gate；Windows NTFS 路径依赖 cross-compile 链接 | 保持记录 |
+| F-10 | Medium | 无真实 build.provenance.json/PE/ISO 工件 | 构建时生成链已就绪（wrapper + provenance.py）；首个校机 prep/构建时归档 | 阶段 6 |
+| F-11 | Low | 若干表述过强 | E39-RESULTS/AUDIT/MATRIX/REUSABILITY 措辞已收紧为"implemented and unit-tested; crash validation pending" | 文本复核 |
+| F-12 | Low | order 全部 STEP=0，step1 未被矩阵使用 | 保留 step1 于状态表/单测；matrix scope 已在 E39-MATRIX.md 注明 | 如扩展再启用 |
+
+**修复后复核**：WSL 全量 ctest 5/5；7 个 Python self-test 全 PASS；
+E38 历史重分类仍 36/36 PASS。Auditor 的"sounds good"清单（E38 证据未覆盖、
+LAST replay 真实、Wilson 分母正确、capability 结论与 artifact 一致）保持有效。
 
 ## J. 阶段 6（校机正式 crash 矩阵）状态
 

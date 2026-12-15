@@ -312,7 +312,7 @@ class StrictVerifyTest : public testing::Test {
       delete f;
     }
   }
-  bool StrictOk(int w, uint64_t step,
+  bool StrictOk(int w, uint64_t step, int cut,
                 const std::map<std::string, std::vector<uint64_t>>& state) {
     Clear();
     if (!env_->CreateDir(root_).ok()) return false;
@@ -320,7 +320,7 @@ class StrictVerifyTest : public testing::Test {
     std::unique_ptr<FileSystem> fs = NewEnvFileSystem(env_, SyncPolicy::kProduction);
     if (fs == nullptr) return false;
     std::vector<std::string> failures;
-    Status s = VerifyStrict(w, step, root_, fs.get(), &failures);
+    Status s = VerifyStrict(w, step, cut, root_, fs.get(), &failures);
     return s.ok() && failures.empty();
   }
 
@@ -329,24 +329,43 @@ class StrictVerifyTest : public testing::Test {
 };
 
 TEST_F(StrictVerifyTest, AcceptsExactLegalStates) {
-  ASSERT_TRUE(StrictOk(0, 0, {{"0", {}}}));
-  ASSERT_TRUE(StrictOk(0, 0, {{"0", {}}, {"1", {}}}));
-  ASSERT_TRUE(StrictOk(2, 0, {{"1", {}}, {"2", {}}}));
-  ASSERT_TRUE(StrictOk(3, 0, {{"1", {1, 3}}, {"2", {2}}}));
-  ASSERT_TRUE(StrictOk(5, 0, {{"0", {0, 1}}}));
-  ASSERT_TRUE(StrictOk(6, 1, {{"0", {1, 2, 3}}, {"3", {}}}));
+  ASSERT_TRUE(StrictOk(0, 0, 0, {{"0", {}}}));
+  ASSERT_TRUE(StrictOk(0, 0, 1, {{"0", {}}, {"1", {}}}));
+  ASSERT_TRUE(StrictOk(2, 0, 1, {{"1", {}}, {"2", {}}}));
+  ASSERT_TRUE(StrictOk(3, 0, 5, {{"1", {1, 3}}, {"2", {2}}}));
+  ASSERT_TRUE(StrictOk(5, 0, 8, {{"0", {0, 1}}}));
+  ASSERT_TRUE(StrictOk(6, 1, 8, {{"0", {1, 2, 3}}, {"3", {}}}));
+}
+
+// Audit F-02: the strict verifier must be CUT-AWARE - a state that requires
+// a sub-operation LATER than |cut| is rejected even if it is legal at a later
+// cut of the same step.  (A state produced by an earlier sub may still be
+// lost at a later cut - losing effects is legal; gaining future effects is
+// not.)
+TEST_F(StrictVerifyTest, RejectsStatesFromLaterCuts) {
+  // W5 step0 cut0: only `create w1` has run; the FINAL state {0:(0,1)}
+  // requires the log write, which happens at sub 6 - must be rejected.
+  ASSERT_FALSE(StrictOk(5, 0, 0, {{"0", {0, 1}}}));
+  // W3 step0 cut0: the rename has run; the FINAL state {1:(1,3),2:(2,)}
+  // requires the later append (sub 3) - must be rejected.
+  ASSERT_FALSE(StrictOk(3, 0, 0, {{"1", {1, 3}}, {"2", {2}}}));
+  // W6 step1 cut0 (delete-old only): the final {0:(1,2,3),3:()} needs the
+  // log write at sub 6 - rejected.
+  ASSERT_FALSE(StrictOk(6, 1, 0, {{"0", {1, 2, 3}}, {"3", {}}}));
+  // The same final state IS legal at the final cut (8) - positive control.
+  ASSERT_TRUE(StrictOk(6, 1, 8, {{"0", {1, 2, 3}}, {"3", {}}}));
 }
 
 TEST_F(StrictVerifyTest, RejectsE38FalsePositives) {
   // The exact counterexamples the E38 shape-verifiers accepted.
-  ASSERT_FALSE(StrictOk(0, 0, {{"999", {}}}));            // wrong name
-  ASSERT_FALSE(StrictOk(0, 0, {{"0", {999}}}));           // wrong record value
-  ASSERT_FALSE(StrictOk(1, 0, {{"999", {42}}}));          // wrong name+value
-  ASSERT_FALSE(StrictOk(2, 0, {{"5", {}}, {"6", {}}}));   // step-shape confusion
-  ASSERT_FALSE(StrictOk(3, 0, {{"1", {99, 3}}, {"2", {2}}}));  // impossible history
-  ASSERT_FALSE(StrictOk(4, 0, {{"0", {1, 2}}, {"2", {999}}}));  // stray value
-  ASSERT_FALSE(StrictOk(5, 0, {{"0", {999}}}));           // log value never written
-  ASSERT_FALSE(StrictOk(6, 0, {{"0", {7}}}));             // log value never written
+  ASSERT_FALSE(StrictOk(0, 0, 0, {{"999", {}}}));            // wrong name
+  ASSERT_FALSE(StrictOk(0, 0, 0, {{"0", {999}}}));           // wrong record value
+  ASSERT_FALSE(StrictOk(1, 0, 4, {{"999", {42}}}));          // wrong name+value
+  ASSERT_FALSE(StrictOk(2, 0, 1, {{"5", {}}, {"6", {}}}));   // step-shape confusion
+  ASSERT_FALSE(StrictOk(3, 0, 5, {{"1", {99, 3}}, {"2", {2}}}));  // impossible history
+  ASSERT_FALSE(StrictOk(4, 0, 5, {{"0", {1, 2}}, {"2", {999}}}));  // stray value
+  ASSERT_FALSE(StrictOk(5, 0, 8, {{"0", {999}}}));           // log value never written
+  ASSERT_FALSE(StrictOk(6, 0, 8, {{"0", {7}}}));             // log value never written
 }
 
 }  // namespace

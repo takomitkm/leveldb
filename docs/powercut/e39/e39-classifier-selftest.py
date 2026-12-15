@@ -26,7 +26,8 @@ BASE_TRIAL = [
     {"ev": "trial_start", "arm": "E", "workload": 0, "step": 0, "cut": 0,
      "trial": "1", "dir": "C:\\e39\\w0"},
     {"ev": "runtime_identity", "build_id": "TESTBUILD", "arm": "E"},
-    {"ev": "pre_snapshot", "ok": True},
+    {"ev": "snapshot_entry", "set": "pre_snapshot", "name": "0", "records": []},
+    {"ev": "pre_snapshot", "ok": True, "entries": 1},
     {"ev": "sub_plan", "subs": 5, "cut": 0},
     {"ev": "sub_end", "sub": 0, "name": "create", "ok": True, "err": "OK", "t": TICKS0},
     {"ev": "op_end", "status": "ok"},
@@ -48,8 +49,9 @@ RECEIPT = {"mode": "token", "detected_mono_ns": 100, "kill_done_mono_ns": 200,
 
 
 def write(workdir, trial=None, recover=None, probe=True, status=True,
-          runlog=True, receipt=True):
-    d = os.path.join(workdir, TAG)
+          runlog=True, receipt=True, provenance=True, build_id="TESTBUILD",
+          probe_txt=None, tag_override=None):
+    d = os.path.join(workdir, tag_override if tag_override else TAG)
     os.makedirs(d, exist_ok=True)
     with open(os.path.join(d, "manifest-trial.jsonl"), "w", encoding="utf-8") as f:
         for e in (trial if trial is not None else BASE_TRIAL):
@@ -57,8 +59,12 @@ def write(workdir, trial=None, recover=None, probe=True, status=True,
     with open(os.path.join(d, "manifest-recover.jsonl"), "w", encoding="utf-8") as f:
         for e in (recover if recover is not None else BASE_RECOVER):
             f.write(json.dumps(e) + "\n")
+    if provenance:
+        json.dump({"build_id": build_id},
+                  open(os.path.join(d, "build.provenance.json"), "w", encoding="utf-8"))
     if probe:
-        open(os.path.join(d, "probe.txt"), "w", encoding="utf-8").write(PROBE)
+        open(os.path.join(d, "probe.txt"), "w", encoding="utf-8").write(
+            probe_txt if probe_txt is not None else PROBE)
     else:
         p = os.path.join(d, "probe.txt")
         if os.path.exists(p):
@@ -66,10 +72,17 @@ def write(workdir, trial=None, recover=None, probe=True, status=True,
     if status:
         json.dump(STATUS, open(os.path.join(d, "status.json"), "w", encoding="utf-8"))
     if runlog:
-        open(os.path.join(d, "run.log"), "w", encoding="utf-8").write(RUNLOG)
+        if isinstance(runlog, str):
+            open(os.path.join(d, "run.log"), "w", encoding="utf-8").write(runlog)
+        else:
+            open(os.path.join(d, "run.log"), "w", encoding="utf-8").write(RUNLOG)
     if receipt:
-        json.dump(RECEIPT, open(os.path.join(d, "kill-receipt.json"), "w", encoding="utf-8"))
-        json.dump(RECEIPT, open(os.path.join(d, "kill-receipt-rec.json"), "w", encoding="utf-8"))
+        for name in ("kill-receipt.json", "kill-receipt-rec.json"):
+            tok = RECEIPT["token"]
+            if tag_override:
+                tok = tok.replace("E34CUT,E,", "E34CUT,%s," % tag_override[4])
+            data = dict(RECEIPT, token=tok)
+            json.dump(data, open(os.path.join(d, name), "w", encoding="utf-8"))
 
 
 def classify(workdir, legacy=False):
@@ -135,6 +148,42 @@ def main():
         d, "kill-receipt.json", "detected_mono_ns"))
     expect_invalid("F12 malformed kill token", lambda d: tamper_receipt(
         d, "kill-receipt.json", "token", "E34CUT,E,1,123"))
+    expect_invalid("F03 no build.provenance.json", lambda d: os.remove(
+        os.path.join(d, TAG, "build.provenance.json")))
+    expect_invalid("F03 provenance build_id mismatch", lambda d: json.dump(
+        {"build_id": "WRONGBUILD"},
+        open(os.path.join(d, TAG, "build.provenance.json"), "w", encoding="utf-8")))
+    # F-06: a wrong starting baseline must invalidate the trial.
+    def wrong_baseline(d):
+        rows = [json.loads(x) for x in
+                open(os.path.join(d, TAG, "manifest-trial.jsonl"), encoding="utf-8")
+                if x.strip()]
+        out = []
+        for r in rows:
+            if r.get("ev") == "snapshot_entry" and r.get("set") == "pre_snapshot":
+                r = dict(r, records=[999])  # file 0 never had a record
+            out.append(r)
+        with open(os.path.join(d, TAG, "manifest-trial.jsonl"), "w", encoding="utf-8") as f:
+            for r in out:
+                f.write(json.dumps(r) + "\n")
+    expect_invalid("F06 wrong pre baseline", wrong_baseline)
+    # F-A1/F-01 regression: every matrix arm must parse (A-O + E38 legacy R/Y/Z).
+    with tempfile.TemporaryDirectory(prefix="e39-cls-arms-") as d:
+        for arm in list("ABCDEFGHIJKLMNO") + ["R", "Y", "Z"]:
+            tag = "E39-%s-w0s0c0-1" % arm
+            trial = copy.deepcopy(BASE_TRIAL)
+            recover = copy.deepcopy(BASE_RECOVER)
+            for r in trial + recover:
+                if r.get("arm"):
+                    r["arm"] = arm
+            write(d, trial=trial, recover=recover,
+                  probe_txt=PROBE.replace("arm=E", "arm=%s" % arm),
+                  runlog=RUNLOG.replace("arm=E", "arm=%s" % arm),
+                  build_id="TESTBUILD", tag_override=tag)
+            row = C.judge(tag, os.path.join(d, tag))
+            assert row["class"] in ("PASS", "BADG", "FAIL"), \
+                "arm %s unparseable: %s %s" % (arm, row["class"], row["reason"][:120])
+    print("  arms ok: all 15 matrix arms + 3 legacy arms parse")
     expect_invalid("no status.json", lambda d: os.remove(
         os.path.join(d, TAG, "status.json")))
     expect_invalid("status FAILED", lambda d: json.dump(

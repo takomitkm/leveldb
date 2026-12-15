@@ -55,22 +55,25 @@ def main():
         "};",
         "using State = std::vector<FileState>;",
         "",
-        "// Allowed states for workload w at step s (the union over every",
-        "// sub-operation prefix of that step).",
-        "inline std::vector<State> AllowedStates(int w, uint64_t step) {",
+        "// Allowed states for workload w at step s crashed after sub |cut|.",
+        "// This is CUT-AWARE: a state from a later prefix is NOT accepted "
+        "(audit F-02).",
+        "inline std::vector<State> AllowedStates(int w, uint64_t step, int cut) {",
     ]
     for w in range(7):
         lines.append("  if (w == %d) {" % w)
         for step in range(MAX_STEP + 1):
-            states = []
-            for cut in range(len(st._subs(w, step))):
-                for s in st.allowed_states(w, step, cut):
-                    if s not in states:
-                        states.append(s)
-            lines.append("    if (step == %d) return {" % step)
-            for s in states:
-                lines.append("      %s," % fmt_state(s))
-            lines.append("    };")
+            nsubs = len(st._subs(w, step))
+            lines.append("    if (step == %d) {" % step)
+            lines.append("      switch (cut) {")
+            for cut in range(nsubs):
+                states = st.allowed_states(w, step, cut)
+                lines.append("        case %d: return {" % cut)
+                for s in states:
+                    lines.append("          %s," % fmt_state(s))
+                lines.append("        };")
+            lines.append("      }")
+            lines.append("    }")
         lines.append("  }")
     lines += [
         "  return {};",

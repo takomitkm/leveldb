@@ -433,7 +433,7 @@ int main() {
     SnapshotDir(fs, dir, "recover_snapshot");
     std::vector<std::string> failures;
     leveldb::Status vs = leveldb::fs_order::VerifyStrict(
-        w, step, dir, fs, &failures);
+        w, step, cut, dir, fs, &failures);
     std::string fbuf;
     for (size_t i = 0; i < failures.size(); ++i) {
       if (i) fbuf += "; ";

@@ -142,6 +142,15 @@ static bool WriteTrigger(char lv, const std::string& arm, const std::string& tri
 }
 static void WaitForCrashLoop() { for (int i = 0; i < 2000; ++i) Sleep(500); }
 
+// FNV-1a 64 over a string (same convention as the E35-E38 probes): the guest
+// reports the value's digest so the Python classifier can verify content
+// WITHOUT trusting the guest's own ok flag (audit F-05).
+static unsigned long long Fnv64(const std::string& s) {
+  unsigned long long h = 0xcbf29ce484222325ULL;
+  for (unsigned char c : s) { h ^= c; h *= 1099511628211ULL; }
+  return h;
+}
+
 // Deterministic value for batch i: "E39DB:<i>:" + repeated marker char.
 static std::string ValueFor(int i) {
   char head[64];
@@ -191,8 +200,13 @@ int main() {
       leveldb::Status rs = db->Get(leveldb::ReadOptions(), KeyFor(i), &value);
       bool ok = rs.ok() && value == ValueFor(i);
       if (ok) ++good; else ++bad;
-      Emit("db_key", "\"i\":%d,\"ok\":%s,\"status\":\"%s\",\"len\":%d",
-           i, ok ? "true" : "false", JsonEscape(rs.ToString()).c_str(), (int)value.size());
+      // The digest is over the RAW READ VALUE, not over the expectation: a
+      // corrupted-but-right-length value shows a different fnv and the
+      // classifier FAILs the trial even though ok is true.
+      Emit("db_key", "\"i\":%d,\"ok\":%s,\"status\":\"%s\",\"len\":%d,"
+           "\"fnv\":\"%016llx\"",
+           i, ok ? "true" : "false", JsonEscape(rs.ToString()).c_str(),
+           (int)value.size(), Fnv64(value));
     }
     Emit("db_verify", "\"ack_total\":%d,\"good\":%d,\"bad\":%d,\"ok\":%s",
          ack_total, good, bad, (bad == 0) ? "true" : "false");

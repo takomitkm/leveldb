@@ -21,8 +21,18 @@ C = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(C)
 
 TICKS = 134417466156976200
-HEADER_LEN = len("E39DB:0000:")
-VLEN = 64
+VALUE_LEN = 64
+
+
+def fnv64(data):
+    h = 0xCBF29CE484222325
+    for b in data:
+        h = ((h ^ b) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+    return "%016x" % h
+
+
+def expected_value(i):
+    return "E39DB:%04d:" % i + chr(ord("A") + (i % 26)) * VALUE_LEN
 
 
 def base_trial(ack=3):
@@ -36,14 +46,20 @@ def base_trial(ack=3):
     return t
 
 
-def base_recover(ack=3, good=None):
+def base_recover(ack=3, good=None, corrupt_key=None):
     good = ack if good is None else good
     r = [{"ev": "db_open", "ok": True, "status": "OK"},
          {"ev": "db_verify", "ack_total": ack, "good": good,
           "bad": ack - good, "ok": good == ack}]
     for i in range(good):
+        value = expected_value(i).encode("utf-8")
+        if corrupt_key is not None and i == corrupt_key:
+            # same length, wrong content (guest would still say ok=true only
+            # if it lied; here we simulate a lying guest to prove the
+            # classifier catches it via the digest)
+            value = (b"X" * (VALUE_LEN + 11))
         r.append({"ev": "db_key", "i": i, "ok": True, "status": "OK",
-                  "len": HEADER_LEN + VLEN})
+                  "len": len(value), "fnv": fnv64(value)})
     return r
 
 
@@ -77,6 +93,14 @@ def main():
         write(d, recover=base_recover(good=2))
         assert C.judge(d, legacy=True)["class"] == "FAIL"
         print("  FAIL ok: acknowledged commit missing (Open alone insufficient)")
+    with tempfile.TemporaryDirectory(prefix="e39dbc-corrupt-") as d:
+        # F-05: DB::Open ok, all keys present, guest claims ok=true and the
+        # length matches, but one value's CONTENT is corrupted - the digest
+        # check must still FAIL it.
+        write(d, recover=base_recover(corrupt_key=1))
+        row = C.judge(d, legacy=True)
+        assert row["class"] == "FAIL", row
+        print("  FAIL ok: corrupted value with ok=true/length-correct (digest)")
     with tempfile.TemporaryDirectory(prefix="e39dbc-inv-") as d:
         write(d, receipt=False)
         assert C.judge(d, legacy=True)["class"] == "INVALID"

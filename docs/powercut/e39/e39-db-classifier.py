@@ -23,6 +23,18 @@ BAD_MARKERS = ("TRIGGER-TIMEOUT", "REPLAY-FAIL", "COPY-FAIL", "NO-PID",
                "FAILED stage=", "NO-REC")
 TOKEN_RE = re.compile(r"^E34CUT,[^,]+,[^,]+,(\d{18})0*$")
 VALUE_LEN = 64  # ValueFor() appends 64 marker chars after the header
+HEADER = "E39DB:%04d:"  # ValueFor() prefix
+
+
+def fnv64(data):
+    h = 0xCBF29CE484222325
+    for b in data:
+        h = ((h ^ b) * 1099511628211) & 0xFFFFFFFFFFFFFFFF
+    return "%016x" % h
+
+
+def expected_value(i):
+    return HEADER % i + chr(ord("A") + (i % 26)) * VALUE_LEN
 
 
 def load_jsonl(path):
@@ -130,11 +142,19 @@ def judge(d, legacy=False):
         return {"tag": tag, "class": "FAIL",
                 "reason": "db_key indices %s != 0..%d" % (kidx, done - 1)}
     for e in keys:
-        header_len = len("E39DB:0000:")
-        if e.get("ok") is not True or e.get("len") != header_len + VALUE_LEN:
+        i = e.get("i")
+        exp = expected_value(int(i)).encode("utf-8") if isinstance(i, int) else b""
+        if e.get("ok") is not True or e.get("len") != len(exp):
             return {"tag": tag, "class": "FAIL",
                     "reason": "db_key %s ok=%s len=%s" %
-                              (e.get("i"), e.get("ok"), e.get("len"))}
+                              (i, e.get("ok"), e.get("len"))}
+        # F-05: verify CONTENT independently - the digest is over the raw
+        # value the guest read; a corrupted-but-right-length value fails here
+        # even though the guest reported ok=true.
+        if str(e.get("fnv")) != fnv64(exp):
+            return {"tag": tag, "class": "FAIL",
+                    "reason": "db_key %s content fnv=%s want %s" %
+                              (i, e.get("fnv"), fnv64(exp))}
     return {"tag": tag, "class": "PASS", "reason": "all acknowledged commits verified",
             "done": done}
 

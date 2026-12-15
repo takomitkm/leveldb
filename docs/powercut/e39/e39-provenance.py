@@ -115,13 +115,22 @@ def main():
             return 3
 
     bin_sha = sha256(a.binary)
+    probe_src_sha = sha256(a.probe_src)
+    library_sha = sha256(a.library)
+    # F-03: build_id must equal what the guest binary announces.  It hashes
+    # the probe source + the library + compiler + args (the BUILD INPUTS), the
+    # same formula e39-build-probe.sh uses; a binary cannot contain its own
+    # output hash, so inputs-hash is the verifiable non-circular identity.
+    inputs = probe_src_sha + library_sha + a.compiler + a.args
+    build_id = hashlib.sha256(inputs.encode("utf-8")).hexdigest()[:16]
     data = {
+        "build_id": build_id,
         "git_commit_sha": head,
         "dirty_worktree": bool(porcelain),
         "git_status_porcelain": porcelain,
         "git_diff_sha256": diff_hash,
-        "probe_source_sha256": sha256(a.probe_src),
-        "leveldb_library_sha256": sha256(a.library),
+        "probe_source_sha256": probe_src_sha,
+        "leveldb_library_sha256": library_sha,
         "compiler": a.compiler,
         "compiler_version": compiler_version,
         "compile_link_args": a.args,

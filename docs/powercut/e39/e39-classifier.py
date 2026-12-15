@@ -35,10 +35,12 @@ WORKLOAD_NAMES = [
     "rename_before_write_to_another_file", "rename_before_write_to_log",
     "delete_before_write_to_log", "create_before_write_to_log",
 ]
-ARMS = {"E", "Z", "Y", "R", "D", "O"}
+# E39 matrix uses arms A-O (A/B/C Env, D-K Win32, L-O POSIX); R/Y/Z are
+# retained only for reading frozen E38 evidence in --legacy mode.
+ARMS = set("ABCDEFGHIJKLMNO") | {"R", "Y", "Z"}
 BAD_MARKERS = ("TRIGGER-TIMEOUT", "REPLAY-FAIL", "COPY-FAIL", "NO-PID",
                "LOGCOPY-FAIL", "GZIP-FAIL", "FAILED stage=")
-TAG_RE = re.compile(r"^E(?:39|38)-([EZYRDO])-w([0-6])s(\d+)c(\d)-(\d+)$")
+TAG_RE = re.compile(r"^E(?:39|38)-([A-Z])-w([0-6])s(\d+)c(\d)-(\d+)$")
 TOKEN_RE = re.compile(r"^E34CUT,[^,]+,[^,]+,(\d{18})0*$")
 
 
@@ -193,10 +195,14 @@ def judge(tag, d, legacy=False):
         if identity:
             if not identity.get("build_id") or identity["build_id"] == "UNSET":
                 problems.append("runtime_identity build_id missing/UNSET")
-            prov = load_json(os.path.join(d, "build.provenance.json"))
-            if prov and identity["build_id"] != prov.get("build_id"):
-                problems.append("runtime build_id %r != provenance %r" %
-                                (identity["build_id"], prov.get("build_id")))
+        # F-03: provenance is MANDATORY for E39 trials; a trial whose binary
+        # cannot be bound to a build is not a valid E39 trial.
+        prov = load_json(os.path.join(d, "build.provenance.json"))
+        if prov is None:
+            problems.append("no build.provenance.json (cannot bind binary)")
+        elif identity and identity.get("build_id") != prov.get("build_id"):
+            problems.append("runtime build_id %r != provenance %r" %
+                            (identity.get("build_id"), prov.get("build_id")))
     plan = one_strict(trial, "sub_plan", problems, "trial")
     op_end = one_strict(trial, "op_end", problems, "trial")
     if start:
@@ -215,6 +221,19 @@ def judge(tag, d, legacy=False):
         pre = one_strict(trial, "pre_snapshot", problems, "trial")
         if pre is None or pre.get("ok") is not True:
             problems.append("pre_snapshot not ok")
+        else:
+            # F-06: the trial must start from the EXACT durable baseline for
+            # this workload (files and records); a wrong starting point makes
+            # any later recovered-state check meaningless.
+            pre_entries = snapshot_entries(trial, "pre_snapshot")
+            if pre.get("entries") != len(pre_entries):
+                problems.append("pre_snapshot entries=%s but %d rows" %
+                                (pre.get("entries"), len(pre_entries)))
+            baseline = {k: tuple(v) for k, v in st._prepare(widx).items()}
+            observed = {e["name"]: tuple(e["records"]) for e in pre_entries}
+            if observed != baseline:
+                problems.append("pre baseline %s != model baseline %s" %
+                                (observed, baseline))
     if plan:
         if plan.get("cut") != cut:
             problems.append("sub_plan cut=%r want %d" % (plan.get("cut"), cut))

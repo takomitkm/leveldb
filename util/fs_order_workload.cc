@@ -693,7 +693,7 @@ Status Runner::Verify(std::vector<std::string>* failures) const {
 // one of the generated allowed states for (workload, step).  The allowed-state
 // table is GENERATED from the same declarative model the Python classifier
 // uses, so neither side can drift from the other (E38's failure mode).
-Status VerifyStrict(int widx, uint64_t step, const std::string& dir,
+Status VerifyStrict(int widx, uint64_t step, int cut, const std::string& dir,
                     FileSystem* fs, std::vector<std::string>* failures) {
   if (widx < 0 || widx >= kNumWorkloads) {
     return Status::InvalidArgument("VerifyStrict: workload out of range");
@@ -711,9 +711,9 @@ Status VerifyStrict(int widx, uint64_t step, const std::string& dir,
   }
 
   const std::vector<e39_generated::State> allowed =
-      e39_generated::AllowedStates(widx, step);
+      e39_generated::AllowedStates(widx, step, cut);
   if (allowed.empty()) {
-    return Status::InvalidArgument("VerifyStrict: no model for w/step");
+    return Status::InvalidArgument("VerifyStrict: no model for w/step/cut");
   }
 
   for (const e39_generated::State& candidate : allowed) {

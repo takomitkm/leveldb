@@ -180,8 +180,9 @@ class Workload {
 // values, stray files and step-shape confusion.  |step| is required because
 // "is file k/value v legal" cannot be decided without knowing which step the
 // crash interrupted.
-Status VerifyStrict(int workload_index, uint64_t step, const std::string& dir,
-                    FileSystem* fs, std::vector<std::string>* failures);
+Status VerifyStrict(int workload_index, uint64_t step, int cut,
+                    const std::string& dir, FileSystem* fs,
+                    std::vector<std::string>* failures);
 
 constexpr int kNumWorkloads = 7;
 
