@@ -1,0 +1,74 @@
+name: e39-capability-probe
+
+# E39 stage 2.2/2.3: determine on REAL hosted runners whether a Linux ext4
+# QEMU crash/replay rig and a Windows QEMU rig can be run in Actions, or
+# whether they are blocked (and why).  This is a CAPABILITY PROBE ONLY - it
+# does not produce crash-replay results.  Output is an artifact for the audit.
+on:
+  push:
+    paths:
+      - '.github/workflows/e39-capability-probe.yml'
+      - 'docs/powercut/e39/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux-probe:
+    name: Linux ext4 QEMU capability (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe QEMU / blklogwrites / KVM / ext4 tooling
+        shell: bash
+        run: |
+          set -uo pipefail
+          OUT=e39-linux-capability.txt
+          {
+            echo "runner_os=$(uname -s) $(uname -r)"
+            echo "qemu=$(command -v qemu-system-x86_64 || echo MISSING)"
+            qemu-system-x86_64 --version 2>/dev/null | head -1 || true
+            echo "qemu_img=$(command -v qemu-img || echo MISSING)"
+            echo "blklogwrites_in_qemu_img=$(qemu-img --help 2>&1 | grep -ci blklogwrites || echo 0)"
+            echo "kvm_dev=$(test -r /dev/kvm && echo readable || echo absent)"
+            echo "mkfs_ext4=$(command -v mkfs.ext4 || echo MISSING)"
+            echo "guest_kernel=$(ls /boot/vmlinuz-* 2>/dev/null | head -1 || echo MISSING)"
+            echo "initramfs=$(ls /boot/initrd.img-* 2>/dev/null | head -1 || echo MISSING)"
+            echo "kernel_package=$(dpkg -l 2>/dev/null | grep -c linux-image || echo 0)"
+            echo "timeout_minutes=15"
+          } > "$OUT"
+          cat "$OUT"
+          # A minimal actual blklogwrites blockdev construction (no guest boot):
+          timeout 5 qemu-system-x86_64 -machine pc -accel tcg -display none \
+            -blockdev driver=blklogwrites,node-name=bl,file.driver=null-co,file.node-name=f0,\
+          log.driver=null-co,log.node-name=l0,log-sector-size=512 \
+            -monitor none -serial none >>"$OUT" 2>&1 || true
+          echo "blockdev_probe_done" >> "$OUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e39-linux-capability
+          path: e39-linux-capability.txt
+
+  windows-probe:
+    name: Windows QEMU capability (windows-2025)
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe QEMU availability on Windows runner
+        shell: pwsh
+        run: |
+          $out = 'e39-windows-capability.txt'
+          $qemu = Get-Command qemu-system-x86_64.exe -ErrorAction SilentlyContinue
+          Add-Content $out "qemu=$($qemu.Source)"
+          Add-Content $out "qemu_img=$( (Get-Command qemu-img.exe -ErrorAction SilentlyContinue).Source )"
+          Add-Content $out "msys2=$(Test-Path 'C:\msys64')"
+          Add-Content $out "wimlib=$( (Get-Command wimlib-imagex.exe -ErrorAction SilentlyContinue).Source )"
+          Add-Content $out "os=$( [System.Environment]::OSVersion.VersionString )"
+          Get-Content $out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e39-windows-capability
+          path: e39-windows-capability.txt
