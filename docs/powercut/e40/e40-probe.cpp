@@ -580,8 +580,10 @@ int main() {
   std::string sb_topo = SmbiosField("TOPO=");
   std::string sb_trial = SmbiosField("TRIAL=");
   std::string sb_mode = SmbiosField("MODE=");
-  std::string sb_etw = SmbiosField("ETW=");
-  bool want_etw = (sb_etw == "1");
+  // E40 probe always captures Kernel-Disk ETW: this guest is dedicated to
+  // the E40 experiment, so no extra SMBIOS flag is needed (keeping ArmArg
+  // byte-identical to the verified E34.2 runner avoids SMBIOS parsing issues).
+  bool want_etw = true;
   g_immediate = (sb_mode == "immediate");
   if (!sb_arm.empty()) arm = sb_arm;
   if (!sb_op.empty()) op = sb_op;

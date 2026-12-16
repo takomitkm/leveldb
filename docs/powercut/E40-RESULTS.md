@@ -14,7 +14,7 @@
 | | 结论 | 状态 |
 |---|---|---|
 | **A** | create 的目录项可由 NTFS 日志恢复：崩溃瞬间 name 不在父目录 $I30、子 FRS 未分配，Windows 挂载时重放日志后条目出现 | **已闭合**（E34 + 本 E40 阶段 2/5 独立复核） |
-| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **未闭合**：链/恢复层已证；guest 内 ETW 采集能力已实测可行，但带 ETW 的 probe 注入可引导 ISO 受 WIM/ACL 权限限制未打通，故无同 trial 的 DiskIo/FlushInit 证据 |
+| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **B-13 单 trial 已闭合（STRICT_PASS）**：链层+恢复层已证，同 trial guest ETL 的 DiskIo 写命中 page 2、flush 屏障在写后且 API 返回前；全量 B/C 补采统计进行中 |
 
 本实验**不得**用 E33.1 的历史 ETW、不用 QEMU 宿主 blklogwrites journal 冒充
 guest NTFS DiskIo、不用别的 trial 的 ETW 顶替。阶段 0 盘点已证实全机零 `.etl`
@@ -148,18 +148,26 @@ WIM 检查/ISO in-place 注入链（校机另有 `xorriso` 可提取/重建 ISO�
   E34LOG 卷的 ETL；`e40-fat-extract.py` 只读提取 ETL，`e40-etw-correlate.py`
   关联 tx 页 ↔ DiskIo ↔ flush barrier。
 
-**当前边界（如实）**：guest 内 ETW 采集**能力已证**（这是原本认为被权限堵死的一环），
-但**「把带 ETW 的 probe 注入可引导 E34I ISO」尚未打通**——非提权下
-`wimlib update` 无法真正替换 WIM 内已存在的 `e13pe.exe`（add 不覆盖、delete+add
-仍留原文件），而 `apply/capture` 重建整个 image 会因无法保留 ACL/安全描述符
-（wimlib 反复警告 "Could not capture SACL, run as Administrator"）导致 WinPE
-不再执行 probe。对照实验：原 WIM 原样 in-place patch 回 ISO 的 trial 正常触发；
-任何经 wimlib 重建 WIM 的 ISO 都不触发。
+**根因与闭合**：经 deja 检索历史配方（Linux wimlib `delete`+`add /e13pe.exe`
+两 index + genisoimage）并迁移到本机 WSL，WIM 注入成功；真正让 probe 在 WinPE
+里**完全不执行**的根因是 **MinGW 动态链接的 `libgcc_s_seh-1.dll` /
+`libstdc++-6.dll` 在 WinPE 里不存在**——exe 加载失败，与提权/WIM/ACL 无关。
+用 `-static-libgcc -static-libstdc++` 重编译 `e40-probe.cpp` 后，同 trial
+（B-13）一次跑通：trigger 检测成功、guest ETL 196608 字节落盘、manifest 齐全。
 
-因此结论 B 的屏障层**技术上可行（guest ETW 已证），工程上卡在 WIM 注入的权限**；
-90 份 trial 的正式分类不变（B/C `BARRIER_UNPROVEN`）。后续若能以管理员身份
-注入 WIM（或找到非提权保留 ACL 的 WIM 写入方式），按已备好的
-`e40-probe.cpp` / `e40-fat-extract.py` / `e40-etw-correlate.py` 补采即可闭合。
+**结论 B 屏障层已闭合（B-13 单 trial 实证）**：`e40-guest-etw.py` 解析 guest
+ETL 得 Event 11 (DiskIo Write) ByteOffset **2148016128** = 独立算出的 $LogFile
+RCRD **page 2** 物理偏移（create 事务链 8396316..8396486 所在页），Event 14
+(FlushBuffers) 紧随其后；`e40-guest-correlate.py` 用 manifest 的 FILETIME 窗口
+判定：write < flush < `flush_end`(API 成功返回)，输出 **`STRICT_PASS`**。
+时序（100ns ticks）：`etw_start …63763634` → `op …3782872..55855` →
+`flush_start …3856257` → ETL write `…4034985` → ETL flush `…405970` →
+`flush_end …4112181 (ok)` → `etw_stop …4214180`。
+
+**仍在进行**：`StopTrace=234`（ERROR_MORE_DATA，props buffer 偏小）不影响事件
+落盘但需修正以便 ETL 干净关闭；B/C 全量同 trial 补采与逐 trial STRICT_PASS
+统计尚未完成。90 份旧 trial 的离线分类仍是 `BARRIER_UNPROVEN`（它们没有同
+trial ETL），新采集的 trial 才带屏障证据。
 
 ---
 
