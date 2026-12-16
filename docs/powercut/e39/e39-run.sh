@@ -49,6 +49,11 @@ SRC_SHA=$(sha256sum "$PROBE_SRC" | cut -d' ' -f1)
   echo "arm=$ARM workload=$WIDX step=$STEP cut=$CUT trial=$N"
   echo "started=$(date '+%F %T')"
 } > "$D/probe.txt"
+# F-03: bind the trial to a build - copy the build provenance (PE/SHA-256/
+# build_id) into the trial dir so the classifier can verify the guest's
+# runtime_identity build_id against it.
+[ -f e39-build.provenance.json ] && cp e39-build.provenance.json "$D/build.provenance.json" \
+  || { echo "WARN: no e39-build.provenance.json; classifier will reject"; }
 
 VM="$D/vm-raw.img"; JRN="$D/journal.img"; LOGVOL="$D/logvol.img"
 CUTIMG="$D/vm-prerecover.img"; RLOG="$D/logvol-recover.img"

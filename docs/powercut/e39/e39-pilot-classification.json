@@ -1,0 +1,710 @@
+{
+ "invalid": {
+  "E39-A-w0s0c0-1": "no build.provenance.json (cannot bind binary)"
+ },
+ "overall": {
+  "attempted": 63,
+  "classes": {
+   "INVALID": 1,
+   "PASS": 62
+  },
+  "comparable": 62,
+  "pass_wilson_95": [
+   0.9417,
+   1.0
+  ]
+ },
+ "per_group": {
+  "A w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "INVALID": 1
+   },
+   "comparable": 0,
+   "pass_wilson_95": null
+  },
+  "A w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "A w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "A w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "A w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "A w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "B w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "C w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "D w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "E w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "F w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "G w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "H w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "I w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w4 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w5 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "J w6 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "K w0 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "K w2 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  },
+  "K w3 s0 c0": {
+   "attempted": 1,
+   "classes": {
+    "PASS": 1
+   },
+   "comparable": 1,
+   "pass_wilson_95": [
+    0.2065,
+    1.0
+   ]
+  }
+ },
+ "total": 63
+}

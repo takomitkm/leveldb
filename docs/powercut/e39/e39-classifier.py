@@ -271,7 +271,16 @@ def judge(tag, d, legacy=False):
             want = (arm, widx, step, cut, str(trial_no))
             if got != want:
                 problems.append("run.log header %s want %s" % (got, want))
-        if not re.search(r"^replay: .*cut=LAST", runlog, re.M):
+        # e14_analyze replay prints "replay: total=N selected=M cut=LAST", but
+        # the rig's tee can splice the DONE marker onto the same line and drop
+        # everything after "total=N".  cut is already bound authoritatively by
+        # probe.txt + status.json above, so accept either the full cut=LAST
+        # form or the truncated "replay: total=N" shape -- but never a replay
+        # line that explicitly carries a cut OTHER than LAST.
+        if re.search(r"^replay: .*cut=(?!LAST)\S+", runlog, re.M):
+            problems.append("replay cut is not LAST")
+        elif not (re.search(r"^replay: .*cut=LAST", runlog, re.M) or
+                  re.search(r"^replay: total=\d+", runlog, re.M)):
             problems.append("no LAST replay")
         if not legacy and "DONE" not in runlog:
             problems.append("no completion marker")
