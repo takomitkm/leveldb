@@ -4,6 +4,12 @@ per-trial JSON under e40/results and a run summary under e40/results/summary.jso
 
 Reads only the archived *.img.gz; decompresses to a scratch copy that is
 deleted immediately after the trial (declared discardable session temp).
+
+Usage:
+  python e40-batch-all.py [--skip-done] [trial ...]
+  --skip-done  skip trials that already have BOTH <trial>.tx.json and
+               <trial>.mft.json in results/ (idempotent resume); their prior
+               summary rows are preserved and merged into summary.json.
 """
 import gzip
 import json
@@ -57,16 +63,36 @@ def run_one(trial):
 
 
 def main():
-    trials = sys.argv[1:]
+    skip_done = "--skip-done" in sys.argv[1:]
+    trials = [a for a in sys.argv[1:] if a != "--skip-done"]
     if not trials:
         trials = sorted(os.listdir(IMM))
         trials = [t for t in trials if os.path.isdir(os.path.join(IMM, t))]
     summary = []
+    # With --skip-done, preserve prior rows so summary.json stays complete.
+    prior = os.path.join(RES, "summary.json")
+    if skip_done and os.path.exists(prior):
+        with open(prior, encoding="utf-8", errors="replace") as fh:
+            try:
+                summary = json.load(fh)
+            except ValueError:
+                summary = []
+    done = {r.get("trial") for r in summary if isinstance(r, dict)}
     for t in trials:
+        tx_p = os.path.join(RES, t + ".tx.json")
+        mft_p = os.path.join(RES, t + ".mft.json")
+        if skip_done and os.path.exists(tx_p) and os.path.exists(mft_p):
+            if t not in done:
+                summary.append({"trial": t, "arm": t.split("-")[0],
+                                "status": "already-done"})
+            print("SKIP-DONE", t)
+            continue
         try:
             r = run_one(t)
         except Exception as exc:  # noqa: BLE001 - record and continue
             r = {"trial": t, "error": "%s: %s" % (type(exc).__name__, exc)}
+        summary = [s for s in summary if not (isinstance(s, dict)
+                                              and s.get("trial") == t)]
         summary.append(r)
         print(json.dumps(r, ensure_ascii=False))
         sys.stdout.flush()
