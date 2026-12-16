@@ -1,0 +1,36 @@
+{
+ "page": 2,
+ "offset": 2148016128,
+ "window": {
+  "etw_start": 134419350071269382,
+  "flush_start": 134419350071351352,
+  "flush_end": 134419350071675183,
+  "etw_stop": 134419350071773794
+ },
+ "api_flush_ok": true,
+ "diskio_writes": [
+  {
+   "t": 134419350071584117,
+   "offset": 2148016128,
+   "size": 4096
+  }
+ ],
+ "flush_events": [
+  {
+   "t": 134419350071658800
+  }
+ ],
+ "flush_after_write": 1,
+ "flush_before_api_return": 1,
+ "verdict": "STRICT_PASS",
+ "classifier_etw_input": [
+  {
+   "trial": "",
+   "page": 2,
+   "diskio_written": true,
+   "barrier_after_write": true,
+   "barrier_before_api_return": true,
+   "barrier_ok": true
+  }
+ ]
+}

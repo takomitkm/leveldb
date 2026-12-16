@@ -1,0 +1,85 @@
+{
+ "count": 12,
+ "by_arm": {
+  "B": {
+   "STRICT_PASS": 6
+  },
+  "C": {
+   "STRICT_PASS": 6
+  }
+ },
+ "trials": [
+  {
+   "trial": "B-0-300",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "B-2-301",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "B-3-302",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "B-4-303",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "B-5-304",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "B-6-305",
+   "arm": "B",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "B-imm-001"
+  },
+  {
+   "trial": "C-0-200",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  },
+  {
+   "trial": "C-2-201",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  },
+  {
+   "trial": "C-3-202",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  },
+  {
+   "trial": "C-4-203",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  },
+  {
+   "trial": "C-5-204",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  },
+  {
+   "trial": "C-6-205",
+   "arm": "C",
+   "class": "STRICT_PASS",
+   "recovery_evidence_from": "C-imm-003"
+  }
+ ]
+}

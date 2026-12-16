@@ -1,0 +1,9 @@
+{"ev":"note","t":134419360066955532,"tid":1108,"pid":1104,"reason":"no TCP controller; using COM1 and the manifest file"}
+{"ev":"trial_start","t":134419360066970375,"tid":1108,"pid":1104,"arm":"B","op":"create","name":"e34_B_create_305.bin","dir":"C:\\e34\\large","payload":4096}
+{"ev":"etw_start","t":134419360067135335,"tid":1108,"pid":1104,"ok":true,"rc":0,"etl":"D:\\E40.ETL"}
+{"ev":"dir_info","t":134419360067149484,"tid":1108,"pid":1104,"dir_record":281474976710722,"vol_serial":1917273911}
+{"ev":"op_start","t":134419360067151725,"tid":1108,"pid":1104,"op":"create"}
+{"ev":"op_end","t":134419360067218331,"tid":1108,"pid":1104,"op":"create","status":"ok","file_record":281474976710692,"final_name":"e34_B_create_305.bin"}
+{"ev":"flush_start","t":134419360067218684,"tid":1108,"pid":1104,"arm":"B"}
+{"ev":"flush_end","t":134419360067495058,"tid":1108,"pid":1104,"arm":"B","status":"win32-file","ok":true,"err":0}
+{"ev":"etw_stop","t":134419360067594559,"tid":1108,"pid":1104,"ok":false,"disable_rc":0,"stop_rc":234,"etl":"D:\\E40.ETL"}

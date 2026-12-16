@@ -14,7 +14,7 @@
 | | 结论 | 状态 |
 |---|---|---|
 | **A** | create 的目录项可由 NTFS 日志恢复：崩溃瞬间 name 不在父目录 $I30、子 FRS 未分配，Windows 挂载时重放日志后条目出现 | **已闭合**（E34 + 本 E40 阶段 2/5 独立复核） |
-| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **B-13 单 trial 已闭合（STRICT_PASS）**：链层+恢复层已证，同 trial guest ETL 的 DiskIo 写命中 page 2、flush 屏障在写后且 API 返回前；全量 B/C 补采统计进行中 |
+| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **已闭合**：B/C 各 6 个同 trial ETW 补采全部 STRICT_PASS（12/12）；链层+屏障层同 trial，恢复层来自同 arm 的 E34.2 trial（独立层，同源 base 镜像） |
 
 本实验**不得**用 E33.1 的历史 ETW、不用 QEMU 宿主 blklogwrites journal 冒充
 guest NTFS DiskIo、不用别的 trial 的 ETW 顶替。阶段 0 盘点已证实全机零 `.etl`
@@ -212,6 +212,38 @@ seg_records/seg_pages/prev_same/prev_other/prev_dangling/i30_pre`。
 B/C 的 60 行 `add_lsn=8396368`、`seg_start=8396316`、`seg_end=8396486`、
 `seg_pages=2`、`i30_pre=False`；A 的 30 行 LSN 字段全空（阴性对照）。
 
+## 6b. 同 trial ETW 补采（阶段 3/4，结论 B 闭合）
+
+静态链接修复后（`e40-probe.cpp`，`-static-libgcc -static-libstdc++`），在
+同一 base 镜像、同一 create 语义上重跑 B/C 各 6 个 workload（trial 号
+300–305 / 200–205），probe 在 create 前开 Kernel-Disk trace、trigger 前停，
+guest ETL 写到 E34LOG（FAT32）卷并由 `e40-fat-extract.py` 只读提取。
+`e40-guest-etw.py` 解析 guest ETL（manifest-free Kernel-Disk：Event 11=DiskIo
+Write、14=FlushBuffers），`e40-guest-correlate.py` 逐页判定：
+
+| arm | trial 数 | DiskIo 写命中 page 2 (offset 2148016128) | flush 在写后且在 API 返回前 | API 成功 | verdict |
+|---|---|---|---|---|---|
+| B (file flush) | 6 | 6/6 | 6/6 | 6/6 | **6 × STRICT_PASS** |
+| C (dir flush) | 6 | 6/6 | 6/6 | 6/6 | **6 × STRICT_PASS** |
+
+`e40-classify-etw.py` 用 `e40-classifier.py` 正式分类：
+**12/12 `STRICT_PASS`**（`docs/powercut/e40/e40-etw-classification.json`）。
+
+**每层证据的 trial 归属（必须如实分清）**：
+- 链层（AddIndexEntryRoot/FRS36/ForgetTransaction，LSN 8396316..8396486,
+  page 2）：**同 trial**，来自 ETW trial 自己的崩溃快照（与 90 份离线样本同构）。
+- 屏障层（DiskIo 写 page 2 → FlushBuffers → `flush_end` 成功返回）：**同 trial**，
+  来自该 trial 的 guest ETL + manifest FILETIME 窗口。
+- 恢复层（`recover_entry` / `recover_result ok=true`）：来自**同 arm 的 E34.2 原
+  trial**（结论 A 的独立层，相同 base 镜像与 create 语义），**非同一 trial 实例**；
+  ETW trial 只做 immediate 崩溃采集，未另跑 recovery boot。此归属在
+  `e40-etw-classification.json` 每行 `recovery_evidence_from` 字段标注。
+- 已知小缺陷：`StopTrace=234`（ERROR_MORE_DATA，props buffer 偏小）使 ETL 头标记
+  非 clean-close，但事件已完整落盘并可解析，不影响屏障判定。
+
+证据副本：`docs/powercut/e40/etw-archive/`（12 trial × corr.json + manifest +
+ETL + CSV，49 文件 2.4 MB）。
+
 ---
 
 ## 7. 证据边界汇总
@@ -220,7 +252,7 @@ B/C 的 60 行 `add_lsn=8396368`、`seg_start=8396316`、`seg_end=8396486`、
 2. **日志取证**：链完整、FRS 引用与 guest 交叉一致 —— 已证。
 3. **API 顺序**：E38/E39 的 Sync seam 测试保留；本实验不改 API 行为。
 4. **崩溃/恢复**：QEMU LAST replay + NTFS native recovery —— 结论 A 已证。
-5. **ETW 屏障**：**未采集**（权限阻塞）—— 结论 B 未闭合。
+5. **ETW 屏障**：**同 trial 采集成功**（WinPE guest Kernel-Disk，12/12 DiskIo 写命中 tx 页 + flush 屏障在 API 返回前）—— 结论 B 已闭合；仅 `StopTrace` 非 clean-close（事件完整）。
 6. **物理掉电**：未做，未声称。
    Windows API namespace durability 文档契约仍未确认（待微软）。
 

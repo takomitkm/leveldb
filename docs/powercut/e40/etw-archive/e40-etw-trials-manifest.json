@@ -1,0 +1,121 @@
+{
+ "count": 12,
+ "by_arm": {
+  "B": {
+   "STRICT_PASS": 6
+  },
+  "C": {
+   "STRICT_PASS": 6
+  }
+ },
+ "trials": [
+  {
+   "trial": "B-0-300",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "B-2-301",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "B-3-302",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "B-4-303",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "B-5-304",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "B-6-305",
+   "arm": "B",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-0-200",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-2-201",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-3-202",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-4-203",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-5-204",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  },
+  {
+   "trial": "C-6-205",
+   "arm": "C",
+   "verdict": "STRICT_PASS",
+   "writes": 1,
+   "flushes": 1,
+   "offset": 2148016128,
+   "api_ok": true
+  }
+ ]
+}
