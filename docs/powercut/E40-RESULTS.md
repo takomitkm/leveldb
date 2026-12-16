@@ -164,10 +164,10 @@ RCRD **page 2** 物理偏移（create 事务链 8396316..8396486 所在页），
 `flush_start …3856257` → ETL write `…4034985` → ETL flush `…405970` →
 `flush_end …4112181 (ok)` → `etw_stop …4214180`。
 
-**仍在进行**：`StopTrace=234`（ERROR_MORE_DATA，props buffer 偏小）不影响事件
-落盘但需修正以便 ETL 干净关闭；B/C 全量同 trial 补采与逐 trial STRICT_PASS
-统计尚未完成。90 份旧 trial 的离线分类仍是 `BARRIER_UNPROVEN`（它们没有同
-trial ETL），新采集的 trial 才带屏障证据。
+**已知小瑕疵**：`StopTrace=234`（ERROR_MORE_DATA，props buffer 偏小）使 ETL 头
+非 clean-close，但事件已完整落盘并可解析，不影响屏障判定。90 份旧 trial 的
+离线分类仍是 `BARRIER_UNPROVEN`（它们没有同 trial ETL）；新采集的 12 个 trial
+才带屏障证据并判 `STRICT_PASS`（见 §6b）。
 
 ---
 
