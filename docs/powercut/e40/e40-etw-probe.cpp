@@ -32,12 +32,48 @@ static void Report(const char* step, DWORD rc) {
     fflush(stdout);
 }
 
-int main(int argc, char** argv) {
-    if (argc != 2) {
-        printf("usage: %s <output.etl>\n", argv[0]);
-        return 9;
+// Find the E34LOG manifest volume so the result is readable from the host
+// even though WinPE has no visible console (same channel the E34 probe uses).
+static char FindManifestVolume() {
+    char root[] = "A:\\";
+    char label[256];
+    for (root[0] = 'A'; root[0] <= 'Z'; ++root[0]) {
+        if (GetVolumeInformationA(root, label, sizeof label,
+                                  nullptr, nullptr, nullptr, nullptr, 0) &&
+            _stricmp(label, "E34LOG") == 0) {
+            return root[0];
+        }
     }
-    const char* out = argv[1];
+    return 0;
+}
+
+static void WriteResult(const char* text) {
+    char lv = FindManifestVolume();
+    if (!lv) return;
+    char path[64];
+    snprintf(path, sizeof path, "%c:\\e40-etw-cap.txt", lv);
+    HANDLE h = CreateFileA(path, GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+                           CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL |
+                           FILE_FLAG_WRITE_THROUGH, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    DWORD n = (DWORD)strlen(text);
+    WriteFile(h, text, n, &n, nullptr);
+    FlushFileBuffers(h);
+    CloseHandle(h);
+}
+
+int main(int argc, char** argv) {
+    // winpeshl.ini starts "X:\e13pe.exe" with NO arguments, so accept that:
+    // write the ETL and the capability result to the E34LOG volume.
+    char default_out[64];
+    char lv = FindManifestVolume();
+    if (lv) {
+        snprintf(default_out, sizeof default_out, "%c:\\e40-etw.etl", lv);
+    } else {
+        snprintf(default_out, sizeof default_out, "X:\\e40-etw.etl");
+    }
+    const char* out = (argc >= 2) ? argv[1] : default_out;
+    WriteResult("E40ETW BOOTED");
     wchar_t wout[1024];
     MultiByteToWideChar(CP_ACP, 0, out, -1, wout, 1024);
 
@@ -61,7 +97,15 @@ int main(int argc, char** argv) {
     TRACEHANDLE h = 0;
     ULONG rc = StartTraceW(&h, SESSION, props);
     Report("StartTrace", rc);
-    if (rc != ERROR_SUCCESS) { free(props); return 1; }
+    char result[512];
+    snprintf(result, sizeof result,
+             "E40ETW StartTrace=%lu ", (unsigned long)rc);
+    if (rc != ERROR_SUCCESS) {
+        strcat(result, "result=FAIL");
+        WriteResult(result);
+        free(props);
+        return 1;
+    }
 
     // Enable Microsoft-Windows-Kernel-Disk at Level=5 (Verbose), all keywords.
     ENABLE_TRACE_PARAMETERS ep;
@@ -71,7 +115,12 @@ int main(int argc, char** argv) {
     rc = EnableTraceEx2(h, &KERNEL_DISK, EVENT_CONTROL_CODE_ENABLE_PROVIDER,
                         5, 0, 0, 0, &ep);
     Report("EnableTraceEx2", rc);
+    char tmp[96];
+    snprintf(tmp, sizeof tmp, "EnableTraceEx2=%lu ", (unsigned long)rc);
+    strcat(result, tmp);
     if (rc != ERROR_SUCCESS) {
+        strcat(result, "result=FAIL");
+        WriteResult(result);
         CloseTrace(h);
         free(props);
         return 2;
@@ -83,9 +132,15 @@ int main(int argc, char** argv) {
     rc = EnableTraceEx2(h, &KERNEL_DISK, EVENT_CONTROL_CODE_DISABLE_PROVIDER,
                         5, 0, 0, 0, &ep);
     Report("DisableTraceEx2", rc);
+    ULONG rc_disable = rc;
     rc = StopTraceW(h, SESSION, props);
     Report("StopTrace", rc);
+    snprintf(tmp, sizeof tmp, "DisableTraceEx2=%lu StopTrace=%lu result=%s",
+             (unsigned long)rc_disable, (unsigned long)rc,
+             rc == ERROR_SUCCESS ? "OK" : "FAIL");
+    strcat(result, tmp);
+    WriteResult(result);
     free(props);
-    printf("E40ETW result=%s\n", rc == ERROR_SUCCESS ? "OK" : "FAIL");
+    printf("E40ETW %s\n", result);
     return rc == ERROR_SUCCESS ? 0 : 3;
 }

@@ -14,7 +14,7 @@
 | | 结论 | 状态 |
 |---|---|---|
 | **A** | create 的目录项可由 NTFS 日志恢复：崩溃瞬间 name 不在父目录 $I30、子 FRS 未分配，Windows 挂载时重放日志后条目出现 | **已闭合**（E34 + 本 E40 阶段 2/5 独立复核） |
-| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **未闭合**：链/恢复层已证，**ETW 屏障层被宿主权限阻塞**，无同 trial 的 DiskIo/FlushInit 证据 |
+| **B** | 观察到的**完整 create 事务提交链**（raw MFT/I30 未更新 → $LogFile AddIndexEntryRoot 含正确 name/parent/child → 同事务全链含 ForgetTransaction → 每条记录的 RCRD 页都被 ETW 观察到的 DiskIo 写在一次成功 flush 屏障之前、且在 API 返回前 → Windows native recovery 重建） | **未闭合**：链/恢复层已证；guest 内 ETW 采集能力已实测可行，但带 ETW 的 probe 注入可引导 ISO 受 WIM/ACL 权限限制未打通，故无同 trial 的 DiskIo/FlushInit 证据 |
 
 本实验**不得**用 E33.1 的历史 ETW、不用 QEMU 宿主 blklogwrites journal 冒充
 guest NTFS DiskIo、不用别的 trial 的 ETW 顶替。阶段 0 盘点已证实全机零 `.etl`
@@ -126,9 +126,40 @@ B-imm-001 恢复后 `recover_entry name=e34_B_create_001.bin`、
      `e34-probe.cpp` 也没有 `CreateProcess`/`LoadLibrary` 之类的 exec 钩子可借。
 3. **宿主 logman/wpr**：已如上，均 `0x80070005`。
 
-**定案**：当前机器与权限条件下，结论 B 的屏障层**不可采集**，不是"暂时没做"而是
-"三条路都被权限/工具约束堵死"。结论 B 明确记录为**未闭合**，不再尝试新的绕行；
-若将来具备提权环境或可改 WIM 的工具链，按 `e40-etw-correlate.py` 的接口补采即可。
+**随后用户明确授权在校机安装工具**（第六条路），于是装了 portable
+**wimlib 1.14.5**（`D:\yzd\tools\wimlib-1.14.5`，无系统 PATH 改动），并打通了
+WIM 检查/ISO in-place 注入链（校机另有 `xorriso` 可提取/重建 ISO）：
+
+- `pe-e34I.iso` 内真实 BOOT.WIM 是 **789,454,898 字节**（与 `e34tools\isoB34i-boot.wim`
+  的 761MB **不是同一份**——先前用错 WIM 导致 trial 不触发，是排查中的关键坑）；
+  其 Boot Index = **2**（Windows Setup），`e13pe.exe` 在 WIM 根目录，
+  `winpeshl.ini` 启动 `X:\e13pe.exe`。
+- 把 `e40-etw-probe.cpp`（原生 `StartTraceW`+`EnableTraceEx2`）替换为 `e13pe.exe`
+  注入 ISO、在 QEMU 中启动，**实测（WinPE 19041 guest，无 UAC）**：
+  ```
+  E40ETW StartTrace=0 EnableTraceEx2=0 DisableTraceEx2=0 StopTrace=234 result=FAIL
+  ```
+  **`StartTrace=0` / `EnableTraceEx2=0` = 内核 Kernel-Disk provider 在 WinPE guest
+  内可成功开启**（宿主 SSH 则为 `rc=5`）。ETL 文件 `E40.ETL` 确实写到 E34LOG
+  卷（FAT32，非 NTFS），用 `e40-fat-extract.py` 提取出 64KB ETL，`tracerpt`
+  可解析（仅 header——能力探针那 3 秒 guest 无磁盘 IO；`StopTrace=234` 为收尾细节）。
+- 据此编写 `e40-probe.cpp`（基于 `e34-probe.cpp`，带 `ETW=1` 开关）：在 create 前
+  `EtwStart`、在 trigger 前 `EtwStop`，把 create+flush+manifest 的 DiskIo 写进
+  E34LOG 卷的 ETL；`e40-fat-extract.py` 只读提取 ETL，`e40-etw-correlate.py`
+  关联 tx 页 ↔ DiskIo ↔ flush barrier。
+
+**当前边界（如实）**：guest 内 ETW 采集**能力已证**（这是原本认为被权限堵死的一环），
+但**「把带 ETW 的 probe 注入可引导 E34I ISO」尚未打通**——非提权下
+`wimlib update` 无法真正替换 WIM 内已存在的 `e13pe.exe`（add 不覆盖、delete+add
+仍留原文件），而 `apply/capture` 重建整个 image 会因无法保留 ACL/安全描述符
+（wimlib 反复警告 "Could not capture SACL, run as Administrator"）导致 WinPE
+不再执行 probe。对照实验：原 WIM 原样 in-place patch 回 ISO 的 trial 正常触发；
+任何经 wimlib 重建 WIM 的 ISO 都不触发。
+
+因此结论 B 的屏障层**技术上可行（guest ETW 已证），工程上卡在 WIM 注入的权限**；
+90 份 trial 的正式分类不变（B/C `BARRIER_UNPROVEN`）。后续若能以管理员身份
+注入 WIM（或找到非提权保留 ACL 的 WIM 写入方式），按已备好的
+`e40-probe.cpp` / `e40-fat-extract.py` / `e40-etw-correlate.py` 补采即可闭合。
 
 ---
 
