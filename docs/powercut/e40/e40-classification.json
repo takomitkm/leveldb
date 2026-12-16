@@ -1,0 +1,736 @@
+{
+ "count": 90,
+ "by_arm": {
+  "A": {
+   "TRANSACTION_INCOMPLETE": 30
+  },
+  "B": {
+   "BARRIER_UNPROVEN": 30
+  },
+  "C": {
+   "BARRIER_UNPROVEN": 30
+  }
+ },
+ "trials": [
+  {
+   "trial": "A-imm-002",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-006",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-010",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-014",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-017",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-018",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-025",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-026",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-029",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-030",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-033",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-035",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-036",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-048",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-050",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-051",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-052",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-053",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-054",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-056",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-058",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-061",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-063",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-066",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-068",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-074",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-079",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-081",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-085",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "A-imm-088",
+   "arm": "A",
+   "class": "TRANSACTION_INCOMPLETE",
+   "reasons": [
+    "no AddIndexEntryRoot in the retained $LogFile (negative control or overwritten chain)"
+   ]
+  },
+  {
+   "trial": "B-imm-001",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-004",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-005",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-007",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-009",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-012",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-019",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-020",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-021",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-022",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-023",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-028",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-034",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-038",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-041",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-044",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-045",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-057",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-059",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-062",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-065",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-070",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-071",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-072",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-076",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-077",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-078",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-083",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-084",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "B-imm-089",
+   "arm": "B",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-003",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-008",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-011",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-013",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-015",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-016",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-024",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-027",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-031",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-032",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-037",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-039",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-040",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-042",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-043",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-046",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-047",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-049",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-055",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-060",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-064",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-067",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-069",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-073",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-075",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-080",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-082",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-086",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-087",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  },
+  {
+   "trial": "C-imm-090",
+   "arm": "C",
+   "class": "BARRIER_UNPROVEN",
+   "reasons": [
+    "no ETW-observed write+flush barrier coverage for RCRD page(s) [2]"
+   ]
+  }
+ ]
+}

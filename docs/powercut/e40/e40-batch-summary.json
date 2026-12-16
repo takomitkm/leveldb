@@ -1,0 +1,602 @@
+[
+ {
+  "trial": "C-imm-003",
+  "arm": "C",
+  "name": "e34_C_create_003.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.5
+ },
+ {
+  "trial": "A-imm-002",
+  "arm": "A",
+  "name": "e34_A_create_002.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 24.9
+ },
+ {
+  "trial": "A-imm-006",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-010",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-014",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-017",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-018",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-025",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-026",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-029",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-030",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-033",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-035",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-036",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-048",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-050",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-051",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-052",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-053",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-054",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-056",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-058",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-061",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-063",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-066",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-068",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-074",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-079",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-081",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-085",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "A-imm-088",
+  "arm": "A",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-001",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-004",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-005",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-007",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-009",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-012",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-019",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-020",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-021",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-022",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-023",
+  "arm": "B",
+  "status": "already-done"
+ },
+ {
+  "trial": "B-imm-028",
+  "arm": "B",
+  "name": "e34_B_create_028.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.7
+ },
+ {
+  "trial": "B-imm-034",
+  "arm": "B",
+  "name": "e34_B_create_034.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.9
+ },
+ {
+  "trial": "B-imm-038",
+  "arm": "B",
+  "name": "e34_B_create_038.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.1
+ },
+ {
+  "trial": "B-imm-041",
+  "arm": "B",
+  "name": "e34_B_create_041.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.2
+ },
+ {
+  "trial": "B-imm-044",
+  "arm": "B",
+  "name": "e34_B_create_044.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.2
+ },
+ {
+  "trial": "B-imm-045",
+  "arm": "B",
+  "name": "e34_B_create_045.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.5
+ },
+ {
+  "trial": "B-imm-057",
+  "arm": "B",
+  "name": "e34_B_create_057.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 42.8
+ },
+ {
+  "trial": "B-imm-059",
+  "arm": "B",
+  "name": "e34_B_create_059.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 24.7
+ },
+ {
+  "trial": "B-imm-062",
+  "arm": "B",
+  "name": "e34_B_create_062.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 28.0
+ },
+ {
+  "trial": "B-imm-065",
+  "arm": "B",
+  "name": "e34_B_create_065.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.1
+ },
+ {
+  "trial": "B-imm-070",
+  "arm": "B",
+  "name": "e34_B_create_070.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.3
+ },
+ {
+  "trial": "B-imm-071",
+  "arm": "B",
+  "name": "e34_B_create_071.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.0
+ },
+ {
+  "trial": "B-imm-072",
+  "arm": "B",
+  "name": "e34_B_create_072.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.0
+ },
+ {
+  "trial": "B-imm-076",
+  "arm": "B",
+  "name": "e34_B_create_076.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 32.9
+ },
+ {
+  "trial": "B-imm-077",
+  "arm": "B",
+  "name": "e34_B_create_077.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.4
+ },
+ {
+  "trial": "B-imm-078",
+  "arm": "B",
+  "name": "e34_B_create_078.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.9
+ },
+ {
+  "trial": "B-imm-083",
+  "arm": "B",
+  "name": "e34_B_create_083.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.3
+ },
+ {
+  "trial": "B-imm-084",
+  "arm": "B",
+  "name": "e34_B_create_084.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.3
+ },
+ {
+  "trial": "B-imm-089",
+  "arm": "B",
+  "name": "e34_B_create_089.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.1
+ },
+ {
+  "trial": "C-imm-008",
+  "arm": "C",
+  "name": "e34_C_create_008.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.1
+ },
+ {
+  "trial": "C-imm-011",
+  "arm": "C",
+  "name": "e34_C_create_011.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 37.0
+ },
+ {
+  "trial": "C-imm-013",
+  "arm": "C",
+  "name": "e34_C_create_013.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 36.4
+ },
+ {
+  "trial": "C-imm-015",
+  "arm": "C",
+  "name": "e34_C_create_015.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.8
+ },
+ {
+  "trial": "C-imm-016",
+  "arm": "C",
+  "name": "e34_C_create_016.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.1
+ },
+ {
+  "trial": "C-imm-024",
+  "arm": "C",
+  "name": "e34_C_create_024.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.7
+ },
+ {
+  "trial": "C-imm-027",
+  "arm": "C",
+  "name": "e34_C_create_027.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.1
+ },
+ {
+  "trial": "C-imm-031",
+  "arm": "C",
+  "name": "e34_C_create_031.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.8
+ },
+ {
+  "trial": "C-imm-032",
+  "arm": "C",
+  "name": "e34_C_create_032.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.4
+ },
+ {
+  "trial": "C-imm-037",
+  "arm": "C",
+  "name": "e34_C_create_037.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.8
+ },
+ {
+  "trial": "C-imm-039",
+  "arm": "C",
+  "name": "e34_C_create_039.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.6
+ },
+ {
+  "trial": "C-imm-040",
+  "arm": "C",
+  "name": "e34_C_create_040.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.7
+ },
+ {
+  "trial": "C-imm-042",
+  "arm": "C",
+  "name": "e34_C_create_042.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 32.8
+ },
+ {
+  "trial": "C-imm-043",
+  "arm": "C",
+  "name": "e34_C_create_043.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.1
+ },
+ {
+  "trial": "C-imm-046",
+  "arm": "C",
+  "name": "e34_C_create_046.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.0
+ },
+ {
+  "trial": "C-imm-047",
+  "arm": "C",
+  "name": "e34_C_create_047.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.0
+ },
+ {
+  "trial": "C-imm-049",
+  "arm": "C",
+  "name": "e34_C_create_049.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 33.4
+ },
+ {
+  "trial": "C-imm-055",
+  "arm": "C",
+  "name": "e34_C_create_055.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.6
+ },
+ {
+  "trial": "C-imm-060",
+  "arm": "C",
+  "name": "e34_C_create_060.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 38.2
+ },
+ {
+  "trial": "C-imm-064",
+  "arm": "C",
+  "name": "e34_C_create_064.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 36.6
+ },
+ {
+  "trial": "C-imm-067",
+  "arm": "C",
+  "name": "e34_C_create_067.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 32.0
+ },
+ {
+  "trial": "C-imm-069",
+  "arm": "C",
+  "name": "e34_C_create_069.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 30.3
+ },
+ {
+  "trial": "C-imm-073",
+  "arm": "C",
+  "name": "e34_C_create_073.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 32.2
+ },
+ {
+  "trial": "C-imm-075",
+  "arm": "C",
+  "name": "e34_C_create_075.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.4
+ },
+ {
+  "trial": "C-imm-080",
+  "arm": "C",
+  "name": "e34_C_create_080.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 35.9
+ },
+ {
+  "trial": "C-imm-082",
+  "arm": "C",
+  "name": "e34_C_create_082.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 34.8
+ },
+ {
+  "trial": "C-imm-086",
+  "arm": "C",
+  "name": "e34_C_create_086.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 36.5
+ },
+ {
+  "trial": "C-imm-087",
+  "arm": "C",
+  "name": "e34_C_create_087.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 31.5
+ },
+ {
+  "trial": "C-imm-090",
+  "arm": "C",
+  "name": "e34_C_create_090.bin",
+  "txdecode_rc": 0,
+  "mftcheck_rc": 0,
+  "seconds": 32.8
+ }
+]
