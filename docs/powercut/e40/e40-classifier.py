@@ -70,8 +70,12 @@ def classify(trial: str, tx: Optional[dict], mft: Optional[dict],
         return {"class": "INVALID", "reasons": ["expect name mismatch"]}
     add = tx.get("add_index_entry")
     if not add:
-        return {"class": "INVALID",
-                "reasons": ["tx decode produced no AddIndexEntryRoot entry"]}
+        # No AddIndexEntryRoot in the retained log (e.g. the E34 arm-A
+        # no-flush negative control).  This is a meaningful forensic outcome,
+        # not a malformed input: the create transaction chain is incomplete.
+        return {"class": "TRANSACTION_INCOMPLETE",
+                "reasons": ["no AddIndexEntryRoot in the retained $LogFile "
+                            "(negative control or overwritten chain)"]}
     if expect_name and add.get("file_name") != expect_name:
         return {"class": "INVALID", "reasons": [
             "AddIndexEntryRoot name != expected (%r != %r)"
@@ -225,10 +229,15 @@ def selftest() -> int:
     add("missing-tx", "INVALID", tx=None)
     # 2 missing mft
     add("missing-mft", "INVALID", mft=None)
-    # 3 no AddIndexEntryRoot
+    # 3 no AddIndexEntryRoot => incomplete chain (arm-A negative control),
+    #    not INVALID (INVALID is reserved for corrupt/mismatched inputs)
     t = _base_tx()
     t["add_index_entry"] = None
-    add("no-add", "INVALID", tx=t)
+    add("no-add", "TRANSACTION_INCOMPLETE", tx=t)
+    # 3b corrupt input (tx missing expected field) stays INVALID
+    t = _base_tx()
+    del t["expect"]
+    add("corrupt-tx", "INVALID", tx=t)
     # 4 name mismatch
     add("name-mismatch", "INVALID", expect="other.bin")
     # 5 parent mismatch
