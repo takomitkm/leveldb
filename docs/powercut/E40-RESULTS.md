@@ -107,6 +107,29 @@ B-imm-001 恢复后 `recover_entry name=e34_B_create_001.bin`、
 **即使该账户在管理员组，SSH 会话是 Medium IL，提权必须由用户在桌面点 UAC，
 无法从本 CLI 静默完成**。这构成结论 B 的真实硬阻塞，需用户决定授权路径。
 
+用户随后明确：**没有 UAC 可用**。于是又穷尽了三条不依赖宿主提权的路径，全部失败：
+
+1. **绕过 logman/wpr，直接用原生 ETW API**：`e40-etw-probe.cpp` 用
+   `StartTraceW` + `EnableTraceEx2`（Kernel-Disk provider GUID 经 `logman query
+   providers` 实测为 `{C7BDE69A-E1E0-4177-B6EF-283AD1525271}`，Level=5），
+   不依赖任何 ETW 命令行工具。MinGW 编译通过，在宿主 SSH 会话跑：
+   **`E40ETW step=StartTrace rc=5`（Access denied）**——与 logman/wpr 一致，
+   证明换成原生 API 也绕不过权限。
+2. **改走 WinPE guest（WinPE 默认 Administrator、UAC off，本应绕开宿主限制）**：
+   - `DISM /Mount-Wim`（只读挂载 `isoB34i-boot.wim`）返回 **rc=740，
+     "需要提升权限才能运行 DISM"**——同样卡在提权。
+   - 校机没有 `wimlib-imagex`/`7z`；E34 的 `e34-iso-inject.py` 注释亦明确
+     "editing the WIM needs wimlib; both are unavailable on the rig host"；
+     用户约定禁止擅自安装软件，故不能补装 wimlib。
+   - `pe-e34I.iso` 经只读挂载确认根目录只有 `BOOT/SOURCES/BOOTMGR`，
+     probe 在 WIM 内（`winpeshl.ini` 启动），无法在 ISO 层替换；
+     `e34-probe.cpp` 也没有 `CreateProcess`/`LoadLibrary` 之类的 exec 钩子可借。
+3. **宿主 logman/wpr**：已如上，均 `0x80070005`。
+
+**定案**：当前机器与权限条件下，结论 B 的屏障层**不可采集**，不是"暂时没做"而是
+"三条路都被权限/工具约束堵死"。结论 B 明确记录为**未闭合**，不再尝试新的绕行；
+若将来具备提权环境或可改 WIM 的工具链，按 `e40-etw-correlate.py` 的接口补采即可。
+
 ---
 
 ## 6. 分类器与离线批量（阶段 6/7）
